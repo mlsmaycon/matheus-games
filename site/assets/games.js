@@ -196,19 +196,19 @@ window.MW_GAMES = [
   },
   {
     slug: 'blockwelt',
-    fsk: 0,
+    fsk: 6,
     added: '2026-12-06',
     cover: 'games/blockwelt/cover.svg',
     title: { de: 'Blockwelt', en: 'Block World' },
     tagline: { de: 'Bau, was du willst – Block für Block!', en: 'Build whatever you like – block by block!' },
     desc: {
-      de: 'Eine Welt aus Blöcken wie in Minecraft: Wiesen, Wälder, Berge mit Schnee, Seen und Strände. Bau Blöcke ab, sammle Holz, Stein und Sand und bau daraus Häuser, Türme oder Burgen. Tief im Stein findest du Kohle, Eisen, Gold und Diamanten. An der Werkbank machst du Bretter, Glas, Ziegel und glänzende Blöcke. Im Kreativ-Modus hast du alle Blöcke und kannst fliegen, im Überleben-Modus baust du mit dem, was du abgebaut hast. Tag und Nacht wechseln sich ab, und deine Welt wird gespeichert.',
-      en: 'A world made of blocks like Minecraft: meadows, forests, snowy mountains, lakes and beaches. Mine blocks, collect wood, stone and sand and build houses, towers or castles from them. Deep in the stone you find coal, iron, gold and diamonds. At the crafting table you make planks, glass, bricks and shiny blocks. In creative mode you have every block and can fly; in survival mode you build with what you mined. Day and night take turns, and your world is saved.'
+      de: 'Eine Welt aus Blöcken wie in Minecraft: Wiesen, Wälder, Berge mit Schnee, Seen und Strände. Bau Blöcke ab, sammle Holz, Stein und Sand und bau daraus Häuser, Türme oder Burgen. Tief im Stein findest du Kohle, Eisen, Gold und Diamanten. An der Werkbank machst du Bretter, Glas, Ziegel und glänzende Blöcke. Im Kreativ-Modus hast du alle Blöcke und kannst fliegen, im Überleben-Modus baust du mit dem, was du abgebaut hast. Überall laufen Monster herum – 100 Septillionen verschiedene –, die du fangen und in deinem Monster-Buch sammeln kannst. Nachts kommen böse Monster und eines von 7 starken Nachtmonstern – wehr dich, dann werden sie gezähmt. Tag und Nacht wechseln sich ab, und deine Welt wird gespeichert.',
+      en: 'A world made of blocks like Minecraft: meadows, forests, snowy mountains, lakes and beaches. Mine blocks, collect wood, stone and sand and build houses, towers or castles from them. Deep in the stone you find coal, iron, gold and diamonds. At the crafting table you make planks, glass, bricks and shiny blocks. In creative mode you have every block and can fly; in survival mode you build with what you mined. Monsters roam everywhere – 100 tredecillion different ones – that you can catch and collect in your monster book. At night evil monsters and one of 7 strong night monsters come – fight back and they are tamed. Day and night take turns, and your world is saved.'
     },
     tags: { de: ['3D', 'Bauen', 'Entdecken', 'Ton an'], en: ['3D', 'Building', 'Exploring', 'Sound on'] },
     fskReason: {
-      de: 'Friedliches Bauspiel ohne Gegner und ohne Gewalt.',
-      en: 'Peaceful building game without enemies and without violence.'
+      de: 'Nachts kommen böse Fantasie-Monster, gegen die man sich mit Schlägen wehrt – wie in Minecraft. Kein Blut: Besiegte Monster werden gezähmt und gesammelt. Im Kreativ-Modus gibt es keinen Schaden.',
+      en: 'At night evil fantasy monsters appear and you fight them off – like in Minecraft. No blood: beaten monsters are tamed and collected. Creative mode has no damage.'
     }
   }
 ];

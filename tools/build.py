@@ -232,7 +232,7 @@ GAMES = [
     ('src/pixel-blaster.html', 'pixel-blaster', 6, {'de': 'Pixel-Blaster', 'en': 'Pixel Blaster'}, 'i18n', []),
     ('src/boese-katze.html', 'boese-katze', 0, {'de': 'Böse Katze', 'en': 'Bad Cat'}, 'i18n', []),
     ('src/futter-werfen.html', 'futter-werfen', 0, {'de': 'Futter werfen', 'en': 'Throw Food for Animals'}, 'i18n', []),
-    ('src/blockwelt.html', 'blockwelt', 0, {'de': 'Blockwelt', 'en': 'Block World'}, 'i18n', []),
+    ('src/blockwelt.html', 'blockwelt', 6, {'de': 'Blockwelt', 'en': 'Block World'}, 'i18n', []),
 ]
 
 GERMAN = re.compile(r"[äöüÄÖÜß]|\b(und|oder|nicht|der|die|das|dich|deine?|Basis|Kinder?|Sucher|Versteck\w*|Geld|Schild|nochmal|gefunden|klauen|Spiel)\b")

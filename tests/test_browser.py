@@ -420,3 +420,55 @@ def test_blockwelt_mine_place_craft_save(page, lang):
     assert r['placed'] and r['noneLeft'] and r['crafted'] and r['noFly'], r
     assert r['saved'], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockwelt_monsters_catch(page, lang):
+    """Blockwelt: monsters come from a 44-digit code (same code, same monster), run away when you come close,
+    and a caught monster leaves the world and is saved in the monster book."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
+    start_game(pg)
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => {
+        const B = window.__bw, P = B.P, o = {};
+        o.spawned = B.mobs.length > 0;
+        const m = B.spawnMob(true); o.code = m.T.code.length; o.same = B.mobType(m.T.code).name === m.T.name;
+        m.x = P.x + 2; m.z = P.z; m.wait = 0; const d0 = Math.hypot(m.x - P.x, m.z - P.z); B.tick(0.3);
+        o.fled = m.scared === true || Math.hypot(m.x - P.x, m.z - P.z) > d0 + 0.3;  // a hill can block the escape route
+        o.caught = B.petMob(m) && !B.mobs.includes(m);
+        const saved = JSON.parse(localStorage.getItem('blockwelt-v1'));
+        o.saved = saved.mobs[0] === m.T.code && saved.mobSeen === 1;
+        return o;
+    }""")
+    assert r['spawned'] and r['code'] == 44 and r['same'] and r['fled'], r
+    assert r['caught'] and r['saved'], r
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockwelt_night_evil_monsters_and_bosses(page, lang):
+    """Blockwelt: at nightfall one of the 7 strong night monsters wakes up, evil monsters hurt the player in survival
+    (never in creative), hitting an evil monster until it is beaten tames it into the monster book, a sword can be
+    crafted, and at sunrise all evil monsters disappear."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
+    pg.click('#goSurvival')
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => {
+        const B = window.__bw, P = B.P, S = B.S, o = {};
+        B.tick(0.2); S.time = 0.74; B.tick(0.3);
+        o.night = B.isNight(); o.boss = B.mobs.filter(m => m.T.boss).length;
+        const e = B.spawnMob(true, 'evil'); e.x = P.x + 0.8; e.z = P.z; e.y = P.y; e.cd = 0;
+        const hp0 = P.hp; B.tick(0.1); o.hurt = P.hp < hp0;
+        let n = 0; while (B.mobs.includes(e) && n < 40) { B.hitEvil(e); n++; }
+        o.tamed = !B.mobs.includes(e) && S.mobs[0] === 'E' + e.T.code;
+        S.inv[13] = 2; S.inv[6] = 1; o.sword = B.craft(4) && S.inv[30] === 1;
+        S.mode = 'creative'; const h1 = P.hp; B.hurtPlayer(5); o.creativeSafe = P.hp === h1; S.mode = 'survival';
+        S.time = 0.25; B.tick(3); o.gone = B.mobs.filter(m => m.T.evil).length === 0;
+        o.bookBoss = B.typeOf('B3').name.length > 0;
+        return o;
+    }""")
+    assert r['night'] and r['boss'] == 1, r
+    assert r['hurt'] and r['tamed'] and r['sword'] and r['creativeSafe'] and r['gone'] and r['bookBoss'], r
+    assert not page.errors, page.errors
