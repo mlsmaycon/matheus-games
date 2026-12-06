@@ -391,3 +391,32 @@ def test_throw_food_feed_animals(page, lang):
     assert r['tooFar'] and r['rabbitIgnored'], r
     assert r['carrot'] and r['range'] and r['levelUp'] and r['saved'], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockwelt_mine_place_craft_save(page, lang):
+    """Blockwelt: the player stands on the ground, mining a block removes it and (survival) puts it in the inventory,
+    placing uses it up, crafting turns a log into planks, flying is creative-only, and block changes are saved."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
+    pg.click('#goSurvival')
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => {
+        const B = window.__bw, P = B.P, S = B.S, o = {};
+        B.tick(1); o.ground = P.onGround;
+        B.look(0, -1.5); const h = B.raycast(6); o.hit = !!h;
+        const id = h.id, drop = id === 3 ? 4 : id;
+        o.broke = B.breakBlock(h) && B.get(h.x, h.y, h.z) === 0 && S.inv[drop] === 1;
+        S.hot[S.sel] = drop; o.placed = B.placeBlock() && S.inv[drop] === 0 && B.get(h.x, h.y, h.z) === drop;
+        o.noneLeft = !B.placeBlock();
+        S.inv[6] = 1; o.crafted = B.craft(0) && S.inv[8] === 4 && S.inv[6] === 0;
+        B.toggleFly(); o.noFly = !P.fly;
+        B.tick(5);
+        const saved = JSON.parse(localStorage.getItem('blockwelt-v1'));
+        o.saved = saved.edits[h.x + ',' + h.y + ',' + h.z] === drop && saved.mode === 'survival';
+        return o;
+    }""")
+    assert r['ground'] and r['hit'] and r['broke'], r
+    assert r['placed'] and r['noneLeft'] and r['crafted'] and r['noFly'], r
+    assert r['saved'], r
+    assert not page.errors, page.errors

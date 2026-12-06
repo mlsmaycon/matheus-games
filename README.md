@@ -39,6 +39,7 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 | Pixel-Blaster / Pixel Blaster | [de](https://mycraftgames.com/games/pixel-blaster/de/) | [en](https://mycraftgames.com/games/pixel-blaster/en/) | 6 |
 | Böse Katze / Bad Cat | [de](https://mycraftgames.com/games/boese-katze/de/) | [en](https://mycraftgames.com/games/boese-katze/en/) | 0 |
 | Futter werfen / Throw Food for Animals | [de](https://mycraftgames.com/games/futter-werfen/de/) | [en](https://mycraftgames.com/games/futter-werfen/en/) | 0 |
+| Blockwelt / Block World | [de](https://mycraftgames.com/games/blockwelt/de/) | [en](https://mycraftgames.com/games/blockwelt/en/) | 0 |
 
 **Brainrot-Raub:** buy creatures (14 body shapes: blob, pill, box, drop, star, donut, mushroom, snowman, diamond, cat, UFO, cupcake, banana, pyramid; 28 hand-made, 1000 assembled with a fixed seed, plus 10^46 more generated on demand from a 46-digit code (older saves may still hold 16-digit codes, which keep working) – the code is hashed into name, rarity, price, colours, shape and hat, so the same code always gives the same brainrot and saves store just the code) off a conveyor belt, collect the money they earn, steal from three rival bases and defend yours with a laser shield.
 
@@ -61,6 +62,8 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 **Böse Katze:** a 3D third-person game (three.js). The cat runs and jumps through a living room and kitchen (cat tree, sofa, wall shelves, coffee table, bookshelf, stool, counter, fridge, dining table) and swats or pushes cups, vases, plates, eggs, plants and more onto the floor, where breakable things shatter; quick breaks build a combo. The owner enters through the side doors (warning shown first), walks around with a yellow view patch on the floor and comes running when something breaks; being seen swatting or on a forbidden surface costs one of three hearts. Crouching under the tables or in the box hides the cat. Each day has a goal and a timer; the remaining time becomes a bonus. Mouse drag turns the camera; joystick and buttons on touch devices. Best score saved in `boese-katze-v1`.
 
 **Futter werfen:** inspired by the Roblox idea "Throw Food for Animals". From a platform you aim with the mouse (a ring and arc show the landing spot) and throw food into a valley with five zones by distance. 13 animal kinds each eat only their favourite foods (8 foods); every bite gives coins, 5 bites make the animal kind full, grow a level and pay a bonus. The shop sells foods, throw range, a bigger food bag, faster refill and a double throw. Touch: drag to aim, release to throw. Saved in `futter-werfen-v1`.
+
+**Blockwelt:** a Minecraft-like voxel world (128×128 blocks, 56 high) generated from a seed with value-noise hills, mountains with snow, water, beaches, trees and ores (coal, iron, gold, diamond). Chunks of 16×16 are meshed with hidden faces culled into one geometry each, textured from a 16-px canvas atlas. Hold left click to mine, right click to place, 9-slot hotbar, inventory with a crafting table (planks, glass, bricks, ore blocks). Creative mode (all blocks, flying) or survival (build with what you mined). Day/night cycle, swimming, pointer-lock mouse look and touch controls. Only the seed and your block changes are saved, in `blockwelt-v1`.
 
 ## How the site works
 

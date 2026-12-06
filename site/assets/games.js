@@ -193,5 +193,22 @@ window.MW_GAMES = [
       de: 'Friedliches Tierspiel ohne Gewalt: Du wirfst nur Futter, und die Tiere freuen sich.',
       en: 'Peaceful animal game without violence: you only throw food, and the animals are happy.'
     }
+  },
+  {
+    slug: 'blockwelt',
+    fsk: 0,
+    added: '2026-12-06',
+    cover: 'games/blockwelt/cover.svg',
+    title: { de: 'Blockwelt', en: 'Block World' },
+    tagline: { de: 'Bau, was du willst – Block für Block!', en: 'Build whatever you like – block by block!' },
+    desc: {
+      de: 'Eine Welt aus Blöcken wie in Minecraft: Wiesen, Wälder, Berge mit Schnee, Seen und Strände. Bau Blöcke ab, sammle Holz, Stein und Sand und bau daraus Häuser, Türme oder Burgen. Tief im Stein findest du Kohle, Eisen, Gold und Diamanten. An der Werkbank machst du Bretter, Glas, Ziegel und glänzende Blöcke. Im Kreativ-Modus hast du alle Blöcke und kannst fliegen, im Überleben-Modus baust du mit dem, was du abgebaut hast. Tag und Nacht wechseln sich ab, und deine Welt wird gespeichert.',
+      en: 'A world made of blocks like Minecraft: meadows, forests, snowy mountains, lakes and beaches. Mine blocks, collect wood, stone and sand and build houses, towers or castles from them. Deep in the stone you find coal, iron, gold and diamonds. At the crafting table you make planks, glass, bricks and shiny blocks. In creative mode you have every block and can fly; in survival mode you build with what you mined. Day and night take turns, and your world is saved.'
+    },
+    tags: { de: ['3D', 'Bauen', 'Entdecken', 'Ton an'], en: ['3D', 'Building', 'Exploring', 'Sound on'] },
+    fskReason: {
+      de: 'Friedliches Bauspiel ohne Gegner und ohne Gewalt.',
+      en: 'Peaceful building game without enemies and without violence.'
+    }
   }
 ];
