@@ -59,6 +59,7 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .go{font-family:var(--display);font-weight:900;font-size:20px;border:3px solid var(--panel);padding:12px 22px;cursor:pointer;background:var(--grass);color:#fff;box-shadow:4px 4px 0 var(--panel);text-shadow:2px 2px 0 #2f6e22}
 .go.alt{background:var(--stone);text-shadow:2px 2px 0 #444}
+.go:disabled{opacity:.5;cursor:wait}
 .go:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--panel)}
 #inv{background:#c6c6c6f2;justify-content:flex-start;color:var(--ink)}
 #inv h2{color:#3b2f25;text-shadow:none;font-size:26px}
@@ -130,9 +131,10 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
       <h2 data-t="title">Blockwelt</h2>
       <p data-t="intro"></p>
       <div class="row">
-        <button class="go" id="go" type="button" data-t="goCreative">Kreativ</button>
-        <button class="go alt" id="goSurvival" type="button" data-t="goSurvival">Überleben</button>
+        <button class="go" id="go" type="button" data-t="goCreative" disabled>Kreativ</button>
+        <button class="go alt" id="goSurvival" type="button" data-t="goSurvival" disabled>Überleben</button>
       </div>
+      <p id="loadMsg" role="status" style="font-weight:800">⏳</p>
       <p id="modeHelp" style="font-size:14px"></p>
     </div>
   </div>
@@ -144,6 +146,13 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
   <p class="help" data-t="help" data-html="1"></p>
 </div>
 
+<script>
+/* Läuft sofort: zeigt „Welt wird gebaut …“ und jeden Fehler direkt auf dem Startbild, damit die Knöpfe nie stumm bleiben */
+(function(){var en=String(window.MW_LANG||'de').slice(0,2)==='en',m=document.getElementById('loadMsg');
+  if(m)m.textContent=en?'Building the world …':'Die Welt wird gebaut …';
+  window.addEventListener('error',function(e){var m=document.getElementById('loadMsg');if(!m)return;m.hidden=false;m.style.color='#b4463a';
+    m.textContent=(en?'Something went wrong: ':'Da ist etwas schiefgegangen: ')+(e.message||'?')+(e.lineno?' ('+e.lineno+')':'');});})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
@@ -192,7 +201,7 @@ document.querySelector('h1').firstChild.textContent=t('title');
 document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(el.dataset.html)el.innerHTML=t(k);else el.textContent=t(k);});
 $('modeHelp').textContent=t('modeHelp');
 // Wenn 3D nicht geht, steht das auf dem Startbild – sonst würden die Knöpfe einfach nichts tun
-function no3d(){$('startScreen').querySelector('.row').hidden=true;$('modeHelp').textContent=t('noload');$('modeHelp').style.fontWeight='800';$('modeHelp').style.color='#b4463a';}
+function no3d(){$('startScreen').querySelector('.row').hidden=true;$('loadMsg').hidden=true;$('modeHelp').textContent=t('noload');$('modeHelp').style.fontWeight='800';$('modeHelp').style.color='#b4463a';}
 if(!window.THREE){no3d();return;}
 const isTouch=('ontouchstart' in window)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 if(isTouch)$('stage').classList.add('touch');
@@ -684,12 +693,15 @@ let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;let n=0;while(acc>=1/60&&n<5){update(1/60);acc-=1/60;n++;}if(n===5)acc=0;render();requestAnimationFrame(loop);}
 
 /* ---------- Start ---------- */
-function start(mode){audioInit();S.mode=mode;if(mode!=='creative')P.fly=false;$('startScreen').hidden=true;playing=true;renderHotbar();save();lockPointer();
+function start(mode){try{audioInit();S.mode=mode;if(mode!=='creative')P.fly=false;$('startScreen').hidden=true;playing=true;renderHotbar();save();lockPointer();
   for(let i=0;i<4;i++)spawnMob(true);
   if(!isTouch)setTimeout(()=>{if(!locked)toast(t('clickLook'),'#8fd3ff');},1200);}
+  catch(e){const m=$('loadMsg');m.hidden=false;m.style.color='#b4463a';m.textContent=String(e&&e.message||e);$('startScreen').hidden=false;playing=false;}}
 $('go').addEventListener('click',()=>start('creative'));$('goSurvival').addEventListener('click',()=>start('survival'));
 window.addEventListener('beforeunload',()=>{S.pos=[P.x,P.y,P.z];save();});
 renderHotbar();resize();
+// alles fertig: jetzt gehen die Knöpfe
+$('go').disabled=false;$('goSurvival').disabled=false;$('loadMsg').hidden=true;
 window.__bw={get mobs(){return mobs},spawnMob,petMob,catchTime,hitEvil,hurtPlayer,isNight,bossType,typeOf,mobType,mobRay,get S(){return S},P,get:get,raycast,breakBlock,placeBlock,craft,openInv,closeInv,toggleFly,W,H,
   tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},setTrigger:v=>{trigger=v;},look:(yaw,pitch)=>{P.yaw=yaw;P.pitch=pitch;}};
 requestAnimationFrame(loop);
