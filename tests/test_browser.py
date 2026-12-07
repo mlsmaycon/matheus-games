@@ -517,3 +517,23 @@ def test_blockwelt_night_evil_monsters_and_bosses(page, lang):
     assert r['night'] and r['boss'] == 1, r
     assert r['hurt'] and r['tamed'] and r['sword'] and r['creativeSafe'] and r['gone'] and r['bookBoss'], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_bad_cat_free_play_goes_out_into_town(page, lang):
+    """Böse Katze: free play has no timer and the cat can walk out through the cat flap into the town."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/boese-katze/{lang}/index.html', 1200)
+    data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
+    pg.click('#free')
+    pg.wait_for_timeout(400)
+    assert data('state') == 'play' and data('mode') == 'free'
+    assert not pg.is_visible('#timer')
+    pg.keyboard.down('ArrowDown')            # towards the cat flap in the living-room front wall
+    for _ in range(250):
+        if float(data('catz')) > 8.4:
+            break
+        pg.wait_for_timeout(20)
+    pg.keyboard.up('ArrowDown')
+    assert float(data('catz')) > 8.4, 'the cat did not get out through the cat flap'
+    assert not page.errors, page.errors
