@@ -447,6 +447,51 @@ def test_blockwelt_monsters_catch(page, lang):
 
 
 @pytest.mark.parametrize('lang', LANGS)
+def test_blockwelt_companions_from_monster_book(page, lang):
+    """Blockwelt: tapping a caught monster in the monster book calls it as a companion (at most 3). It follows the
+    player, fights evil monsters at night until they are tamed, stays at sunrise, comes back after a reload and goes
+    home when tapped again."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
+    pg.click('#goSurvival')
+    pg.wait_for_timeout(800)
+    pg.evaluate("""() => { const S = window.__bw.S;
+        S.mobs.unshift('B2', '11111111111111111111111111111111111111111111', '22222222222222222222222222222222222222222222',
+                       '33333333333333333333333333333333333333333333'); S.mobSeen += 4; window.__bw.openInv(); }""")
+    pg.click('#mobBook [data-c="B2"]')
+    assert pg.locator('#mobBook [data-c="B2"].on').count() == 1
+    r = pg.evaluate("""() => {
+        const B = window.__bw, P = B.P, S = B.S, o = {};
+        const pets = () => B.mobs.filter(m => m.pet);
+        o.out = pets().length === 1 && pets()[0].code === 'B2';
+        B.callPet('11111111111111111111111111111111111111111111'); B.callPet('22222222222222222222222222222222222222222222');
+        o.max = B.callPet('33333333333333333333333333333333333333333333') === false && pets().length === 3;
+        B.closeInv();
+        const p = pets()[0]; p.x = P.x + 30; p.z = P.z; B.tick(0.2);
+        o.follows = Math.hypot(p.x - P.x, p.z - P.z) < 6;
+        S.time = 0.74; B.tick(0.2);
+        B.mobs.filter(m => m.T.evil && !m.pet).forEach(m => { m.x = P.x + 40; m.z = P.z + 40; });
+        const e = B.spawnMob(true, 'evil'); e.x = P.x + 3; e.z = P.z; e.y = P.y;
+        S.mode = 'creative'; let n = 0; while (B.mobs.includes(e) && n < 40) { B.tick(0.5); n++; }
+        o.beaten = !B.mobs.includes(e) && S.mobs.includes('E' + e.T.code);
+        S.time = 0.25; B.tick(3); o.stay = pets().length === 3;
+        o.noBossBar = document.getElementById('bossBar').hidden;
+        return o;
+    }""")
+    assert r['out'] and r['max'] and r['follows'] and r['beaten'] and r['stay'] and r['noBossBar'], r
+    pg.evaluate("() => window.__bw.tick(5)")
+    pg.reload()
+    pg.wait_for_timeout(1500)
+    pg.click('#goSurvival')
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("() => window.__bw.mobs.filter(m => m.pet).length") == 3
+    pg.evaluate("() => window.__bw.openInv()")
+    pg.click('#mobBook [data-c="B2"]')
+    assert pg.evaluate("() => window.__bw.mobs.filter(m => m.pet).map(m => m.code).includes('B2')") is False
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
 def test_blockwelt_night_evil_monsters_and_bosses(page, lang):
     """Blockwelt: at nightfall one of the 7 strong night monsters wakes up, evil monsters hurt the player in survival
     (never in creative), hitting an evil monster until it is beaten tames it into the monster book, a sword can be
