@@ -1,0 +1,133 @@
+<!doctype html>
+<!-- © 2026 My Craft Games. All rights reserved. -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mochi Mochi Town – Mochi- &amp; Bubble-Tea-Café · My Craft Games</title>
+<meta name="description" content="Mochi Mochi Town: mach Mochi und Bubble Tea für süße Tierkunden in einer gemütlichen japanischen Stadt. Kostenlos, ohne Werbung, ohne Internet. Make mochi and bubble tea for cute animal customers. Free, no ads, plays offline.">
+<link rel="icon" href="img/icon.png" type="image/png">
+<link rel="stylesheet" href="../assets/site.css?v=29">
+<script src="../assets/site.js?v=29" defer></script>
+<script src="../assets/analytics.js?v=29" defer></script>
+<style>
+.mmt{--cocoa:#6b4a3c;--rose:#d9607e;color:var(--cocoa);background:linear-gradient(180deg,#ffd9c2 0%,#fde3e6 34%,#fdeef0 70%,#fff6ee 100%);border-radius:28px;padding:26px clamp(16px,4vw,40px) 34px;margin-bottom:10px;overflow:hidden}
+.mmt a{color:var(--rose)}
+.mmt-head{text-align:center}
+.mmt-head h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,7vw,58px);margin:0 0 6px;color:var(--rose);text-shadow:0 2px 0 #fff}
+.mmt-head p{margin:0 auto 12px;font-size:18px;max-width:46ch;color:var(--cocoa)}
+.mmt-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0;padding:0;list-style:none}
+.mmt-badges li{background:#ffffffc0;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.mmt-scene{position:relative;height:clamp(220px,40vw,400px);margin:14px -40px 0}
+.mmt-scene .cafe{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:clamp(230px,44vw,440px);height:auto;z-index:2}
+.mmt-scene .tree{position:absolute;bottom:30px;width:clamp(150px,26vw,280px);height:auto;z-index:1}
+.mmt-scene .tree.l{left:max(2%,calc(50% - clamp(230px,44vw,440px)/2 - clamp(150px,26vw,280px)*.78));transform:scaleX(-1)}
+.mmt-scene .tree.r{right:max(2%,calc(50% - clamp(230px,44vw,440px)/2 - clamp(150px,26vw,280px)*.78))}
+.mmt-scene .ground{position:absolute;left:0;right:0;bottom:22px;height:16px;background:#efe3d6;border-top:1px solid #e2d2c2}
+.mmt-scene .road{position:absolute;left:0;right:0;bottom:0;height:22px;background:#bdb3b6 repeating-linear-gradient(90deg,transparent 0 18px,#fff 18px 40px,transparent 40px 58px) center/100% 3px no-repeat}
+.mmt-stores{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0 28px}
+.mmt-store{display:inline-flex;flex-direction:column;justify-content:center;min-width:190px;padding:10px 20px;border-radius:14px;background:#2b2020;color:#fff!important;text-decoration:none;line-height:1.2}
+.mmt-store small{font-size:12px;opacity:.8}
+.mmt-store b{font-size:19px}
+.mmt-store[aria-disabled="true"]{background:#ffffffa0;color:var(--cocoa)!important;cursor:default}
+.mmt-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 26px;padding:0;list-style:none}
+.mmt-shots img{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 4px 14px #6b4a3c26}
+.mmt h2{font-family:var(--display);font-weight:400;font-size:24px;margin:24px 0 8px;color:var(--rose)}
+.mmt p,.mmt ul.mmt-list{max-width:68ch;color:var(--cocoa)}
+.mmt ul.mmt-list{padding-left:20px}
+.mmt ul.mmt-list li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="../index.html"><b>My Craft <span>Games</span></b></a>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <main class="mmt">
+    <div class="l-de mmt-head">
+      <h1>Mochi Mochi Town</h1>
+      <p>Mach Mochi und Bubble Tea für süße Tierkunden in einer gemütlichen, handgemalten japanischen Stadt.</p>
+      <ul class="mmt-badges"><li>Kostenlos</li><li>Keine Werbung</li><li>Ohne Internet</li><li>Ab 0 Jahren</li></ul>
+    </div>
+    <div class="l-en mmt-head">
+      <h1>Mochi Mochi Town</h1>
+      <p>Make mochi and bubble tea for adorable animal customers in a cozy, hand-painted Japanese town.</p>
+      <ul class="mmt-badges"><li>Free</li><li>No ads</li><li>Plays offline</li><li>All ages</li></ul>
+    </div>
+    <div class="mmt-scene" aria-hidden="true">
+      <img class="tree l" src="img/sakura.png" alt="" width="360" height="475">
+      <img class="tree r" src="img/sakura.png" alt="" width="360" height="475">
+      <div class="ground"></div><div class="road"></div>
+      <img class="cafe" src="img/cafe.png" alt="" width="520" height="438">
+    </div>
+    <div class="l-de mmt-stores">
+      <a class="mmt-store" href="https://apps.apple.com/app/id6831333671"><small>Laden im</small><b>App Store</b></a>
+      <span class="mmt-store" aria-disabled="true"><small>Bald bei</small><b>Google Play</b></span>
+    </div>
+    <div class="l-en mmt-stores">
+      <a class="mmt-store" href="https://apps.apple.com/app/id6831333671"><small>Download on the</small><b>App Store</b></a>
+      <span class="mmt-store" aria-disabled="true"><small>Coming soon to</small><b>Google Play</b></span>
+    </div>
+
+    <ul class="mmt-shots">
+      <li><img src="img/01-make-mochi.jpg" alt="Mochi making in the cafe" width="480" height="1040" loading="lazy"></li>
+      <li><img src="img/02-boba-shop.jpg" alt="The bubble tea shop" width="480" height="1040" loading="lazy"></li>
+      <li><img src="img/03-panda-festival.jpg" alt="A festival night with the panda" width="480" height="1040" loading="lazy"></li>
+      <li><img src="img/05-winter-snow.jpg" alt="The town in winter" width="480" height="1040" loading="lazy"></li>
+      <li><img src="img/06-street-prizes.jpg" alt="The street with won decorations" width="480" height="1040" loading="lazy"></li>
+      <li><img src="img/08-market.jpg" alt="The market" width="480" height="1040" loading="lazy"></li>
+    </ul>
+
+    <div class="l-de">
+      <h2>So wird gespielt</h2>
+      <p>Tippe auf die Zutatenkisten, um dein Regal zu füllen, und sieh zu, wie das Usu sie zu weichem Mochi stampft. Brühe grünen Tee, schneide frisches Obst, füge süße rote Bohnen und Erdbeeren hinzu – und bediene jede Bestellung, bevor das Regal voll ist.</p>
+      <ul class="mmt-list">
+        <li>Über hundert Tage, jeder ein bisschen anders – danach geht das Café immer weiter</li>
+        <li>Shiro-, Erdbeer-, Matcha-, Yuzu- und Beni-Imo-Mochi, Ichigo Daifuku, grüner Tee und Eistee</li>
+        <li>Ab Tag 20 eröffnet nebenan Mochi Boba: Milchtees, Matcha Latte, Fruchtsirups und Tapiokaperlen</li>
+        <li>Alle zehn Tage eine neue Jahreszeit: Kirschblüten, grüner Sommer, rote Herbstblätter und Schnee</li>
+        <li>Alle zehn Tage ein Fest mit einer Dekoration für deine Straße</li>
+        <li>Überraschungsgäste: ein hungriger Panda und ein eiliger Hirsch-Kurier</li>
+        <li>Verbessere deine Küche auf dem Markt</li>
+      </ul>
+      <p>Das Spiel ist auf Englisch. Für iPhone und iPad, bald auch für Android.</p>
+      <h2>Datenschutz</h2>
+      <p>Die App sammelt keine Daten, zeigt keine Werbung und braucht kein Internet. Der Spielstand bleibt nur auf deinem Gerät. Mehr dazu: <a href="privacy.html">Datenschutzerklärung der App</a>.</p>
+      <h2>Kontakt</h2>
+      <p>Gemacht von Yulia Santos (MyCraftGames), Deutschland. Fragen und Ideen: <a href="mailto:yulia@mycraftgames.com">yulia@mycraftgames.com</a></p>
+    </div>
+    <div class="l-en">
+      <h2>How to play</h2>
+      <p>Tap ingredient boxes to fill your shelf, then watch the usu pound them into soft mochi. Brew green tea, slice fresh fruit, add sweet red bean and strawberry fillings, and serve each order before the shelf fills up.</p>
+      <ul class="mmt-list">
+        <li>Over a hundred days to play, each a little different, then the cafe keeps going forever</li>
+        <li>Shiro, strawberry, matcha, yuzu and beni imo mochi, ichigo daifuku, green tea and iced tea</li>
+        <li>Open Mochi Boba next door after Day 20: milk teas, matcha lattes, fruit syrups and chewy pearls</li>
+        <li>Seasons change every ten days: cherry blossoms, green summer, red autumn leaves and snow</li>
+        <li>A festival every ten days, with a decoration to win for your street</li>
+        <li>Surprise guests: a hungry panda and a deer courier in a hurry</li>
+        <li>Upgrade your kitchen at the market</li>
+      </ul>
+      <p>For iPhone and iPad, coming soon to Android.</p>
+      <h2>Privacy</h2>
+      <p>The app collects no data, shows no ads and needs no internet. Your progress stays on your device. More: <a href="privacy.html">app privacy policy</a>.</p>
+      <h2>Contact</h2>
+      <p>Made by Yulia Santos (MyCraftGames), Germany. Questions and ideas: <a href="mailto:yulia@mycraftgames.com">yulia@mycraftgames.com</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="row">
+      <a href="../index.html">← My Craft Games</a>
+      <span data-i18n="f.copy">© 2026 My Craft Games. Alle Rechte vorbehalten.</span>
+      <nav><a href="../terms.html" data-i18n="f.terms">Nutzungsbedingungen</a><a href="../privacy.html" data-i18n="f.privacy">Datenschutz</a><a href="../imprint.html" data-i18n="f.imprint">Impressum</a><a href="../LICENSE.txt" data-i18n="f.license">Lizenz</a><button class="linkbtn" type="button" data-cookie-settings data-i18n="f.cookies">Cookie-Einstellungen</button></nav>
+    </div>
+  </footer>
+</div>
+</body>
+</html>
