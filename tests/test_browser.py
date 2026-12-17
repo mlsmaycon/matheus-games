@@ -408,7 +408,7 @@ def test_blockwelt_mine_place_craft_save(page, lang):
         const id = h.id, drop = id === 3 ? 4 : id;
         o.broke = B.breakBlock(h) && B.get(h.x, h.y, h.z) === 0 && S.inv[drop] === 1;
         S.hot[S.sel] = drop; o.placed = B.placeBlock() && S.inv[drop] === 0 && B.get(h.x, h.y, h.z) === drop;
-        o.noneLeft = !B.placeBlock();
+        S.inv = {}; o.noneLeft = !B.placeBlock();
         S.inv[6] = 1; o.crafted = B.craft(0) && S.inv[8] === 4 && S.inv[6] === 0;
         B.toggleFly(); o.noFly = !P.fly;
         B.tick(5);
@@ -443,6 +443,33 @@ def test_blockwelt_monsters_catch(page, lang):
     }""")
     assert r['spawned'] and r['code'] == 44 and r['same'] and r['fled'], r
     assert r['caught'] and r['saved'], r
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockwelt_placing_is_easy(page, lang):
+    """Blockwelt: survival starts with a starter kit; right click, key B and Ctrl+click place a block; with an empty
+    slot or a sword in hand a block you own is picked automatically; with no blocks at all a hint appears."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
+    pg.click('#goSurvival')
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => { const B = window.__bw, P = B.P, S = B.S, o = {}, cv = document.querySelector('#stage canvas');
+        const aim = () => { for (let i = 0; i < 64; i++) { P.yaw = i * 0.4; P.pitch = -0.5 - (i % 3) * 0.1; const h = B.raycast(6);
+            if (h && h.n[1] === 1 && Math.hypot(h.x + 0.5 - P.x, h.z + 0.5 - P.z) > 1.6 && B.get(h.x, h.y + 1, h.z) === 0) return true; } return false; };
+        o.kit = S.inv[2] === 16 && S.inv[8] === 16; S.sel = 0;
+        aim(); cv.dispatchEvent(new MouseEvent('mousedown', {button: 2, bubbles: true}));
+        window.dispatchEvent(new MouseEvent('mouseup', {button: 2}));
+        o.right = S.placed === 1 && S.inv[2] === 15 && S.sel === 1;  // Gras leer -> Erde gewählt
+        aim(); window.dispatchEvent(new KeyboardEvent('keydown', {key: 'b'})); window.dispatchEvent(new KeyboardEvent('keyup', {key: 'b'}));
+        o.keyB = S.placed === 2;
+        aim(); cv.dispatchEvent(new MouseEvent('mousedown', {button: 0, ctrlKey: true, bubbles: true}));
+        window.dispatchEvent(new MouseEvent('mouseup', {button: 0}));
+        o.ctrl = S.placed === 3;
+        S.inv = {30: 1}; S.hot[0] = 30; S.sel = 0;
+        o.none = B.pickBlock() === 0; S.inv[5] = 3; o.sand = B.pickBlock() === 5 && S.hot[S.sel] === 5;
+        return o; }""")
+    assert all(r.values()), r
     assert not page.errors, page.errors
 
 
@@ -504,7 +531,7 @@ def test_blockwelt_night_evil_monsters_and_bosses(page, lang):
         const B = window.__bw, P = B.P, S = B.S, o = {};
         B.tick(0.2); S.time = 0.74; B.tick(0.3);
         o.night = B.isNight(); o.boss = B.mobs.filter(m => m.T.boss).length;
-        const e = B.spawnMob(true, 'evil'); e.x = P.x + 0.8; e.z = P.z; e.y = P.y; e.cd = 0;
+        const e = B.spawnMob(true, 'evil'); e.x = P.x + 0.2; e.z = P.z; e.y = P.y; e.cd = 0;
         const hp0 = P.hp; B.tick(0.1); o.hurt = P.hp < hp0;
         let n = 0; while (B.mobs.includes(e) && n < 40) { B.hitEvil(e); n++; }
         o.tamed = !B.mobs.includes(e) && S.mobs[0] === 'E' + e.T.code;
