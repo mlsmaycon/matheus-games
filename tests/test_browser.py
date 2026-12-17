@@ -416,7 +416,7 @@ def test_bad_cat_free_play_goes_out_into_town(page, lang):
 
 @pytest.mark.parametrize('lang', LANGS)
 def test_village_to_city_stages(page, lang):
-    """Vom Dorf zur Stadt: buildings cost resources and need a free tile inside the area, houses bring residents who pay
+    """Vom Dorf zur Stadt: your own house comes first, some buildings need another one first, buildings cost resources and need a free tile inside the area, houses bring residents who pay
     taxes, the town hall (25 residents) makes a town and the grand town hall (120) a city, tearing down refunds half."""
     page.set_storage(age=30)
     pg = page.goto(f'games/dorf-zur-stadt/{lang}/index.html', 1200)
@@ -424,15 +424,20 @@ def test_village_to_city_stages(page, lang):
     pg.wait_for_timeout(500)
     r = pg.evaluate("""() => {
         const D = window.__ds, S = D.S, o = {};
+        o.homeFirst = !D.place('hut', 0, 0) && D.check('hut', 0, 0) === 'needReq';
+        o.home = D.place('home', 4, 4) && !D.place('home', 5, 4);
         o.hut = D.place('hut', 0, 0) && S.w === 15;
+        o.needsField = D.check('bakery', 1, 1) !== 'ok';
         o.occupied = !D.place('hut', 0, 0);
         o.outside = !D.place('hut', 30, 30);
         o.poor = !D.place('quarry', 1, 0);
-        const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 4; o.taxes = S.c > c0;
-        o.noTown = !D.place('townhall', 2, 2) && D.check('hall0', 2, 2) !== 'ok';
-        S.c = S.w = S.s = 1e6; S.pop = 25; o.town = D.place('hall0', 2, 2) && S.stage === 1;
+        const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 6; o.taxes = S.c > c0;
+        o.noTown = D.check('hall0', 2, 2) !== 'ok';
+        S.c = S.w = S.s = 1e6; S.pop = 25; o.needWell = D.check('hall0', 2, 2) === 'needReq'; D.place('well', 3, 3); o.town = D.place('hall0', 2, 2) && S.stage === 1;
         o.bigger = D.check('house', 8, 8) === 'ok';
-        S.pop = 120; o.city = D.place('hall1', -3, -3) && S.stage === 2 && D.check('sky', 12, 12) === 'ok';
+        S.pop = 120; o.needSchool = D.check('hall1', -3, -3) === 'needReq';
+        D.place('house', 5, 5); D.place('school', 6, 5); D.place('field', 7, 5); D.place('bakery', 8, 5); D.place('market', 5, 6);
+        o.city = D.place('hall1', -3, -3) && S.stage === 2 && D.check('tower', 12, 12) === 'ok' && D.check('sky', 12, 12) === 'needReq';
         const w = S.w; o.refund = D.removeAt(0, 0) && S.w === w + 7 && !S.b.some(b => b[0] === 0 && b[1] === 0);
         D.tick(5);
         o.saved = JSON.parse(localStorage.getItem('dorf-zur-stadt-v1')).stage === 2;
