@@ -195,20 +195,20 @@ window.MW_GAMES = [
     }
   },
   {
-    slug: 'blockwelt',
-    fsk: 6,
-    added: '2026-12-06',
-    cover: 'games/blockwelt/cover.svg',
-    title: { de: 'Blockwelt', en: 'Block World' },
-    tagline: { de: 'Bau, was du willst – Block für Block!', en: 'Build whatever you like – block by block!' },
+    slug: 'dorf-zur-stadt',
+    fsk: 0,
+    added: '2026-12-17',
+    cover: 'games/dorf-zur-stadt/cover.svg',
+    title: { de: 'Vom Dorf zur Stadt', en: 'Village to City' },
+    tagline: { de: 'Bau ein Dorf, dann eine Kleinstadt – und am Ende eine große Stadt!', en: 'Build a village, then a town – and finally a big city!' },
     desc: {
-      de: 'Eine Welt aus Blöcken wie in Minecraft: Wiesen, Wälder, Berge mit Schnee, Seen und Strände. Bau Blöcke ab, sammle Holz, Stein und Sand und bau daraus Häuser, Türme oder Burgen. Tief im Stein findest du Kohle, Eisen, Gold und Diamanten. An der Werkbank machst du Bretter, Glas, Ziegel und glänzende Blöcke. Im Kreativ-Modus hast du alle Blöcke und kannst fliegen, im Überleben-Modus baust du mit dem, was du abgebaut hast. Überall laufen Monster herum – 100 Septillionen verschiedene –, die du fangen und in deinem Monster-Buch sammeln kannst. Nachts kommen böse Monster und eines von 7 starken Nachtmonstern – wehr dich, dann werden sie gezähmt. Tag und Nacht wechseln sich ab, und deine Welt wird gespeichert.',
-      en: 'A world made of blocks like Minecraft: meadows, forests, snowy mountains, lakes and beaches. Mine blocks, collect wood, stone and sand and build houses, towers or castles from them. Deep in the stone you find coal, iron, gold and diamonds. At the crafting table you make planks, glass, bricks and shiny blocks. In creative mode you have every block and can fly; in survival mode you build with what you mined. Monsters roam everywhere – 100 tredecillion different ones – that you can catch and collect in your monster book. At night evil monsters and one of 7 strong night monsters come – fight back and they are tamed. Day and night take turns, and your world is saved.'
+      de: 'Ein 3D-Aufbauspiel: Auf einer grünen Wiese baust du Hütten, einen Holzfäller, Felder und einen Brunnen. Leute ziehen ein und zahlen Steuern. Mit dem Rathaus wird dein Dorf zur Kleinstadt mit Stadthäusern, Bäckerei, Markt, Schule, Park und Feuerwehr. Mit dem Großen Rathaus wird daraus eine Stadt mit Hochhäusern, Wolkenkratzern, Fabrik, Krankenhaus, Bahnhof und Stadion – und bei 600 Einwohnern bist du Bürgermeister einer Großstadt. Je zufriedener deine Leute sind, desto schneller wächst dein Ort.',
+      en: 'A 3D building game: on a green meadow you build huts, a lumberjack, fields and a well. People move in and pay taxes. With the town hall your village becomes a town with town houses, a bakery, a market, a school, a park and a fire station. With the grand town hall it turns into a city with high-rises, skyscrapers, a factory, a hospital, a station and a stadium – and at 600 residents you are the mayor of a big city. The happier your people are, the faster your place grows.'
     },
-    tags: { de: ['3D', 'Bauen', 'Entdecken', 'Ton an'], en: ['3D', 'Building', 'Exploring', 'Sound on'] },
+    tags: { de: ['3D', 'Bauen', 'Stadt', 'Ton an'], en: ['3D', 'Building', 'City', 'Sound on'] },
     fskReason: {
-      de: 'Nachts kommen böse Fantasie-Monster, gegen die man sich mit Schlägen wehrt – wie in Minecraft. Kein Blut: Besiegte Monster werden gezähmt und gesammelt. Im Kreativ-Modus gibt es keinen Schaden.',
-      en: 'At night evil fantasy monsters appear and you fight them off – like in Minecraft. No blood: beaten monsters are tamed and collected. Creative mode has no damage.'
+      de: 'Friedliches Aufbauspiel ohne Gewalt und ohne Zeitdruck.',
+      en: 'Peaceful building game with no violence and no time pressure.'
     }
   }
 ];

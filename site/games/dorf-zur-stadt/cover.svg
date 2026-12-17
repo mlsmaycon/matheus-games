@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient></defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <!-- meadow in three bands: village, town, city -->
+  <path d="M0 270 L640 250 L640 400 L0 400 Z" fill="#7cc94f"/>
+  <path d="M0 330 L640 310 L640 400 L0 400 Z" fill="#8fd65f"/>
+  <!-- path from village to city -->
+  <path d="M40 400 C160 340 300 320 600 268" fill="none" stroke="#d8c49a" stroke-width="18" stroke-linecap="round"/>
+  <!-- village: huts with straw roofs -->
+  <g transform="translate(60 300)"><rect x="0" y="20" width="56" height="40" fill="#a8743a"/><polygon points="-8,22 28,-12 64,22" fill="#e8c060"/><rect x="22" y="38" width="12" height="22" fill="#5a3a1a"/></g>
+  <g transform="translate(140 316)"><rect x="0" y="18" width="46" height="34" fill="#a8743a"/><polygon points="-6,20 23,-8 52,20" fill="#e8c060"/></g>
+  <g transform="translate(30 350)"><rect width="70" height="24" fill="#8a5a2a"/><rect x="4" y="4" width="62" height="5" fill="#f0cf5a"/><rect x="4" y="13" width="62" height="5" fill="#f0cf5a"/></g>
+  <!-- town: houses with red roofs and a town hall -->
+  <g transform="translate(250 250)"><rect x="0" y="30" width="60" height="60" fill="#f2d6b0"/><polygon points="-8,32 30,0 68,32" fill="#c8462c"/><rect x="10" y="46" width="14" height="14" fill="#7fb8e8"/><rect x="36" y="46" width="14" height="14" fill="#7fb8e8"/></g>
+  <g transform="translate(325 236)"><rect x="0" y="34" width="80" height="62" fill="#f4f0e8"/><polygon points="-8,36 40,4 88,36" fill="#c8462c"/><rect x="30" y="-24" width="20" height="40" fill="#f4f0e8"/><polygon points="26,-22 40,-44 54,-22" fill="#c8462c"/><rect x="40" y="-66" width="3" height="24" fill="#7a5230"/><rect x="43" y="-66" width="18" height="11" fill="#3f88e0"/><rect x="32" y="68" width="16" height="28" fill="#5a3a1a"/></g>
+  <!-- city: high-rises and a skyscraper -->
+  <rect x="455" y="130" width="54" height="140" fill="#d8d4cc"/>
+  <g fill="#7fb8e8"><rect x="463" y="140" width="12" height="14"/><rect x="489" y="140" width="12" height="14"/><rect x="463" y="166" width="12" height="14"/><rect x="489" y="166" width="12" height="14"/><rect x="463" y="192" width="12" height="14"/><rect x="489" y="192" width="12" height="14"/><rect x="463" y="218" width="12" height="14"/><rect x="489" y="218" width="12" height="14"/></g>
+  <rect x="520" y="40" width="60" height="226" fill="#2a3a52"/>
+  <g fill="#4f8fd8"><rect x="528" y="52" width="10" height="16"/><rect x="546" y="52" width="10" height="16"/><rect x="564" y="52" width="10" height="16"/><rect x="528" y="80" width="10" height="16"/><rect x="546" y="80" width="10" height="16"/><rect x="564" y="80" width="10" height="16"/><rect x="528" y="108" width="10" height="16"/><rect x="546" y="108" width="10" height="16"/><rect x="564" y="108" width="10" height="16"/><rect x="528" y="136" width="10" height="16"/><rect x="546" y="136" width="10" height="16"/><rect x="564" y="136" width="10" height="16"/><rect x="528" y="164" width="10" height="16"/><rect x="546" y="164" width="10" height="16"/><rect x="564" y="164" width="10" height="16"/></g>
+  <rect x="547" y="10" width="4" height="30" fill="#c0c4cc"/><circle cx="549" cy="10" r="5" fill="#ff3d3d"/>
+  <rect x="590" y="160" width="40" height="100" fill="#d8d4cc"/>
+  <!-- fireworks over the city -->
+  <g stroke="#ffcf3a" stroke-width="4" stroke-linecap="round"><path d="M430 60 l0 -16"/><path d="M430 60 l14 -8"/><path d="M430 60 l14 8"/><path d="M430 60 l0 16"/><path d="M430 60 l-14 8"/><path d="M430 60 l-14 -8"/></g>
+  <g stroke="#ff6ad5" stroke-width="4" stroke-linecap="round"><path d="M610 110 l0 -12"/><path d="M610 110 l10 -6"/><path d="M610 110 l10 6"/><path d="M610 110 l-10 6"/><path d="M610 110 l-10 -6"/></g>
+  <!-- little people -->
+  <g><circle cx="220" cy="340" r="6" fill="#f2c9a0"/><rect x="214" y="346" width="12" height="16" fill="#3a8fd8"/><circle cx="420" cy="300" r="6" fill="#f2c9a0"/><rect x="414" y="306" width="12" height="16" fill="#e85a8a"/></g>
+</svg>

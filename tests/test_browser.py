@@ -394,159 +394,6 @@ def test_throw_food_feed_animals(page, lang):
 
 
 @pytest.mark.parametrize('lang', LANGS)
-def test_blockwelt_mine_place_craft_save(page, lang):
-    """Blockwelt: the player stands on the ground, mining a block removes it and (survival) puts it in the inventory,
-    placing uses it up, crafting turns a log into planks, flying is creative-only, and block changes are saved."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
-    pg.click('#goSurvival')
-    pg.wait_for_timeout(800)
-    r = pg.evaluate("""() => {
-        const B = window.__bw, P = B.P, S = B.S, o = {};
-        B.tick(1); o.ground = P.onGround;
-        B.look(0, -1.5); const h = B.raycast(6); o.hit = !!h;
-        const id = h.id, drop = id === 3 ? 4 : id;
-        o.broke = B.breakBlock(h) && B.get(h.x, h.y, h.z) === 0 && S.inv[drop] === 1;
-        S.hot[S.sel] = drop; o.placed = B.placeBlock() && S.inv[drop] === 0 && B.get(h.x, h.y, h.z) === drop;
-        S.inv = {}; o.noneLeft = !B.placeBlock();
-        S.inv[6] = 1; o.crafted = B.craft(0) && S.inv[8] === 4 && S.inv[6] === 0;
-        B.toggleFly(); o.noFly = !P.fly;
-        B.tick(5);
-        const saved = JSON.parse(localStorage.getItem('blockwelt-v1'));
-        o.saved = saved.edits[h.x + ',' + h.y + ',' + h.z] === drop && saved.mode === 'survival';
-        return o;
-    }""")
-    assert r['ground'] and r['hit'] and r['broke'], r
-    assert r['placed'] and r['noneLeft'] and r['crafted'] and r['noFly'], r
-    assert r['saved'], r
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
-def test_blockwelt_monsters_catch(page, lang):
-    """Blockwelt: monsters come from a 44-digit code (same code, same monster), run away when you come close,
-    and a caught monster leaves the world and is saved in the monster book."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
-    start_game(pg)
-    pg.wait_for_timeout(800)
-    r = pg.evaluate("""() => {
-        const B = window.__bw, P = B.P, o = {};
-        o.spawned = B.mobs.length > 0;
-        const m = B.spawnMob(true); o.code = m.T.code.length; o.same = B.mobType(m.T.code).name === m.T.name;
-        m.x = P.x + 2; m.z = P.z; m.wait = 0; const d0 = Math.hypot(m.x - P.x, m.z - P.z); B.tick(0.3);
-        o.fled = m.scared === true || Math.hypot(m.x - P.x, m.z - P.z) > d0 + 0.3;  // a hill can block the escape route
-        o.caught = B.petMob(m) && !B.mobs.includes(m);
-        const saved = JSON.parse(localStorage.getItem('blockwelt-v1'));
-        o.saved = saved.mobs[0] === m.T.code && saved.mobSeen === 1;
-        return o;
-    }""")
-    assert r['spawned'] and r['code'] == 44 and r['same'] and r['fled'], r
-    assert r['caught'] and r['saved'], r
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
-def test_blockwelt_placing_is_easy(page, lang):
-    """Blockwelt: survival starts with a starter kit; right click, key B and Ctrl+click place a block; with an empty
-    slot or a sword in hand a block you own is picked automatically; with no blocks at all a hint appears."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
-    pg.click('#goSurvival')
-    pg.wait_for_timeout(800)
-    r = pg.evaluate("""() => { const B = window.__bw, P = B.P, S = B.S, o = {}, cv = document.querySelector('#stage canvas');
-        const aim = () => { for (let i = 0; i < 64; i++) { P.yaw = i * 0.4; P.pitch = -0.5 - (i % 3) * 0.1; const h = B.raycast(6);
-            if (h && h.n[1] === 1 && Math.hypot(h.x + 0.5 - P.x, h.z + 0.5 - P.z) > 1.6 && B.get(h.x, h.y + 1, h.z) === 0) return true; } return false; };
-        o.kit = S.inv[2] === 16 && S.inv[8] === 16; S.sel = 0;
-        aim(); cv.dispatchEvent(new MouseEvent('mousedown', {button: 2, bubbles: true}));
-        window.dispatchEvent(new MouseEvent('mouseup', {button: 2}));
-        o.right = S.placed === 1 && S.inv[2] === 15 && S.sel === 1;  // Gras leer -> Erde gewählt
-        aim(); window.dispatchEvent(new KeyboardEvent('keydown', {key: 'b'})); window.dispatchEvent(new KeyboardEvent('keyup', {key: 'b'}));
-        o.keyB = S.placed === 2;
-        aim(); cv.dispatchEvent(new MouseEvent('mousedown', {button: 0, ctrlKey: true, bubbles: true}));
-        window.dispatchEvent(new MouseEvent('mouseup', {button: 0}));
-        o.ctrl = S.placed === 3;
-        S.inv = {30: 1}; S.hot[0] = 30; S.sel = 0;
-        o.none = B.pickBlock() === 0; S.inv[5] = 3; o.sand = B.pickBlock() === 5 && S.hot[S.sel] === 5;
-        return o; }""")
-    assert all(r.values()), r
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
-def test_blockwelt_companions_from_monster_book(page, lang):
-    """Blockwelt: tapping a caught monster in the monster book calls it as a companion (at most 3). It follows the
-    player, fights evil monsters at night until they are tamed, stays at sunrise, comes back after a reload and goes
-    home when tapped again."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
-    pg.click('#goSurvival')
-    pg.wait_for_timeout(800)
-    pg.evaluate("""() => { const S = window.__bw.S;
-        S.mobs.unshift('B2', '11111111111111111111111111111111111111111111', '22222222222222222222222222222222222222222222',
-                       '33333333333333333333333333333333333333333333'); S.mobSeen += 4; window.__bw.openInv(); }""")
-    pg.click('#mobBook [data-c="B2"]')
-    assert pg.locator('#mobBook [data-c="B2"].on').count() == 1
-    r = pg.evaluate("""() => {
-        const B = window.__bw, P = B.P, S = B.S, o = {};
-        const pets = () => B.mobs.filter(m => m.pet);
-        o.out = pets().length === 1 && pets()[0].code === 'B2';
-        B.callPet('11111111111111111111111111111111111111111111'); B.callPet('22222222222222222222222222222222222222222222');
-        o.max = B.callPet('33333333333333333333333333333333333333333333') === false && pets().length === 3;
-        B.closeInv();
-        const p = pets()[0]; p.x = P.x + 30; p.z = P.z; B.tick(0.2);
-        o.follows = Math.hypot(p.x - P.x, p.z - P.z) < 6;
-        S.time = 0.74; B.tick(0.2);
-        B.mobs.filter(m => m.T.evil && !m.pet).forEach(m => { m.x = P.x + 40; m.z = P.z + 40; });
-        const e = B.spawnMob(true, 'evil'); e.x = P.x + 3; e.z = P.z; e.y = P.y;
-        S.mode = 'creative'; let n = 0; while (B.mobs.includes(e) && n < 40) { B.tick(0.5); n++; }
-        o.beaten = !B.mobs.includes(e) && S.mobs.includes('E' + e.T.code);
-        S.time = 0.25; B.tick(3); o.stay = pets().length === 3;
-        o.noBossBar = document.getElementById('bossBar').hidden;
-        return o;
-    }""")
-    assert r['out'] and r['max'] and r['follows'] and r['beaten'] and r['stay'] and r['noBossBar'], r
-    pg.evaluate("() => window.__bw.tick(5)")
-    pg.reload()
-    pg.wait_for_timeout(1500)
-    pg.click('#goSurvival')
-    pg.wait_for_timeout(500)
-    assert pg.evaluate("() => window.__bw.mobs.filter(m => m.pet).length") == 3
-    pg.evaluate("() => window.__bw.openInv()")
-    pg.click('#mobBook [data-c="B2"]')
-    assert pg.evaluate("() => window.__bw.mobs.filter(m => m.pet).map(m => m.code).includes('B2')") is False
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
-def test_blockwelt_night_evil_monsters_and_bosses(page, lang):
-    """Blockwelt: at nightfall one of the 7 strong night monsters wakes up, evil monsters hurt the player in survival
-    (never in creative), hitting an evil monster until it is beaten tames it into the monster book, a sword can be
-    crafted, and at sunrise all evil monsters disappear."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/blockwelt/{lang}/index.html', 2000)
-    pg.click('#goSurvival')
-    pg.wait_for_timeout(800)
-    r = pg.evaluate("""() => {
-        const B = window.__bw, P = B.P, S = B.S, o = {};
-        B.tick(0.2); S.time = 0.74; B.tick(0.3);
-        o.night = B.isNight(); o.boss = B.mobs.filter(m => m.T.boss).length;
-        const e = B.spawnMob(true, 'evil'); e.x = P.x + 0.2; e.z = P.z; e.y = P.y; e.cd = 0;
-        const hp0 = P.hp; B.tick(0.1); o.hurt = P.hp < hp0;
-        let n = 0; while (B.mobs.includes(e) && n < 40) { B.hitEvil(e); n++; }
-        o.tamed = !B.mobs.includes(e) && S.mobs[0] === 'E' + e.T.code;
-        S.inv[13] = 2; S.inv[6] = 1; o.sword = B.craft(4) && S.inv[30] === 1;
-        S.mode = 'creative'; const h1 = P.hp; B.hurtPlayer(5); o.creativeSafe = P.hp === h1; S.mode = 'survival';
-        S.time = 0.25; B.tick(3); o.gone = B.mobs.filter(m => m.T.evil).length === 0;
-        o.bookBoss = B.typeOf('B3').name.length > 0;
-        return o;
-    }""")
-    assert r['night'] and r['boss'] == 1, r
-    assert r['hurt'] and r['tamed'] and r['sword'] and r['creativeSafe'] and r['gone'] and r['bookBoss'], r
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
 def test_bad_cat_free_play_goes_out_into_town(page, lang):
     """Böse Katze: free play has no timer and the cat can walk out through the cat flap into the town."""
     page.set_storage(age=30)
@@ -563,4 +410,33 @@ def test_bad_cat_free_play_goes_out_into_town(page, lang):
         pg.wait_for_timeout(20)
     pg.keyboard.up('ArrowDown')
     assert float(data('catz')) > 8.4, 'the cat did not get out through the cat flap'
+    assert not page.errors, page.errors
+
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_village_to_city_stages(page, lang):
+    """Vom Dorf zur Stadt: buildings cost resources and need a free tile inside the area, houses bring residents who pay
+    taxes, the town hall (25 residents) makes a town and the grand town hall (120) a city, tearing down refunds half."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/dorf-zur-stadt/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(500)
+    r = pg.evaluate("""() => {
+        const D = window.__ds, S = D.S, o = {};
+        o.hut = D.place('hut', 0, 0) && S.w === 15;
+        o.occupied = !D.place('hut', 0, 0);
+        o.outside = !D.place('hut', 30, 30);
+        o.poor = !D.place('quarry', 1, 0);
+        const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 4; o.taxes = S.c > c0;
+        o.noTown = !D.place('townhall', 2, 2) && D.check('hall0', 2, 2) !== 'ok';
+        S.c = S.w = S.s = 1e6; S.pop = 25; o.town = D.place('hall0', 2, 2) && S.stage === 1;
+        o.bigger = D.check('house', 8, 8) === 'ok';
+        S.pop = 120; o.city = D.place('hall1', -3, -3) && S.stage === 2 && D.check('sky', 12, 12) === 'ok';
+        const w = S.w; o.refund = D.removeAt(0, 0) && S.w === w + 7 && !S.b.some(b => b[0] === 0 && b[1] === 0);
+        D.tick(5);
+        o.saved = JSON.parse(localStorage.getItem('dorf-zur-stadt-v1')).stage === 2;
+        return o;
+    }""")
+    assert [k for k, v in r.items() if not v] == [], r
     assert not page.errors, page.errors
