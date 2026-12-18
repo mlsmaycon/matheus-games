@@ -417,7 +417,8 @@ def test_bad_cat_free_play_goes_out_into_town(page, lang):
 @pytest.mark.parametrize('lang', LANGS)
 def test_village_to_city_stages(page, lang):
     """Vom Dorf zur Stadt: your own house comes first, some buildings need another one first, buildings cost resources and need a free tile inside the area, houses bring residents who pay
-    taxes, the town hall (25 residents) makes a town and the grand town hall (120) a city, tearing down refunds half."""
+    taxes, the town hall (25 residents) makes a town and the grand town hall (120) a city, tearing down refunds half,
+    and more building land can be bought."""
     page.set_storage(age=30)
     pg = page.goto(f'games/dorf-zur-stadt/{lang}/index.html', 1200)
     start_game(pg)
@@ -425,13 +426,13 @@ def test_village_to_city_stages(page, lang):
     r = pg.evaluate("""() => {
         const D = window.__ds, S = D.S, o = {};
         o.homeFirst = !D.place('hut', 0, 0) && D.check('hut', 0, 0) === 'needReq';
-        o.home = D.place('home', 4, 4) && !D.place('home', 5, 4);
+        o.home = D.place('castle', 2, -6) && !D.place('castle', -6, -6) && D.check('hut', 3, -5) === 'occupied';
         o.hut = D.place('hut', 0, 0) && S.w === 15;
         o.needsField = D.check('bakery', 1, 1) !== 'ok';
         o.occupied = !D.place('hut', 0, 0);
         o.outside = !D.place('hut', 30, 30);
         o.poor = !D.place('quarry', 1, 0);
-        const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 6; o.taxes = S.c > c0;
+        const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 10; o.taxes = S.c > c0;
         o.noTown = D.check('hall0', 2, 2) !== 'ok';
         S.c = S.w = S.s = 1e6; S.pop = 25; o.needWell = D.check('hall0', 2, 2) === 'needReq'; D.place('well', 3, 3); o.needTower = D.check('hall0', 2, 2) === 'needReq'; D.place('lumber', -4, 3); D.place('quarry', -4, 4); D.place('watch', -3, 4); o.town = D.place('hall0', 2, 2) && S.stage === 1;
         o.bigger = D.check('house', 8, 8) === 'ok';
@@ -441,7 +442,26 @@ def test_village_to_city_stages(page, lang):
         const w = S.w; o.refund = D.removeAt(0, 0) && S.w === w + 7 && !S.b.some(b => b[0] === 0 && b[1] === 0);
         D.tick(5);
         o.saved = JSON.parse(localStorage.getItem('dorf-zur-stadt-v1')).stage === 2;
+        const r0 = D.rad(); o.farBlocked = D.check('park', r0, 0) === 'outside';
+        S.c = 1e6; o.land = D.buyLand() && D.rad() === r0 + 1 && D.check('park', r0, 0) !== 'outside';
+        o.landSaved = JSON.parse(localStorage.getItem('dorf-zur-stadt-v1')).extra === 1;
         return o;
     }""")
+    assert [k for k, v in r.items() if not v] == [], r
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_village_old_save_needs_own_house(page, lang):
+    """Vom Dorf zur Stadt: an old save with buildings but without your own house must build the house first, too."""
+    page.set_storage(age=30)
+    page.pg.evaluate("""() => localStorage.setItem('dorf-zur-stadt-v1', JSON.stringify({c: 500, w: 500, s: 100, pop: 4, stage: 0,
+        b: [[0, 0, 'hut'], [1, 0, 'field']], big: false, tip: 1}))""")
+    pg = page.goto(f'games/dorf-zur-stadt/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(400)
+    r = pg.evaluate("""() => { const D = window.__ds, o = {};
+        o.locked = D.check('hut', 3, 3) === 'needReq'; o.tool = D.tool === 'castle';
+        o.home = D.place('castle', 2, 2); o.unlocked = D.check('hut', -2, -2) === 'ok'; o.kept = D.S.b.length === 3; return o; }""")
     assert [k for k, v in r.items() if not v] == [], r
     assert not page.errors, page.errors

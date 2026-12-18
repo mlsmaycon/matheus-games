@@ -54,6 +54,7 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{border:0;border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:800;font-size:14px;cursor:pointer;background:var(--sand);color:var(--ink)}
 .tab.on{background:var(--roof);color:#fff}
+.tab.land{background:#4f8a2f;color:#fff;margin-left:auto}
 .tab:disabled{opacity:.5;cursor:default}
 .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .bld{display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;border:3px solid transparent;border-radius:14px;background:var(--sand);padding:8px 10px;cursor:pointer;color:var(--ink);font:600 12px var(--body);min-width:0}
@@ -119,43 +120,43 @@ const TXT={
     title:'Vom Dorf zur Stadt',sub:'Bau ein Dorf, mach daraus eine Kleinstadt – und am Ende eine große Stadt!',statStage:'Ort',statPeople:'Einwohner',statBuildings:'Gebäude',
     intro:'Auf einer grünen Wiese fängt alles an: Bau Hütten, damit Leute einziehen, einen Holzfäller für Holz und ein Feld für Münzen. Wenn dein Dorf groß genug ist, baust du ein Rathaus – dann wird es eine Kleinstadt mit Stadthäusern, Bäckerei und Schule. Und mit dem Großen Rathaus wird daraus eine richtige Stadt mit Hochhäusern, Bahnhof und Stadion!',
     go:'Los geht’s',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neu anfangen',resetSure:'Wirklich? Nochmal klicken',
-    help:'<b>So geht’s:</b> Zuerst baust du <b>dein Haus</b>. Manche Gebäude brauchen vorher ein anderes – das steht mit 🔒 auf der Karte, zum Beispiel braucht die Bäckerei ein Feld, und für das Rathaus musst du erst einen <b>Wachturm</b> bauen. Unten ein Gebäude wählen, dann auf ein freies Feld klicken oder tippen. Ziehen schiebt die Karte, das <b>Mausrad</b> oder <b>+ −</b> zoomt, <b>Q/E</b> oder ⟲ ⟳ dreht. Mit dem Werkzeug <b>Ansehen</b> klickst du auf ein Gebäude, um es anzuschauen oder abzureißen (du bekommst die Hälfte zurück). <b>Esc</b> legt das Gebäude weg, <b>M</b> schaltet den Ton um. Leute ziehen ein, wenn es Platz in Häusern gibt, und zahlen Steuern – je zufriedener, desto mehr. Parks, Brunnen und Schulen machen die Leute froh.',
+    help:'<b>So geht’s:</b> Zuerst baust du <b>deine Burg</b> – sie ist 4 × 4 Felder groß. Manche Gebäude brauchen vorher ein anderes – das steht mit 🔒 auf der Karte, zum Beispiel braucht die Bäckerei ein Feld, und für das Rathaus musst du erst einen <b>Wachturm</b> bauen. Unten ein Gebäude wählen, dann auf ein freies Feld klicken oder tippen. Ziehen schiebt die Karte, das <b>Mausrad</b> oder <b>+ −</b> zoomt, <b>Q/E</b> oder ⟲ ⟳ dreht. Mit <b>📐 Bauplatz größer</b> kaufst du mehr Land. Mit dem Werkzeug <b>Ansehen</b> klickst du auf ein Gebäude, um es anzuschauen oder abzureißen (du bekommst die Hälfte zurück). <b>Esc</b> legt das Gebäude weg, <b>M</b> schaltet den Ton um. Leute ziehen ein, wenn es Platz in Häusern gibt, und zahlen Steuern – je zufriedener, desto mehr. Parks, Brunnen und Schulen machen die Leute froh.',
     noload:'3D konnte nicht geladen werden.',
     s0:'Dorf',s1:'Kleinstadt',s2:'Stadt',s3:'Großstadt',tabTools:'Werkzeuge',
     coins:'💰 {n}',wood:'🪵 {n}',stone:'🪨 {n}',people:'👥 {n}/{c}',happy:'😊 {n} %',
     goal0:'Ziel: Dorf → Kleinstadt',goal1:'Ziel: Kleinstadt → Stadt',goal2:'Ziel: Stadt → Großstadt',goal3:'Du bist Bürgermeister einer Großstadt! 🎉',
     goalPeople:'{n} von {m} Einwohnern',goalBuild:'Dann bau: {b}',goalDone:'Alles geschafft – bau einfach weiter!',
-    tooFew:'Dafür brauchst du erst {m} Einwohner.',poor:'Dir fehlt: {x}',occupied:'Da steht schon etwas.',outside:'Hier ist noch Wildnis. Dein Ort wächst mit jeder Stufe.',
+    tooFew:'Dafür brauchst du erst {m} Einwohner.',poor:'Dir fehlt: {x}',occupied:'Da steht schon etwas.',outside:'Hier ist noch Wildnis. Kauf mehr Bauplatz (📐) oder bau dein Dorf zur nächsten Stufe aus.',land:'📐 Bauplatz größer · 💰 {p}',landMax:'📐 Bauplatz ganz groß',landDone:'Dein Bauplatz ist jetzt {n} × {n} Felder groß!',
     built:'{b} gebaut!',removed:'{b} abgerissen, du bekommst {x} zurück.',stageUp:'Glückwunsch! Aus deinem Dorf wird eine {s}! 🎉',bigCity:'Großstadt! Du bist der beste Bürgermeister! 🎆',
     newBuildings:'Neue Gebäude freigeschaltet!',moveIn:'Neue Leute sind eingezogen!',
     produces:'macht {x} pro Sekunde',houses:'Platz für {n} Leute',happyPlus:'Zufriedenheit +{n}',happyMinus:'Zufriedenheit −{n}',decor:'Weg für deine Leute',stageBld:'Macht deinen Ort größer',
     remove:'Abreißen',tView:'Ansehen',tViewDesc:'Gebäude anschauen oder abreißen',locked:'ab {s}',
-    b_home:'Dein Haus',b_road:'Weg',needReq:'Dafür musst du erst bauen: {b}',reqText:'🔒 braucht erst: {b}',once:'Dein Haus gibt es nur einmal.',built1:'✓ steht schon',free:'kostenlos',
-    goalHome:'Fang mit deinem Haus an!',goalHomeText:'Wähl unten „Dein Haus“ und klick auf die Wiese. Erst dann kannst du dein Dorf bauen.',homeDone:'Jetzt kannst du Hütten, Holzfäller und Felder bauen!',homeStays:'Dein Haus bleibt stehen – es ist der Anfang von allem.',b_hut:'Hütte',b_lumber:'Holzfäller',b_field:'Feld',b_well:'Brunnen',b_quarry:'Steinbruch',b_hall0:'Rathaus',b_watch:'Wachturm',
+    b_home:'Dein Haus',b_castle:'Burg',size4:'4 × 4 Felder groß',b_road:'Weg',needReq:'Dafür musst du erst bauen: {b}',reqText:'🔒 braucht erst: {b}',once:'Deine Burg gibt es nur einmal.',built1:'✓ steht schon',free:'kostenlos',
+    goalHome:'Fang mit deiner Burg an!',goalHomeText:'Wähl unten „Burg“ und klick auf die Wiese. Die Burg ist 4 × 4 Felder groß. Erst dann kannst du dein Dorf bauen.',homeDone:'Jetzt kannst du Hütten, Holzfäller und Felder bauen!',homeStays:'Deine Burg bleibt stehen – hier hat alles angefangen.',b_hut:'Hütte',b_lumber:'Holzfäller',b_field:'Feld',b_well:'Brunnen',b_quarry:'Steinbruch',b_hall0:'Rathaus',b_watch:'Wachturm',
     b_house:'Stadthaus',b_bakery:'Bäckerei',b_market:'Markt',b_school:'Schule',b_park:'Park',b_fire:'Feuerwehr',b_sawmill:'Sägewerk',b_hall1:'Großes Rathaus',
     b_tower:'Hochhaus',b_sky:'Wolkenkratzer',b_factory:'Fabrik',b_hospital:'Krankenhaus',b_station:'Bahnhof',b_fountain:'Springbrunnen',b_stadium:'Stadion',
-    resetDone:'Neue Wiese, neues Glück!',tip:'Wähl unten „Dein Haus“ und klick auf die Wiese!'
+    resetDone:'Neue Wiese, neues Glück!',tip:'Wähl unten „Burg“ und klick auf die Wiese!'
   },
   en:{
     title:'Village to City',sub:'Build a village, turn it into a town – and finally into a big city!',statStage:'Place',statPeople:'Residents',statBuildings:'Buildings',
     intro:'It all starts on a green meadow: build huts so people move in, a lumberjack for wood and a field for coins. When your village is big enough, build a town hall – then it becomes a town with town houses, a bakery and a school. And with the grand town hall it turns into a real city with high-rises, a station and a stadium!',
     go:'Let’s go',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'Start over',resetSure:'Really? Click again',
-    help:'<b>How to play:</b> First you build <b>your house</b>. Some buildings need another one first – the card shows it with 🔒, for example the bakery needs a field, and before the town hall you have to build a <b>watchtower</b>. Pick a building below, then click or tap a free tile. Dragging moves the map, the <b>mouse wheel</b> or <b>+ −</b> zooms, <b>Q/E</b> or ⟲ ⟳ rotates. With the <b>Look</b> tool you click a building to look at it or tear it down (you get half back). <b>Esc</b> puts the building away, <b>M</b> toggles sound. People move in when there is room in houses and pay taxes – the happier, the more. Parks, wells and schools make people happy.',
+    help:'<b>How to play:</b> First you build <b>your castle</b> – it is 4 × 4 tiles big. Some buildings need another one first – the card shows it with 🔒, for example the bakery needs a field, and before the town hall you have to build a <b>watchtower</b>. Pick a building below, then click or tap a free tile. Dragging moves the map, the <b>mouse wheel</b> or <b>+ −</b> zooms, <b>Q/E</b> or ⟲ ⟳ rotates. <b>📐 More land</b> buys a bigger building area. With the <b>Look</b> tool you click a building to look at it or tear it down (you get half back). <b>Esc</b> puts the building away, <b>M</b> toggles sound. People move in when there is room in houses and pay taxes – the happier, the more. Parks, wells and schools make people happy.',
     noload:'3D could not be loaded.',
     s0:'Village',s1:'Town',s2:'City',s3:'Big city',tabTools:'Tools',
     coins:'💰 {n}',wood:'🪵 {n}',stone:'🪨 {n}',people:'👥 {n}/{c}',happy:'😊 {n} %',
     goal0:'Goal: village → town',goal1:'Goal: town → city',goal2:'Goal: city → big city',goal3:'You are the mayor of a big city! 🎉',
     goalPeople:'{n} of {m} residents',goalBuild:'Then build: {b}',goalDone:'All done – just keep building!',
-    tooFew:'You need {m} residents for that first.',poor:'You are missing: {x}',occupied:'Something is already there.',outside:'This is still wilderness. Your place grows with every stage.',
+    tooFew:'You need {m} residents for that first.',poor:'You are missing: {x}',occupied:'Something is already there.',outside:'This is still wilderness. Buy more land (📐) or grow your village to the next stage.',land:'📐 More land · 💰 {p}',landMax:'📐 Land at full size',landDone:'Your building land is now {n} × {n} tiles!',
     built:'{b} built!',removed:'{b} torn down, you get {x} back.',stageUp:'Congratulations! Your village becomes a {s}! 🎉',bigCity:'Big city! You are the best mayor ever! 🎆',
     newBuildings:'New buildings unlocked!',moveIn:'New people have moved in!',
     produces:'makes {x} per second',houses:'Room for {n} people',happyPlus:'Happiness +{n}',happyMinus:'Happiness −{n}',decor:'A path for your people',stageBld:'Makes your place bigger',
     remove:'Tear down',tView:'Look',tViewDesc:'Look at or tear down buildings',locked:'from {s}',
-    b_home:'Your house',b_road:'Path',needReq:'You need to build this first: {b}',reqText:'🔒 needs first: {b}',once:'There is only one of your house.',built1:'✓ already built',free:'free',
-    goalHome:'Start with your house!',goalHomeText:'Pick “Your house” below and click the meadow. Only then can you build your village.',homeDone:'Now you can build huts, lumberjacks and fields!',homeStays:'Your house stays – it is where everything began.',b_hut:'Hut',b_lumber:'Lumberjack',b_field:'Field',b_well:'Well',b_quarry:'Quarry',b_hall0:'Town hall',b_watch:'Watchtower',
+    b_home:'Your house',b_castle:'Castle',size4:'4 × 4 tiles big',b_road:'Path',needReq:'You need to build this first: {b}',reqText:'🔒 needs first: {b}',once:'There is only one castle.',built1:'✓ already built',free:'free',
+    goalHome:'Start with your castle!',goalHomeText:'Pick “Castle” below and click the meadow. The castle is 4 × 4 tiles big. Only then can you build your village.',homeDone:'Now you can build huts, lumberjacks and fields!',homeStays:'Your castle stays – it is where everything began.',b_hut:'Hut',b_lumber:'Lumberjack',b_field:'Field',b_well:'Well',b_quarry:'Quarry',b_hall0:'Town hall',b_watch:'Watchtower',
     b_house:'Town house',b_bakery:'Bakery',b_market:'Market',b_school:'School',b_park:'Park',b_fire:'Fire station',b_sawmill:'Sawmill',b_hall1:'Grand town hall',
     b_tower:'High-rise',b_sky:'Skyscraper',b_factory:'Factory',b_hospital:'Hospital',b_station:'Station',b_fountain:'Fountain',b_stadium:'Stadium',
-    resetDone:'New meadow, new luck!',tip:'Pick “Your house” below and click the meadow!'
+    resetDone:'New meadow, new luck!',tip:'Pick “Castle” below and click the meadow!'
   }
 };
 const t=(k,v)=>{let s=(TXT[LANG][k]??TXT.de[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
@@ -166,7 +167,8 @@ if(!window.THREE){$('hCoins').textContent=t('noload');return;}
 /* ---------- Gebäude ---------- */
 // cost: Münzen c, Holz w, Stein s · cap: Platz für Leute · make: pro Sekunde · happy: Zufriedenheit · next: Stufenaufstieg
 const BLD={
-  home:{st:0,icon:'🏡',cost:{},cap:2,happy:2,once:1}, // dein eigenes Haus: das musst du zuerst bauen
+  castle:{st:0,icon:'🏰',cost:{},cap:6,happy:6,once:1,size:4}, // die Burg (4 × 4 Felder): die musst du zuerst bauen
+  home:{st:0,icon:'🏡',cost:{},cap:2,happy:2,once:1,hide:1}, // frühere Start-Gebäude aus alten Spielständen
   road:{st:0,icon:'🟫',cost:{c:1}},
   hut:{st:0,icon:'🛖',cost:{w:15},cap:4},
   lumber:{st:0,icon:'🪓',cost:{c:20},make:{w:0.5}},
@@ -182,7 +184,7 @@ const BLD={
   park:{st:1,icon:'🌳',cost:{c:60},happy:6},
   fire:{st:1,icon:'🚒',cost:{c:200,s:80},happy:8},
   sawmill:{st:1,icon:'🪚',cost:{c:150,s:40},make:{w:2}},
-  hall1:{st:1,icon:'🏰',cost:{c:1500,w:400,s:300},need:120,next:2,happy:10},
+  hall1:{st:1,icon:'🏤',cost:{c:1500,w:400,s:300},need:120,next:2,happy:10},
   tower:{st:2,icon:'🏢',cost:{c:400,s:200},cap:50},
   sky:{st:2,icon:'🏙️',cost:{c:2000,s:600},cap:150},
   factory:{st:2,icon:'🏭',cost:{c:600,s:150},make:{c:8,s:1},happy:-4},
@@ -192,11 +194,12 @@ const BLD={
   stadium:{st:2,icon:'🏟️',cost:{c:2500,s:800},happy:25}
 };
 // Was zuerst stehen muss (ein bestimmtes Haus vor dem nächsten)
-const REQ={road:'home',hut:'home',lumber:'home',field:'home',well:'hut',quarry:'lumber',watch:'quarry',hall0:['well','watch'],
+const REQ={road:'castle',hut:'castle',lumber:'castle',field:'castle',well:'hut',quarry:'lumber',watch:'quarry',hall0:['well','watch'],
   house:'hut',bakery:'field',market:'bakery',school:'house',fire:'house',sawmill:'lumber',hall1:['school','market'],
   tower:'house',sky:'tower',factory:'quarry',hospital:'school',station:'factory',fountain:'park',stadium:'hospital'};
 const reqList=id=>[].concat(REQ[id]||[]);
-const has=id=>S.b.some(b=>b[2]===id)||(id==='home'&&S.legacy);
+const has=id=>S.b.some(b=>b[2]===id||(id==='castle'&&b[2]==='home')); // „Dein Haus“ aus alten Spielständen zählt wie die Burg
+const sz=type=>BLD[type].size||1; // Seitenlänge in Feldern
 const missingReq=id=>reqList(id).filter(x=>!has(x));
 const IDS=Object.keys(BLD);
 const BIG_CITY=600; // Einwohner für die Großstadt
@@ -206,14 +209,20 @@ const TS=2; // Feldgröße
 /* ---------- Spielstand ---------- */
 const KEY='dorf-zur-stadt-v1';
 let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
-function fresh(){return {c:60,w:30,s:0,pop:0,stage:0,b:[],big:false,tip:0};}
+function fresh(){return {c:60,w:30,s:0,pop:0,stage:0,b:[],big:false,tip:0,extra:0};}
 let S=fresh();
 try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&Array.isArray(s.b)){S=Object.assign(fresh(),s);S.b=S.b.filter(x=>Array.isArray(x)&&BLD[x[2]]);
-  if(S.b.length&&!S.b.some(x=>x[2]==='home'))S.legacy=true;}}catch(e){S=fresh();} // alte Orte ohne eigenes Haus dürfen weiterbauen
+  delete S.legacy;}}catch(e){S=fresh();}
 function save(){try{store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const capacity=()=>S.b.reduce((a,x)=>a+(BLD[x[2]].cap||0),0);
 const happiness=()=>Math.max(0,Math.min(100,Math.round(45+S.b.reduce((a,x)=>a+(BLD[x[2]].happy||0),0)+Math.min(8,S.b.filter(x=>x[2]==='road').length*0.25)-Math.floor(S.pop/25))));
-const rad=()=>RADIUS[Math.min(2,S.stage)];
+const rad=()=>RADIUS[Math.min(2,S.stage)]+(S.extra||0); // jede Stufe und jedes gekaufte Stück Land machen den Bauplatz größer
+const LAND_MAX=8,landCost=()=>Math.round(80*Math.pow(2,S.extra||0));
+function buyLand(){
+  if((S.extra||0)>=LAND_MAX)return false;const c=landCost();
+  if(S.c<c){sfx.no();toast(t('poor',{x:'💰 '+Math.ceil(c-S.c)}),'#ff8f80');return false;}
+  S.c-=c;S.extra=(S.extra||0)+1;drawArea();sfx.build();toast(t('landDone',{n:rad()*2}),'#9be36a');save();renderPalette();return true;
+}
 const fmt=n=>{n=Math.floor(n);return n>=10000?(n/1000).toFixed(n>=100000?0:1)+'k':String(n);};
 function costText(cost){return [['c','💰'],['w','🪵'],['s','🪨']].filter(([k])=>cost[k]).map(([k,i])=>i+' '+cost[k]).join('  ');}
 function canPay(cost){return (cost.c||0)<=S.c&&(cost.w||0)<=S.w&&(cost.s||0)<=S.s;}
@@ -265,6 +274,17 @@ for(let k=0;k<6;k++)scene.add(part(G.cone,'#9aaab8',30,26+k*3,30,-100+k*40,12,-1
 /* ---------- Gebäude-Modelle ---------- */
 const MODEL={
   road:g=>{g.add(part(G.box,'#b8a88a',1.9,0.08,1.9,0,0.05,0,false));[[-0.5,-0.4],[0.4,0.5],[0.1,-0.1]].forEach(([x,z])=>g.add(part(G.box,'#a8987a',0.3,0.1,0.3,x,0.06,z,false)));},
+  castle:g=>{ // 4 × 4 Felder = 8 × 8 Meter
+    const st='#b8b2a6',dk='#8e887c',W=3.5;
+    g.add(part(G.box,'#9ccf6a',7.9,0.06,7.9,0,0.03,0,false));
+    [[0,-W,7.2,0.5],[0,W,7.2,0.5],[-W,0,0.5,7.2],[W,0,0.5,7.2]].forEach(([x,z,w,d])=>{g.add(part(G.box,st,w,1.8,d,x,0.9,z));
+      const n=Math.round(Math.max(w,d)/0.7);for(let i=0;i<n;i+=2){const f=i/(n-1)-0.5;g.add(part(G.box,dk,w>d?0.35:0.55,0.35,w>d?0.55:0.35,x+(w>d?f*w:0),1.95,z+(w>d?0:f*d)));}});
+    g.add(part(G.box,'#4a3a2a',1.4,1.3,0.6,0,0.65,W+0.05,false),part(G.box,'#7a5230',1.2,0.12,0.7,0,1.36,W+0.05,false)); // Tor
+    [[-W,-W],[W,-W],[-W,W],[W,W]].forEach(([x,z])=>{g.add(part(G.cyl,st,0.75,3,0.75,x,1.5,z),part(G.cone,'#c8462c',0.95,1.3,0.95,x,3.65,z),part(G.box,'#2a2116',0.15,0.35,0.05,x,2.2,z+(z>0?0.74:-0.74),false));});
+    g.add(part(G.box,st,2.6,3.4,2.6,0,1.7,-0.4),part(G.box,dk,2.8,0.3,2.8,0,3.5,-0.4),part(G.roof,'#c8462c',2.2,1.4,2.2,0,4.35,-0.4).rotateY(Math.PI/4),
+      part(G.box,'#2a2116',0.5,0.8,0.05,0,0.4,0.91,false),part(G.box,'#7fb8e8',0.35,0.5,0.05,-0.7,2.2,0.91,false),part(G.box,'#7fb8e8',0.35,0.5,0.05,0.7,2.2,0.91,false),
+      part(G.cyl,'#7a5230',0.04,1.6,0.04,0,5.6,-0.4),part(G.box,'#3f88e0',0.8,0.5,0.03,0.42,6.1,-0.4,false),part(G.box,'#ffcf3a',0.2,0.2,0.04,0.42,6.1,-0.38,false));
+    [[-1.6,1.4],[1.6,1.4]].forEach(([x,z])=>g.add(part(G.cyl,'#7a5230',0.04,1,0.04,x,2.3,z),part(G.box,'#c8462c',0.45,0.3,0.03,x+0.24,2.65,z,false)));},
   home:g=>{g.add(part(G.box,'#f2e2c4',1.4,1.1,1.2,0,0.55,0),part(G.box,'#3f88e0',0.35,0.6,0.05,0,0.3,0.61,false),part(G.box,'#7fb8e8',0.3,0.3,0.04,-0.45,0.65,0.61,false),part(G.box,'#7fb8e8',0.3,0.3,0.04,0.45,0.65,0.61,false),
     roof('#3f88e0',1.9,0.9,1.7,1.1),part(G.box,'#a87a4a',0.25,0.6,0.25,0.4,1.6,-0.2),part(G.cyl,'#7a5230',0.03,0.9,0.03,-0.75,0.45,0.75),part(G.box,'#ffcf3a',0.35,0.22,0.02,-0.57,0.8,0.75,false));},
   hut:g=>{g.add(part(G.box,'#a8743a',1.2,0.9,1.0,0,0.45,0),part(G.box,'#5a3a1a',0.3,0.5,0.05,0,0.25,0.51,false),roof('#e8c060',1.6,0.8,1.4,0.9));},
@@ -307,7 +327,7 @@ const MODEL={
 };
 const meshes=new Map(); // "x,z" -> group
 function key(x,z){return x+','+z;}
-function addMesh(x,z,type,pop){const g=new THREE.Group();MODEL[type](g);g.position.set(x*TS+TS/2,0,z*TS+TS/2);g.rotation.y=((x*7+z*13)%4)*Math.PI/2*(type==='road'||type==='field'?0:1)*0;
+function addMesh(x,z,type,pop){const g=new THREE.Group();MODEL[type](g);g.position.set((x+sz(type)/2)*TS,0,(z+sz(type)/2)*TS);g.rotation.y=((x*7+z*13)%4)*Math.PI/2*(type==='road'||type==='field'?0:1)*0;
   if(pop){g.scale.setScalar(0.05);g.userData.pop=0;}scene.add(g);meshes.set(key(x,z),g);return g;}
 function rebuild(){meshes.forEach(m=>scene.remove(m));meshes.clear();S.b.forEach(([x,z,ty])=>addMesh(x,z,ty));drawArea();}
 
@@ -322,14 +342,16 @@ function syncWalkers(){
 }
 
 /* ---------- Bauen ---------- */
-let tool='home';
+let tool='castle';
 function inArea(x,z){const R=rad();return x>=-R&&x<R&&z>=-R&&z<R;}
-function at(x,z){return S.b.find(b=>b[0]===x&&b[1]===z);}
+function at(x,z){return S.b.find(b=>x>=b[0]&&x<b[0]+sz(b[2])&&z>=b[1]&&z<b[1]+sz(b[2]));}
+const anchor=(type,tl)=>{const o=Math.floor((sz(type)-1)/2);return {x:tl.x-o,z:tl.z-o};}; // große Gebäude: Mitte unter dem Zeiger
 function check(type,x,z){
   const B=BLD[type];if(!B)return 'none';
   if(B.st>Math.min(2,S.stage))return 'locked';
-  if(!inArea(x,z))return 'outside';
-  if(at(x,z))return 'occupied';
+  const n=sz(type);let out=false,occ=false;for(let dx=0;dx<n;dx++)for(let dz=0;dz<n;dz++){if(!inArea(x+dx,z+dz))out=true;else if(at(x+dx,z+dz))occ=true;}
+  if(out)return 'outside';
+  if(occ)return 'occupied';
   if(B.once&&has(type))return 'once';
   if(missingReq(type).length)return 'needReq';
   if(B.need&&S.pop<B.need)return 'tooFew';
@@ -339,16 +361,16 @@ function check(type,x,z){
 function place(type,x,z){
   const r=check(type,x,z),B=BLD[type];
   if(r!=='ok'){if(r==='poor')toast(t('poor',{x:missing(B.cost)}),'#ff8f80');else if(r==='tooFew')toast(t('tooFew',{m:B.need}),'#ff8f80');else if(r==='needReq')toast(t('needReq',{b:missingReq(type).map(x=>BLD[x].icon+' '+t('b_'+x)).join(' + ')}),'#ff8f80');else if(r==='once')toast(t('once'),'#ff8f80');else if(r==='occupied'||r==='outside')toast(t(r),'#ff8f80');sfx.no();return false;}
-  S.c-=B.cost.c||0;S.w-=B.cost.w||0;S.s-=B.cost.s||0;S.b.push([x,z,type]);addMesh(x,z,type,true);sfx.build();puff(x,z);
+  S.c-=B.cost.c||0;S.w-=B.cost.w||0;S.s-=B.cost.s||0;S.b.push([x,z,type]);addMesh(x,z,type,true);sfx.build();puff(x+(sz(type)-1)/2,z+(sz(type)-1)/2);
   if(type!=='road')toast(t('built',{b:t('b_'+type)}),'#9be36a');
-  if(type==='home'){tool='hut';setTimeout(()=>toast(t('homeDone'),'#9fd6ff'),900);}
+  if(type==='castle'){tool='hut';setTimeout(()=>toast(t('homeDone'),'#9fd6ff'),900);}
   if(B.next&&S.stage<B.next){S.stage=B.next;drawArea();sfx.fanfare();toast(t('stageUp',{s:t('s'+S.stage)}),'#ffcf3a');setTimeout(()=>toast(t('newBuildings'),'#9fd6ff'),1200);tab=S.stage;renderPalette();fireworks(x,z);}
   save();renderPalette();return true;
 }
 function removeAt(x,z){
   const b=at(x,z);if(!b)return false;const B=BLD[b[2]];
-  if(b[2]==='home'&&S.b.length>1){toast(t('homeStays'),'#ff8f80');sfx.no();return false;}
-  S.b=S.b.filter(v=>v!==b);const m=meshes.get(key(x,z));if(m){scene.remove(m);meshes.delete(key(x,z));}
+  if((b[2]==='castle'||b[2]==='home')&&S.b.length>1){toast(t('homeStays'),'#ff8f80');sfx.no();return false;}
+  S.b=S.b.filter(v=>v!==b);const m=meshes.get(key(b[0],b[1]));if(m){scene.remove(m);meshes.delete(key(b[0],b[1]));}
   const back={c:Math.floor((B.cost.c||0)/2),w:Math.floor((B.cost.w||0)/2),s:Math.floor((B.cost.s||0)/2)};S.c+=back.c;S.w+=back.w;S.s+=back.s;
   S.pop=Math.min(S.pop,capacity());sfx.remove();puff(x,z);toast(t('removed',{b:t('b_'+b[2]),x:costText(back)||'0'}),'#ffcf3a');save();renderPalette();return true;
 }
@@ -371,26 +393,27 @@ const sfx={build(){[0,0.08,0.16].forEach(d=>tone('square',220+Math.random()*60,1
 const toastBox=$('toasts');
 function toast(msg,c){const d=document.createElement('div');d.className='toast';d.style.setProperty('--c',c||'#ffcf3a');d.textContent=msg;toastBox.appendChild(d);while(toastBox.children.length>3)toastBox.firstChild.remove();setTimeout(()=>d.remove(),3400);}
 let tab=0;
-function descOf(id){const B=BLD[id];const out=[];
+function descOf(id){const B=BLD[id];const out=[];if(B.size)out.push(t('size4'));
   if(B.cap)out.push(t('houses',{n:B.cap}));
   if(B.make)out.push(t('produces',{x:[['c','💰'],['w','🪵'],['s','🪨']].filter(([k])=>B.make[k]).map(([k,i])=>i+' '+B.make[k]).join(' ')}));
   if(B.happy>0)out.push(t('happyPlus',{n:B.happy}));if(B.happy<0)out.push(t('happyMinus',{n:-B.happy}));
   if(B.next)out.push(t('stageBld'));if(id==='road')out.push(t('decor'));return out.join(' · ');}
 function renderPalette(){
   $('tabs').innerHTML=[0,1,2].map(s=>`<button type="button" role="tab" class="tab${tab===s?' on':''}" data-tab="${s}" ${s>Math.min(2,S.stage)?'disabled':''} aria-selected="${tab===s}">${t('s'+s)}${s>S.stage?' 🔒':''}</button>`).join('')+
-    `<button type="button" class="tab${tool==='view'?' on':''}" data-view="1">🔍 ${t('tView')}</button>`;
-  $('palette').innerHTML=IDS.filter(id=>BLD[id].st===tab).map(id=>{const B=BLD[id];const ok=canPay(B.cost)&&(!B.need||S.pop>=B.need);
+    `<button type="button" class="tab${tool==='view'?' on':''}" data-view="1">🔍 ${t('tView')}</button>`+
+    `<button type="button" class="tab land" data-land="1" ${(S.extra||0)>=LAND_MAX?'disabled':''}>${(S.extra||0)>=LAND_MAX?t('landMax'):t('land',{p:fmt(landCost())})}</button>`;
+  $('palette').innerHTML=IDS.filter(id=>BLD[id].st===tab&&!BLD[id].hide).map(id=>{const B=BLD[id];const ok=canPay(B.cost)&&(!B.need||S.pop>=B.need);
     const mr=missingReq(id),done=B.once&&has(id);
     return `<button type="button" class="bld${tool===id?' on':''}${ok&&!mr.length&&!done?'':' poor'}" data-b="${id}" aria-pressed="${tool===id}"><span class="ic" aria-hidden="true">${mr.length?'🔒':B.icon}</span><b>${t('b_'+id)}</b><span>${done?t('built1'):(costText(B.cost)||t('free'))}${B.need?' · 👥 '+B.need:''}</span>${mr.length?`<span>${t('reqText',{b:mr.map(x=>t('b_'+x)).join(' + ')})}</span>`:''}<span>${descOf(id)}</span></button>`;}).join('');
 }
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.view){tool='view';}else{tab=+b.dataset.tab;}renderPalette();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(b.dataset.land){buyLand();return;}if(b.dataset.view){tool='view';}else{tab=+b.dataset.tab;}renderPalette();});
 $('palette').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tool=b.dataset.b;$('info').hidden=true;renderPalette();});
 function showInfo(x,z){const b=at(x,z);if(!b){$('info').hidden=true;return;}const id=b[2];
   $('info').innerHTML=`<b>${BLD[id].icon} ${t('b_'+id)}</b>${descOf(id)}<br><button type="button" id="rm">${t('remove')}</button>`;$('info').hidden=false;
   $('rm').onclick=()=>{removeAt(x,z);$('info').hidden=true;};}
 function renderGoal(){
   const st=S.stage;let h;
-  if(!has('home')){h=`<b>${t('goalHome')}</b>${t('goalHomeText')}`;}
+  if(!has('castle')){h=`<b>${t('goalHome')}</b>${t('goalHomeText')}`;}
   else if(st>=3||S.big){h=`<b>${t('goal3')}</b>${t('goalDone')}`;}
   else{const need=st===0?BLD.hall0.need:st===1?BLD.hall1.need:BIG_CITY,bn=st===0?'hall0':st===1?'hall1':null;
     h=`<b>${t('goal'+st)}</b>${t('goalPeople',{n:Math.floor(S.pop),m:need})}${bn?'<br>'+t('goalBuild',{b:[...missingReq(bn),bn].map(x=>BLD[x]?BLD[x].icon+' '+t('b_'+x):t('b_'+x)).join(' + ')}):''}<div class="bar"><i style="width:${Math.min(100,S.pop/need*100)}%"></i></div>`;}
@@ -399,7 +422,7 @@ function renderGoal(){
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=t(soundOn?'soundOn':'soundOff');$('sound').setAttribute('aria-pressed',soundOn?'true':'false');});
 let resetArm=0;
 $('reset').addEventListener('click',()=>{if(resetArm<=0){resetArm=3;$('reset').textContent=t('resetSure');return;}
-  S=fresh();tab=0;tool='home';rebuild();syncWalkers();save();renderPalette();toast(t('resetDone'));resetArm=0;$('reset').textContent=t('reset');});
+  S=fresh();tab=0;tool='castle';rebuild();syncWalkers();save();renderPalette();toast(t('resetDone'));resetArm=0;$('reset').textContent=t('reset');});
 
 /* ---------- Kamera und Eingabe ---------- */
 const cam={x:0,z:0,dist:34,ang:Math.PI/4};
@@ -417,7 +440,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')hover=tileAt(e.
   if(Math.hypot(e.clientX-p.sx,e.clientY-p.sy)>8)drag.moved=true;
   if(drag.moved){const s=cam.dist/stage.clientHeight*1.6,c=Math.cos(cam.ang),sn=Math.sin(cam.ang);cam.x-=(dx*c-dy*sn)*s;cam.z-=(dx*sn+dy*c)*s;const R=rad()*TS+6;cam.x=Math.max(-R,Math.min(R,cam.x));cam.z=Math.max(-R,Math.min(R,cam.z));}});
 cv.addEventListener('pointerup',e=>{const p=pts.get(e.pointerId);pts.delete(e.pointerId);if(!p||!drag){return;}
-  if(!drag.moved&&!drag.pinch&&pts.size===0){const tl=tileAt(e.clientX,e.clientY);if(tl){if(tool==='view')showInfo(tl.x,tl.z);else place(tool,tl.x,tl.z);}}
+  if(!drag.moved&&!drag.pinch&&pts.size===0){const tl=tileAt(e.clientX,e.clientY);if(tl){if(tool==='view')showInfo(tl.x,tl.z);else{const a=anchor(tool,tl);place(tool,a.x,a.z);}}}
   if(pts.size===0)drag=null;});
 cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size)drag=null;});
 cv.addEventListener('pointerleave',()=>{hover=null;});
@@ -459,7 +482,7 @@ function update(dt){
 function render(){
   camera.position.set(cam.x+Math.sin(cam.ang)*cam.dist*0.75,cam.dist*0.8,cam.z+Math.cos(cam.ang)*cam.dist*0.75);camera.lookAt(cam.x,0,cam.z);
   // Vorschau
-  if(hover&&playing&&tool!=='view'){const r=check(tool,hover.x,hover.z);ghost.visible=true;ghost.position.set(hover.x*TS+TS/2,0.13,hover.z*TS+TS/2);ghost.material.color.set(r==='ok'?'#7fff7f':'#ff6a6a');}else ghost.visible=false;
+  if(hover&&playing&&tool!=='view'&&BLD[tool]){const a=anchor(tool,hover),n=sz(tool),r=check(tool,a.x,a.z);ghost.visible=true;ghost.scale.set(TS*0.98*n,0.25,TS*0.98*n);ghost.position.set((a.x+n/2)*TS,0.13,(a.z+n/2)*TS);ghost.material.color.set(r==='ok'?'#7fff7f':'#ff6a6a');}else ghost.visible=false;
   renderer.render(scene,camera);
   // HUD
   const cap=capacity();
@@ -475,8 +498,8 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){a
 
 /* ---------- Start ---------- */
 $('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;playing=true;last=performance.now();if(!S.tip){S.tip=1;setTimeout(()=>toast(t('tip'),'#9fd6ff'),600);}save();});
-tab=Math.min(2,S.stage);if(has('home'))tool='hut';rebuild();syncWalkers();renderPalette();resize();
-window.__ds={get S(){return S},BLD,place,removeAt,check,capacity,happiness,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},get tool(){return tool},setTool:x=>{tool=x;renderPalette();},cam,get walkers(){return walkers}};
+tab=Math.min(2,S.stage);if(has('castle'))tool='hut';rebuild();syncWalkers();renderPalette();resize();
+window.__ds={buyLand,landCost,rad,get S(){return S},BLD,place,removeAt,check,capacity,happiness,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},get tool(){return tool},setTool:x=>{tool=x;renderPalette();},cam,get walkers(){return walkers}};
 requestAnimationFrame(loop);
 })();
 </script>
