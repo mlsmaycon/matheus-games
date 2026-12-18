@@ -433,7 +433,7 @@ def test_village_to_city_stages(page, lang):
         o.poor = !D.place('quarry', 1, 0);
         const c0 = S.c; D.tick(20); o.people = S.pop > 0 && S.pop <= 6; o.taxes = S.c > c0;
         o.noTown = D.check('hall0', 2, 2) !== 'ok';
-        S.c = S.w = S.s = 1e6; S.pop = 25; o.needWell = D.check('hall0', 2, 2) === 'needReq'; D.place('well', 3, 3); o.town = D.place('hall0', 2, 2) && S.stage === 1;
+        S.c = S.w = S.s = 1e6; S.pop = 25; o.needWell = D.check('hall0', 2, 2) === 'needReq'; D.place('well', 3, 3); o.needTower = D.check('hall0', 2, 2) === 'needReq'; D.place('lumber', -4, 3); D.place('quarry', -4, 4); D.place('watch', -3, 4); o.town = D.place('hall0', 2, 2) && S.stage === 1;
         o.bigger = D.check('house', 8, 8) === 'ok';
         S.pop = 120; o.needSchool = D.check('hall1', -3, -3) === 'needReq';
         D.place('house', 5, 5); D.place('school', 6, 5); D.place('field', 7, 5); D.place('bakery', 8, 5); D.place('market', 5, 6);

@@ -119,7 +119,7 @@ const TXT={
     title:'Vom Dorf zur Stadt',sub:'Bau ein Dorf, mach daraus eine Kleinstadt – und am Ende eine große Stadt!',statStage:'Ort',statPeople:'Einwohner',statBuildings:'Gebäude',
     intro:'Auf einer grünen Wiese fängt alles an: Bau Hütten, damit Leute einziehen, einen Holzfäller für Holz und ein Feld für Münzen. Wenn dein Dorf groß genug ist, baust du ein Rathaus – dann wird es eine Kleinstadt mit Stadthäusern, Bäckerei und Schule. Und mit dem Großen Rathaus wird daraus eine richtige Stadt mit Hochhäusern, Bahnhof und Stadion!',
     go:'Los geht’s',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neu anfangen',resetSure:'Wirklich? Nochmal klicken',
-    help:'<b>So geht’s:</b> Zuerst baust du <b>dein Haus</b>. Manche Gebäude brauchen vorher ein anderes – das steht mit 🔒 auf der Karte, zum Beispiel braucht die Bäckerei ein Feld. Unten ein Gebäude wählen, dann auf ein freies Feld klicken oder tippen. Ziehen schiebt die Karte, das <b>Mausrad</b> oder <b>+ −</b> zoomt, <b>Q/E</b> oder ⟲ ⟳ dreht. Mit dem Werkzeug <b>Ansehen</b> klickst du auf ein Gebäude, um es anzuschauen oder abzureißen (du bekommst die Hälfte zurück). <b>Esc</b> legt das Gebäude weg, <b>M</b> schaltet den Ton um. Leute ziehen ein, wenn es Platz in Häusern gibt, und zahlen Steuern – je zufriedener, desto mehr. Parks, Brunnen und Schulen machen die Leute froh.',
+    help:'<b>So geht’s:</b> Zuerst baust du <b>dein Haus</b>. Manche Gebäude brauchen vorher ein anderes – das steht mit 🔒 auf der Karte, zum Beispiel braucht die Bäckerei ein Feld, und für das Rathaus musst du erst einen <b>Wachturm</b> bauen. Unten ein Gebäude wählen, dann auf ein freies Feld klicken oder tippen. Ziehen schiebt die Karte, das <b>Mausrad</b> oder <b>+ −</b> zoomt, <b>Q/E</b> oder ⟲ ⟳ dreht. Mit dem Werkzeug <b>Ansehen</b> klickst du auf ein Gebäude, um es anzuschauen oder abzureißen (du bekommst die Hälfte zurück). <b>Esc</b> legt das Gebäude weg, <b>M</b> schaltet den Ton um. Leute ziehen ein, wenn es Platz in Häusern gibt, und zahlen Steuern – je zufriedener, desto mehr. Parks, Brunnen und Schulen machen die Leute froh.',
     noload:'3D konnte nicht geladen werden.',
     s0:'Dorf',s1:'Kleinstadt',s2:'Stadt',s3:'Großstadt',tabTools:'Werkzeuge',
     coins:'💰 {n}',wood:'🪵 {n}',stone:'🪨 {n}',people:'👥 {n}/{c}',happy:'😊 {n} %',
@@ -131,7 +131,7 @@ const TXT={
     produces:'macht {x} pro Sekunde',houses:'Platz für {n} Leute',happyPlus:'Zufriedenheit +{n}',happyMinus:'Zufriedenheit −{n}',decor:'Weg für deine Leute',stageBld:'Macht deinen Ort größer',
     remove:'Abreißen',tView:'Ansehen',tViewDesc:'Gebäude anschauen oder abreißen',locked:'ab {s}',
     b_home:'Dein Haus',b_road:'Weg',needReq:'Dafür musst du erst bauen: {b}',reqText:'🔒 braucht erst: {b}',once:'Dein Haus gibt es nur einmal.',built1:'✓ steht schon',free:'kostenlos',
-    goalHome:'Fang mit deinem Haus an!',goalHomeText:'Wähl unten „Dein Haus“ und klick auf die Wiese. Erst dann kannst du dein Dorf bauen.',homeDone:'Jetzt kannst du Hütten, Holzfäller und Felder bauen!',homeStays:'Dein Haus bleibt stehen – es ist der Anfang von allem.',b_hut:'Hütte',b_lumber:'Holzfäller',b_field:'Feld',b_well:'Brunnen',b_quarry:'Steinbruch',b_hall0:'Rathaus',
+    goalHome:'Fang mit deinem Haus an!',goalHomeText:'Wähl unten „Dein Haus“ und klick auf die Wiese. Erst dann kannst du dein Dorf bauen.',homeDone:'Jetzt kannst du Hütten, Holzfäller und Felder bauen!',homeStays:'Dein Haus bleibt stehen – es ist der Anfang von allem.',b_hut:'Hütte',b_lumber:'Holzfäller',b_field:'Feld',b_well:'Brunnen',b_quarry:'Steinbruch',b_hall0:'Rathaus',b_watch:'Wachturm',
     b_house:'Stadthaus',b_bakery:'Bäckerei',b_market:'Markt',b_school:'Schule',b_park:'Park',b_fire:'Feuerwehr',b_sawmill:'Sägewerk',b_hall1:'Großes Rathaus',
     b_tower:'Hochhaus',b_sky:'Wolkenkratzer',b_factory:'Fabrik',b_hospital:'Krankenhaus',b_station:'Bahnhof',b_fountain:'Springbrunnen',b_stadium:'Stadion',
     resetDone:'Neue Wiese, neues Glück!',tip:'Wähl unten „Dein Haus“ und klick auf die Wiese!'
@@ -140,7 +140,7 @@ const TXT={
     title:'Village to City',sub:'Build a village, turn it into a town – and finally into a big city!',statStage:'Place',statPeople:'Residents',statBuildings:'Buildings',
     intro:'It all starts on a green meadow: build huts so people move in, a lumberjack for wood and a field for coins. When your village is big enough, build a town hall – then it becomes a town with town houses, a bakery and a school. And with the grand town hall it turns into a real city with high-rises, a station and a stadium!',
     go:'Let’s go',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'Start over',resetSure:'Really? Click again',
-    help:'<b>How to play:</b> First you build <b>your house</b>. Some buildings need another one first – the card shows it with 🔒, for example the bakery needs a field. Pick a building below, then click or tap a free tile. Dragging moves the map, the <b>mouse wheel</b> or <b>+ −</b> zooms, <b>Q/E</b> or ⟲ ⟳ rotates. With the <b>Look</b> tool you click a building to look at it or tear it down (you get half back). <b>Esc</b> puts the building away, <b>M</b> toggles sound. People move in when there is room in houses and pay taxes – the happier, the more. Parks, wells and schools make people happy.',
+    help:'<b>How to play:</b> First you build <b>your house</b>. Some buildings need another one first – the card shows it with 🔒, for example the bakery needs a field, and before the town hall you have to build a <b>watchtower</b>. Pick a building below, then click or tap a free tile. Dragging moves the map, the <b>mouse wheel</b> or <b>+ −</b> zooms, <b>Q/E</b> or ⟲ ⟳ rotates. With the <b>Look</b> tool you click a building to look at it or tear it down (you get half back). <b>Esc</b> puts the building away, <b>M</b> toggles sound. People move in when there is room in houses and pay taxes – the happier, the more. Parks, wells and schools make people happy.',
     noload:'3D could not be loaded.',
     s0:'Village',s1:'Town',s2:'City',s3:'Big city',tabTools:'Tools',
     coins:'💰 {n}',wood:'🪵 {n}',stone:'🪨 {n}',people:'👥 {n}/{c}',happy:'😊 {n} %',
@@ -152,7 +152,7 @@ const TXT={
     produces:'makes {x} per second',houses:'Room for {n} people',happyPlus:'Happiness +{n}',happyMinus:'Happiness −{n}',decor:'A path for your people',stageBld:'Makes your place bigger',
     remove:'Tear down',tView:'Look',tViewDesc:'Look at or tear down buildings',locked:'from {s}',
     b_home:'Your house',b_road:'Path',needReq:'You need to build this first: {b}',reqText:'🔒 needs first: {b}',once:'There is only one of your house.',built1:'✓ already built',free:'free',
-    goalHome:'Start with your house!',goalHomeText:'Pick “Your house” below and click the meadow. Only then can you build your village.',homeDone:'Now you can build huts, lumberjacks and fields!',homeStays:'Your house stays – it is where everything began.',b_hut:'Hut',b_lumber:'Lumberjack',b_field:'Field',b_well:'Well',b_quarry:'Quarry',b_hall0:'Town hall',
+    goalHome:'Start with your house!',goalHomeText:'Pick “Your house” below and click the meadow. Only then can you build your village.',homeDone:'Now you can build huts, lumberjacks and fields!',homeStays:'Your house stays – it is where everything began.',b_hut:'Hut',b_lumber:'Lumberjack',b_field:'Field',b_well:'Well',b_quarry:'Quarry',b_hall0:'Town hall',b_watch:'Watchtower',
     b_house:'Town house',b_bakery:'Bakery',b_market:'Market',b_school:'School',b_park:'Park',b_fire:'Fire station',b_sawmill:'Sawmill',b_hall1:'Grand town hall',
     b_tower:'High-rise',b_sky:'Skyscraper',b_factory:'Factory',b_hospital:'Hospital',b_station:'Station',b_fountain:'Fountain',b_stadium:'Stadium',
     resetDone:'New meadow, new luck!',tip:'Pick “Your house” below and click the meadow!'
@@ -173,6 +173,7 @@ const BLD={
   field:{st:0,icon:'🌾',cost:{c:10,w:5},make:{c:0.4}},
   well:{st:0,icon:'🪣',cost:{c:15,w:10},happy:5},
   quarry:{st:0,icon:'⛏️',cost:{c:40,w:20},make:{s:0.3}},
+  watch:{st:0,icon:'🗼',cost:{c:60,w:40,s:20},happy:4},
   hall0:{st:0,icon:'🏛️',cost:{c:200,w:80,s:40},need:25,next:1,happy:5},
   house:{st:1,icon:'🏠',cost:{w:40,s:25},cap:12},
   bakery:{st:1,icon:'🥨',cost:{c:80,w:30,s:20},make:{c:1.2},happy:3},
@@ -191,7 +192,7 @@ const BLD={
   stadium:{st:2,icon:'🏟️',cost:{c:2500,s:800},happy:25}
 };
 // Was zuerst stehen muss (ein bestimmtes Haus vor dem nächsten)
-const REQ={road:'home',hut:'home',lumber:'home',field:'home',well:'hut',quarry:'lumber',hall0:'well',
+const REQ={road:'home',hut:'home',lumber:'home',field:'home',well:'hut',quarry:'lumber',watch:'quarry',hall0:['well','watch'],
   house:'hut',bakery:'field',market:'bakery',school:'house',fire:'house',sawmill:'lumber',hall1:['school','market'],
   tower:'house',sky:'tower',factory:'quarry',hospital:'school',station:'factory',fountain:'park',stadium:'hospital'};
 const reqList=id=>[].concat(REQ[id]||[]);
@@ -272,6 +273,10 @@ const MODEL={
     g.add(part(G.cyl,'#7a5230',0.15,1,0.15,0.5,0.5,-0.5),part(G.cone,'#2f8a3a',0.5,1.2,0.5,0.5,1.5,-0.5));},
   field:g=>{g.add(part(G.box,'#8a5a2a',1.9,0.08,1.9,0,0.04,0,false));for(let i=0;i<5;i++)g.add(part(G.box,'#f0cf5a',1.7,0.35,0.18,0,0.25,-0.75+i*0.38));},
   well:g=>{g.add(part(G.cyl,'#9aa0a8',0.5,0.5,0.5,0,0.25,0),part(G.cyl,'#3f88e0',0.42,0.05,0.42,0,0.5,0,false),part(G.box,'#7a5230',0.08,1,0.08,-0.45,0.8,0),part(G.box,'#7a5230',0.08,1,0.08,0.45,0.8,0),roof('#c8462c',1.2,0.5,0.9,1.25));},
+  watch:g=>{g.add(part(G.cyl,'#9aa0a8',0.55,2.6,0.55,0,1.3,0),part(G.cyl,'#8a8f99',0.62,0.25,0.62,0,2.7,0));
+    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;g.add(part(G.box,'#8a8f99',0.22,0.3,0.22,Math.cos(a)*0.52,2.95,Math.sin(a)*0.52));}
+    g.add(part(G.box,'#3a2a1e',0.25,0.4,0.05,0,1.9,0.55,false),part(G.box,'#5a3a1a',0.35,0.6,0.05,0,0.3,0.55,false),
+      part(G.cone,'#c8462c',0.5,0.9,0.5,0,3.5,0),part(G.cyl,'#7a5230',0.03,0.7,0.03,0,4.2,0),part(G.box,'#3f88e0',0.35,0.22,0.02,0.18,4.45,0,false));},
   quarry:g=>{g.add(part(G.box,'#9a8a7a',1.9,0.1,1.9,0,0.05,0,false));[[-0.4,0.3,-0.3,0.45],[0.35,0.25,0.2,0.35],[0,0.4,0.45,0.3],[-0.2,0.2,0.5,0.25]].forEach(([x,y,z,r])=>g.add(part(G.ico,'#8a8f99',r,r,r,x,y,z)));
     g.add(part(G.box,'#ffcf3a',0.08,1.6,0.08,0.7,0.8,-0.7),part(G.box,'#ffcf3a',0.9,0.08,0.08,0.3,1.6,-0.7));},
   hall0:g=>{g.add(part(G.box,'#f2e2c4',1.7,1.3,1.4,0,0.65,0),roof('#c8462c',2.2,0.9,1.9,1.3),part(G.box,'#5a3a1a',0.4,0.7,0.05,0,0.35,0.71,false),
@@ -388,7 +393,7 @@ function renderGoal(){
   if(!has('home')){h=`<b>${t('goalHome')}</b>${t('goalHomeText')}`;}
   else if(st>=3||S.big){h=`<b>${t('goal3')}</b>${t('goalDone')}`;}
   else{const need=st===0?BLD.hall0.need:st===1?BLD.hall1.need:BIG_CITY,bn=st===0?'hall0':st===1?'hall1':null;
-    h=`<b>${t('goal'+st)}</b>${t('goalPeople',{n:Math.floor(S.pop),m:need})}${bn?'<br>'+t('goalBuild',{b:BLD[bn].icon+' '+t('b_'+bn)}):''}<div class="bar"><i style="width:${Math.min(100,S.pop/need*100)}%"></i></div>`;}
+    h=`<b>${t('goal'+st)}</b>${t('goalPeople',{n:Math.floor(S.pop),m:need})}${bn?'<br>'+t('goalBuild',{b:[...missingReq(bn),bn].map(x=>BLD[x]?BLD[x].icon+' '+t('b_'+x):t('b_'+x)).join(' + ')}):''}<div class="bar"><i style="width:${Math.min(100,S.pop/need*100)}%"></i></div>`;}
   if($('goal')._h!==h){$('goal').innerHTML=h;$('goal')._h=h;}
 }
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=t(soundOn?'soundOn':'soundOff');$('sound').setAttribute('aria-pressed',soundOn?'true':'false');});
