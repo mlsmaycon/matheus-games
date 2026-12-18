@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a7a"/><stop offset="1" stop-color="#b08ae0"/></linearGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#fff6d0"/><stop offset="1" stop-color="#ffcf4a"/></radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <g fill="#fff6d0"><circle cx="60" cy="40" r="2"/><circle cx="140" cy="80" r="1.5"/><circle cx="260" cy="30" r="2"/><circle cx="380" cy="60" r="1.5"/><circle cx="600" cy="120" r="2"/><circle cx="480" cy="30" r="1.5"/></g>
+  <circle cx="540" cy="70" r="36" fill="url(#moon)"/>
+  <!-- island -->
+  <ellipse cx="320" cy="360" rx="360" ry="90" fill="#3a7fd6"/>
+  <ellipse cx="320" cy="340" rx="300" ry="70" fill="#7cc94f"/>
+  <!-- magic school tower (left back) -->
+  <rect x="90" y="150" width="50" height="180" fill="#9a8ac8"/><polygon points="80,152 115,70 150,152" fill="#3a2a8a"/><circle cx="115" cy="200" r="8" fill="#ffcf4a"/><circle cx="104" cy="250" r="6" fill="#5ee8d0"/>
+  <!-- castle in the middle -->
+  <rect x="250" y="210" width="140" height="110" fill="#e8e2f4"/>
+  <rect x="240" y="180" width="30" height="140" fill="#e8e2f4"/><polygon points="234,182 255,140 276,182" fill="#7a5cff"/>
+  <rect x="370" y="180" width="30" height="140" fill="#e8e2f4"/><polygon points="364,182 385,140 406,182" fill="#7a5cff"/>
+  <rect x="300" y="150" width="40" height="170" fill="#e8e2f4"/><polygon points="292,152 320,96 348,152" fill="#ff6fae"/><circle cx="320" cy="90" r="6" fill="#ffcf4a"/>
+  <path d="M305 320 v-36 a15 15 0 0 1 30 0 v36 z" fill="#4a3a6a"/>
+  <!-- elf treehouse -->
+  <rect x="180" y="260" width="12" height="60" fill="#7a5230"/><circle cx="186" cy="245" r="32" fill="#5fbf4a"/><rect x="172" y="262" width="28" height="18" fill="#d8b48a"/>
+  <!-- dragon flying -->
+  <g transform="translate(470 170) rotate(-12)">
+    <path d="M-10 0 L-70 -50 L-30 -6 Z" fill="#ffcf4a"/><path d="M10 0 L50 -60 L30 -4 Z" fill="#ffcf4a"/>
+    <ellipse cx="0" cy="0" rx="52" ry="24" fill="#e8442c"/><ellipse cx="6" cy="8" rx="34" ry="12" fill="#ffcf4a"/>
+    <circle cx="54" cy="-14" r="18" fill="#e8442c"/><polygon points="60,-30 66,-44 70,-28" fill="#ffcf4a"/><circle cx="60" cy="-16" r="4" fill="#111"/>
+    <path d="M-50 0 Q-90 10 -110 -10" stroke="#e8442c" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <g transform="translate(-4 -30)"><polygon points="-10,0 0,-26 10,0" fill="#3a2a8a"/><circle cy="4" r="9" fill="#f2c9a0"/></g>
+  </g>
+  <!-- fireball and glitter slime -->
+  <circle cx="520" cy="300" r="14" fill="#ff7a2a"/><circle cx="520" cy="300" r="7" fill="#fff36a"/>
+  <path d="M440 318 q20 -36 40 0 z" fill="#7be35f"/><circle cx="452" cy="306" r="3" fill="#111"/><circle cx="468" cy="306" r="3" fill="#111"/>
+  <g fill="#fff6d0"><path d="M560 270 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 z"/><path d="M490 260 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 z"/></g>
+  <!-- treasure chest with egg -->
+  <rect x="60" y="306" width="54" height="34" rx="4" fill="#a8743a"/><rect x="60" y="300" width="54" height="10" fill="#ffcf4a"/>
+  <ellipse cx="87" cy="292" rx="12" ry="16" fill="#5fb8f0"/><circle cx="82" cy="286" r="3" fill="#e8f8ff"/>
+</svg>

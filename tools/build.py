@@ -233,6 +233,7 @@ GAMES = [
     ('src/boese-katze.html', 'boese-katze', 0, {'de': 'Böse Katze', 'en': 'Bad Cat'}, 'i18n', []),
     ('src/futter-werfen.html', 'futter-werfen', 0, {'de': 'Futter werfen', 'en': 'Throw Food for Animals'}, 'i18n', []),
     ('src/dorf-zur-stadt.html', 'dorf-zur-stadt', 0, {'de': 'Vom Dorf zur Stadt', 'en': 'Village to City'}, 'i18n', []),
+    ('src/zauberreich.html', 'zauberreich', 6, {'de': 'Zauberreich', 'en': 'Magic Realm'}, 'i18n', []),
 ]
 
 GERMAN = re.compile(r"[äöüÄÖÜß]|\b(und|oder|nicht|der|die|das|dich|deine?|Basis|Kinder?|Sucher|Versteck\w*|Geld|Schild|nochmal|gefunden|klauen|Spiel)\b")
