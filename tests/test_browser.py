@@ -467,6 +467,7 @@ def test_village_old_save_needs_own_house(page, lang):
     assert not page.errors, page.errors
 
 
+@pytest.mark.parametrize('lang', LANGS)
 def test_zauberreich_all_four_parts(page, lang):
     """Zauberreich: kingdom, magic school, adventure and dragons all work together and save."""
     page.set_storage(age=30)
