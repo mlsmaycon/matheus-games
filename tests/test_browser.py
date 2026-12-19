@@ -570,3 +570,26 @@ def test_stranded_survive_and_escape(page, lang):
         G.tick(G.DAY_LEN * 0.2); o.ship = G.S.saved === 2; return o; }""")
     assert [k for k, v in r.items() if not v] == [], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_squishy_pick_and_squish(page, lang):
+    """Squishy-Spaß: pick a squishy, press and release it – the counter goes up and is saved."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/squishy/{lang}/index.html', 1200)
+    data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
+    assert pg.locator('.sq').count() == 8
+    pg.click('.sq >> nth=2')
+    pg.wait_for_timeout(300)
+    assert data('pick') == 'strawberry'
+    box = pg.query_selector('#stage canvas').bounding_box()
+    pg.mouse.move(box['x'] + box['width'] * 0.5, box['y'] + box['height'] * 0.4)
+    pg.mouse.down()
+    pg.wait_for_timeout(500)
+    assert data('pressed') == '1', 'pressing the squishy did not hit it'
+    pg.mouse.up()
+    pg.wait_for_timeout(300)
+    assert data('count') == '1'
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('squishy-v1'))")
+    assert saved['total'] == 1 and saved['pick'] == 'strawberry'
+    assert not page.errors, page.errors

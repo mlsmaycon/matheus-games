@@ -244,5 +244,22 @@ window.MW_GAMES = [
       de: 'Friedliches Überlebensspiel ohne Monster und ohne Kämpfe. Wer Hunger, Durst oder Kälte nicht beachtet, wird nur ohnmächtig und wacht am Strand wieder auf.',
       en: 'Peaceful survival game with no monsters and no fighting. Ignoring hunger, thirst or cold only makes you faint and wake up on the beach again.'
     }
+  },
+  {
+    slug: 'squishy',
+    fsk: 0,
+    added: '2026-12-19',
+    cover: 'games/squishy/cover.svg',
+    title: { de: 'Squishy-Spaß', en: 'Squishy Fun' },
+    tagline: { de: 'Such dir ein Squishy aus und quetsch es!', en: 'Pick a squishy and squish it!' },
+    desc: {
+      de: 'Acht weiche 3D-Squishys zum Aussuchen: Katze, Panda, Erdbeere, Avocado, Brötchen, Pfirsich, Einhorn und Wolke – in Originalfarbe oder in Pastellfarben. Drück mit der Maus oder dem Finger drauf: Das Squishy quetscht sich genau da ein, wo du drückst, kneift die Augen zu und kommt ganz langsam wieder hoch. Lang drücken macht einen Super-Quetsch, auf dem Handy geht es sogar mit zwei Fingern. Ein Zähler merkt sich, wie oft du schon gequetscht hast.',
+      en: 'Eight soft 3D squishies to choose from: cat, panda, strawberry, avocado, bun, peach, unicorn and cloud – in their own colour or in pastel colours. Press with your mouse or finger: the squishy squishes in exactly where you press, squeezes its eyes shut and rises back up very slowly. A long press makes a super squish, and on a phone you can even use two fingers. A counter remembers how often you have squished.'
+    },
+    tags: { de: ['3D', 'Entspannen', 'Squishy', 'Ton an'], en: ['3D', 'Relaxing', 'Squishy', 'Sound on'] },
+    fskReason: {
+      de: 'Ein ruhiges Spielzeug-Spiel ohne Gewalt und ohne Zeitdruck.',
+      en: 'A calm toy game without violence and without time pressure.'
+    }
   }
 ];

@@ -235,6 +235,7 @@ GAMES = [
     ('src/dorf-zur-stadt.html', 'dorf-zur-stadt', 0, {'de': 'Vom Dorf zur Stadt', 'en': 'Village to City'}, 'i18n', []),
     ('src/zauberlehrling.html', 'zauberlehrling', 0, {'de': 'Zauberlehrling', 'en': 'Wizard Apprentice'}, 'i18n', []),
     ('src/gestrandet.html', 'gestrandet', 0, {'de': 'Gestrandet', 'en': 'Stranded'}, 'i18n', []),
+    ('src/squishy.html', 'squishy', 0, {'de': 'Squishy-Spaß', 'en': 'Squishy Fun'}, 'i18n', []),
 ]
 
 GERMAN = re.compile(r"[äöüÄÖÜß]|\b(und|oder|nicht|der|die|das|dich|deine?|Basis|Kinder?|Sucher|Versteck\w*|Geld|Schild|nochmal|gefunden|klauen|Spiel)\b")

@@ -42,6 +42,7 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 | Vom Dorf zur Stadt / Village to City | [de](https://mycraftgames.com/games/dorf-zur-stadt/de/) | [en](https://mycraftgames.com/games/dorf-zur-stadt/en/) | 0 |
 | Zauberlehrling / Wizard Apprentice | [de](https://mycraftgames.com/games/zauberlehrling/de/) | [en](https://mycraftgames.com/games/zauberlehrling/en/) | 0 |
 | Gestrandet / Stranded | [de](https://mycraftgames.com/games/gestrandet/de/) | [en](https://mycraftgames.com/games/gestrandet/en/) | 0 |
+| Squishy-Spaß / Squishy Fun | [de](https://mycraftgames.com/games/squishy/de/) | [en](https://mycraftgames.com/games/squishy/en/) | 0 |
 
 **Brainrot-Raub:** buy creatures (14 body shapes: blob, pill, box, drop, star, donut, mushroom, snowman, diamond, cat, UFO, cupcake, banana, pyramid; 28 hand-made, 1000 assembled with a fixed seed, plus 10^46 more generated on demand from a 46-digit code (older saves may still hold 16-digit codes, which keep working) – the code is hashed into name, rarity, price, colours, shape and hat, so the same code always gives the same brainrot and saves store just the code) off a conveyor belt, collect the money they earn, steal from three rival bases and defend yours with a laser shield.
 
@@ -70,6 +71,8 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 **Gestrandet:** 3D island survival (three.js). Hunger, thirst and warmth drop over time (warmth only at night, away from a fire or hut); an empty bar makes you faint and wake up on the beach without your things. Collect sticks, stones, palm leaves, berries (regrow), coconuts and fish, drink at the spring, craft rope, stone axe (chop trees), fishing rod, campfire (warmth, grill fish), hut (sleep through the night), SOS fire (lit, a ship comes next morning) or raft (sail home). Days are 150 s. Saved in `gestrandet-v1` with record and rescue count.
 
 **Zauberlehrling:** a 2D canvas magic school. Eight spells, each with a one-stroke sign (circle, roof, line up, Z, W, S, U, five-point star) recognised by a small template matcher (resample to 40 points, centre, scale by the longer side, mean point distance against both drawing directions; no rotation, so a Z is not an N). A lesson shows the sign in gold with a moving dot, you trace it three times, then use it alone on four objects (candles, cauldrons, feathers, water bowls, plants, flower pots, chests, frogs). Two exams mix the spells against a 75-second clock (1–3 stars), the playroom respawns objects. Magic points raise the rank from newcomer to archmage and change the wand's colour. Saved in `zauberlehrling-v1`.
+
+**Squishy-Spaß:** a 3D toy (three.js). Pick one of eight squishies (cat, panda, strawberry, avocado, bun, peach, unicorn, cloud) and a colour; each is one deformable sphere mesh shaped per type, with a painted face texture. Pressing dents the surface exactly where you press (deeper the longer you hold), the dent rises back slowly like slow-rise foam, the face squints while squished, a long press squeezes the whole squishy (super squish), several fingers work at once, and dragging next to it turns it. Squish counter, chosen squishy and colour saved in `squishy-v1`.
 
 
 
