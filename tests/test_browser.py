@@ -575,7 +575,7 @@ def test_stranded_village_town_city(page, lang):
         o.plazaNeedsPeople = !G.craftId('plaza');
         day(); o.settlers = S().pop === 3 && G.villagers === 2; o.grew = S().size === size0 + G.GROW;
         G.goTo(-12, 30); o.village = G.craftId('plaza') && G.level() === 1;
-        let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { G.goTo(x, 18); if (!G.craftId(id)) o['no_' + id] = false; x += 9; }
+        let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { G.goTo(x, -26); if (!G.craftId(id)) o['no_' + id] = false; x += 9; }
         const w0 = S().inv.wood; day(); o.lumber = S().inv.wood === w0 + 10;
         o.marketNeedsPeople = S().pop < 12 ? !G.craftId('market') : true;
         day(); day(); o.pop12 = S().pop >= 12;
@@ -595,6 +595,52 @@ def test_stranded_village_town_city(page, lang):
     pg.reload()
     pg.wait_for_timeout(1200)
     assert pg.evaluate('window.__gs.level()') == 3
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_stranded_cave_and_jobs(page, lang):
+    """Gestrandet: walk into the cave in the mountain, mine a stone, build a stone mine and a woodworks there (but no
+    house); settlers take the free jobs, workers deliver every morning, jobs can be moved with the jobs screen (J);
+    leave the cave again."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const G = window.__gs, o = {}, S = () => G.S;
+        const reach = (pick, d) => { for (const t of G.things.filter(pick)) for (let a = 0; a < 6.3; a += 0.5) {
+            G.goTo(t.x + Math.cos(a) * d, t.z + Math.sin(a) * d); if (G.nearest() === t) return true; } return false; };
+        const day = () => { S().time = (Math.floor(S().time / G.DAY_LEN) + 1) * G.DAY_LEN + 1; G.newDay(); };
+        Object.assign(S().inv, {wood: 500, stone: 500, leaf: 200, rope: 100});
+        G.goTo(0, 30); G.craftId('hut'); G.goTo(12, 30); G.craftId('hut');
+        o.outside = !G.inCave() && !G.craftId('mine');
+        o.door = reach(x => x.k === 'cave', 1.5); o.enter = G.use() && G.inCave();
+        o.noHut = !G.craftId('hut');
+        o.rock = reach(x => x.k === 'rock', 1.3);
+        G.goTo(G.CAVE.x, G.CAVE.z + 10); o.mine = G.craftId('mine'); G.goTo(G.CAVE.x + 8, G.CAVE.z); o.ww = G.craftId('woodworks');
+        o.noWorkersYet = !G.setJob('mine', 1);
+        day(); o.jobs = S().pop === 3 && S().jobs.mine === 2 && G.jobless() === 0;
+        const st = S().inv.stone; day(); o.minerStones = S().inv.stone === st + 12;
+        o.warmInCave = (() => { S().warm = 50; G.tick(1); return S().warm > 50; })();
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    pg.wait_for_timeout(900)
+    pg.keyboard.press('j')
+    assert pg.locator('#jobs').is_visible()
+    assert pg.locator('#jobList .jobrow').count() == 2
+    before = pg.evaluate('({...window.__gs.S.jobs})')
+    pg.locator('#jobList button[data-j="mine"][data-d="-1"]').click()
+    pg.locator('#jobList button[data-j="woodworks"][data-d="1"]').click()
+    after = pg.evaluate('({...window.__gs.S.jobs})')
+    assert after == {'mine': before['mine'] - 1, 'woodworks': before.get('woodworks', 0) + 1}, (before, after)
+    pg.keyboard.press('j')
+    r = pg.evaluate("""() => { const G = window.__gs, o = {};
+        for (const t of G.things.filter(x => x.k === 'exit')) for (let a = 0; a < 6.3; a += 0.5) {
+            G.goTo(t.x + Math.cos(a) * 2, t.z + Math.sin(a) * 2); if (G.nearest() === t) break; }
+        o.out = G.use() && !G.inCave() && G.nearest() && G.nearest().k === 'cave';
+        o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).jobs.woodworks === G.S.jobs.woodworks;
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
     assert not page.errors, page.errors
 
 

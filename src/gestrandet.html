@@ -52,7 +52,14 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
 .screen p{margin:0;max-width:60ch;font-size:16px;line-height:1.5}
 .go{font-family:var(--display);font-weight:800;font-size:22px;border:0;border-radius:16px;padding:14px 30px;cursor:pointer;background:var(--fire);color:#fff;box-shadow:0 5px 0 var(--fire-dark)}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--fire-dark)}
-#craft{justify-content:flex-start}
+#craft,#jobs{justify-content:flex-start}
+.jobrow{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:8px;background:#fff;border:2px solid #d4ece8;border-radius:14px;padding:8px 10px;width:100%;max-width:620px;text-align:left}
+.jobrow b{font-family:var(--display);font-size:16px;display:block}
+.jobrow span{font-size:13px;color:var(--muted)}
+.jobrow strong{font-family:var(--display);font-size:18px;min-width:52px;text-align:center}
+.jobrow button{border:0;border-radius:10px;width:40px;height:40px;font-family:var(--display);font-weight:800;font-size:22px;color:#fff;background:var(--sea-dark);cursor:pointer}
+.jobrow button:disabled{background:#b6c6c4;cursor:default}
+#jobFree{font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:100%;max-width:860px}
 #craft h3{margin:6px 0 0;font-family:var(--display);color:var(--sea-dark);font-size:17px;width:100%;max-width:860px;text-align:left}
 .card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#fff;border:2px solid #d4ece8;border-radius:14px;padding:10px;text-align:left;min-width:0}
@@ -108,6 +115,12 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
       <button class="go" id="craftClose" type="button" data-t="craftClose">Weiterspielen</button>
       <div id="craftList" style="display:contents"></div>
     </div>
+    <div class="screen" id="jobs" hidden>
+      <h2 data-t="jobsTitle">Jobs</h2>
+      <p id="jobFree"></p>
+      <div id="jobList" style="display:contents"></div>
+      <button class="go" id="jobsClose" type="button" data-t="craftClose">Weiterspielen</button>
+    </div>
     <div class="screen" id="startScreen">
       <h2 data-t="title">Gestrandet</h2>
       <p data-t="intro"></p>
@@ -118,6 +131,7 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
   <div class="quick" id="quick"></div>
   <div class="controls">
     <button class="btn" id="craftBtn" type="button" data-t="craftBtn">Bauen und Basteln · C</button>
+    <button class="btn" id="jobsBtn" type="button" data-t="jobsBtn">Jobs · J</button>
     <button class="btn" id="sound" type="button" aria-pressed="true" data-t="soundOn">Ton an · M</button>
     <button class="btn alt" id="reset" type="button" data-t="reset">Neue Insel</button>
   </div>
@@ -132,9 +146,9 @@ const LANG=((window.MW_LANG||document.documentElement.lang||'de')+'').slice(0,2)
 const TXT={
   de:{
     title:'Gestrandet',sub:'Für immer auf einer riesigen Insel – überlebe und bau ein Dorf, eine Kleinstadt und eine Stadt!',statDay:'Tag',statPop:'Einwohner',statSize:'Insel',
-    intro:'Nach einem Sturm wachst du am Strand einer riesigen Insel auf – und du bleibst für immer hier! Sammle Äste, Steine und Palmblätter, iss Beeren und Kokosnüsse, trink aus der Quelle und mach dir ein Lagerfeuer, denn nachts wird es kalt. Baust du Hütten, kommen andere Gestrandete zu dir. Aus deinem Lager wird ein Dorf, dann eine Kleinstadt und am Ende eine große Stadt. Und jeden Morgen ist die Insel ein Stück größer geworden!',
+    intro:'Nach einem Sturm wachst du am Strand einer riesigen Insel auf – und du bleibst für immer hier! Sammle Äste, Steine und Palmblätter, iss Beeren und Kokosnüsse, trink aus der Quelle und mach dir ein Lagerfeuer, denn nachts wird es kalt. Baust du Hütten, kommen andere Gestrandete zu dir. Aus deinem Lager wird ein Dorf, dann eine Kleinstadt und am Ende eine große Stadt. Im Berg wartet eine Höhle, und deine Bewohner bekommen Jobs. Und jeden Morgen ist die Insel ein Stück größer geworden!',
     go:'Los geht’s',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neue Insel',resetSure:'Wirklich? Nochmal klicken',craftBtn:'Bauen und Basteln · C',
-    help:'<b>Steuerung:</b> <b>WASD</b> / Pfeiltasten oder im Spielfeld ziehen. <b>E</b> oder <b>Leertaste</b> sammelt, trinkt, fällt Bäume oder angelt – je nachdem, wovor du stehst. <b>C</b> öffnet „Bauen und Basteln“, die Knöpfe unter dem Spielfeld essen. <b>M</b> schaltet den Ton um. Achte auf die drei Balken: 🍖 Hunger, 💧 Durst und 🔥 Wärme. Nachts wird es kalt – bleib am Feuer oder schlaf in einem Haus. Jedes Haus hat Betten: Morgens kommen neue Bewohner, wenn Betten frei sind. Werkstätten wie Holzfäller oder Steinbruch bringen dir jeden Morgen Sachen. Mit genug Einwohnern baust du den Dorfplatz, dann den Marktplatz und das Rathaus.',
+    help:'<b>Steuerung:</b> <b>WASD</b> / Pfeiltasten oder im Spielfeld ziehen. <b>E</b> oder <b>Leertaste</b> sammelt, trinkt, fällt Bäume oder angelt – je nachdem, wovor du stehst. <b>C</b> öffnet „Bauen und Basteln“, die Knöpfe unter dem Spielfeld essen. <b>M</b> schaltet den Ton um. Achte auf die drei Balken: 🍖 Hunger, 💧 Durst und 🔥 Wärme. Nachts wird es kalt – bleib am Feuer oder schlaf in einem Haus. Jedes Haus hat Betten: Morgens kommen neue Bewohner, wenn Betten frei sind. Werkstätten wie Holzfäller oder Steinbruch bringen dir jeden Morgen Sachen. Im Berg ist eine <b>Höhle</b>: Dort baust du eine Steinmine und ein Holzwerk. Mit <b>J</b> verteilst du die <b>Jobs</b>: Jede Werkstatt hat Plätze für Arbeiter, und nur mit Arbeitern bringt sie etwas. Mit genug Einwohnern baust du den Dorfplatz, dann den Marktplatz und das Rathaus.',
     noload:'3D konnte nicht geladen werden.',
     day:'Tag {d} · {t}',dayT:'Tag',nightT:'Nacht',
     lvl0:'🏕️ Lager',lvl1:'🏡 Dorf',lvl2:'🏘️ Kleinstadt',lvl3:'🏙️ Stadt',
@@ -148,7 +162,7 @@ const TXT={
     fished:'Ein Fisch hat angebissen! 🐟',nothing:'Nichts angebissen …',cooked:'Fisch gebraten! 🔥',
     craftTitle:'Bauen und Basteln',craftClose:'Weiterspielen',make:'Bauen',made:'{x} gebaut!',have:'Hast du schon',
     sec0:'🧰 Werkzeuge und Lager',sec1:'🏡 Dorf',sec2:'🏘️ Kleinstadt',sec3:'🏙️ Stadt',
-    from:'Erst ab: {x}',needPop:'Braucht {n} Einwohner (du hast {p})',beds:'{n} Betten',perDay:'jeden Morgen: +{n} {x}',onlyOnce:'Gibt es nur einmal',
+    from:'Erst ab: {x}',needPop:'Braucht {n} Einwohner (du hast {p})',beds:'{n} Betten',onlyOnce:'Gibt es nur einmal',
     needs:'braucht {list}',notHere:'Hier ist kein Platz. Geh woanders hin!',
     c_rope:'Seil',cd_rope:'Aus Palmblättern gedreht.',c_axe:'Steinaxt',cd_axe:'Damit fällst du Bäume: viel mehr Holz.',c_rod:'Angel',cd_rod:'Am Wasser angeln: Fische!',
     c_fire:'Lagerfeuer',cd_fire:'Wärmt dich in der Nacht und brät Fische.',c_hut:'Hütte',cd_hut:'Zum Schlafen. Neue Gestrandete ziehen ein.',
@@ -166,13 +180,20 @@ const TXT={
     grew:'🏝️ Die Insel ist über Nacht gewachsen! Jetzt {m} groß.',settlers:'🚣 {n} neue Bewohner sind angekommen!',settler1:'🚣 Ein neuer Bewohner ist angekommen!',noBeds:'Baue Häuser – dann kommen neue Bewohner!',
     brought:'Deine Bewohner bringen: {list}',
     levelUp1:'🎉 Dein Lager ist jetzt ein Dorf!',levelUp2:'🎉 Dein Dorf ist jetzt eine Kleinstadt!',levelUp3:'🎉 Deine Kleinstadt ist jetzt eine Stadt!',
+    jobsTitle:'Jobs',jobsBtn:'Jobs · J',jobFree:'Ohne Job: {n} Bewohner',jobNone:'Noch keine Jobs! Baue einen Holzfäller, einen Steinbruch, ein Beerenfeld – oder in der Höhle eine Steinmine oder ein Holzwerk.',
+    jobLine:'{b}: +{p} {x} pro Arbeiter jeden Morgen',jobInfo:'{n} Jobs · je Arbeiter +{p} {x}',noFree:'Alle Bewohner haben schon einen Job.',jobFull:'Alle Jobs hier sind besetzt.',newJobs:'👷 {n} Bewohner haben einen neuen Job!',noWorkers:'Für Jobs brauchst du Bewohner – baue Häuser!',
+    j_field:'🫐 Bauer',j_lumber:'🪓 Holzfäller',j_fisher:'🎣 Fischer',j_quarry:'🪨 Steinmetz',j_bakery:'🍞 Bäcker',j_workshop:'🪢 Seiler',j_mine:'⛏️ Bergmann',j_woodworks:'🍄 Pilzholzarbeiter',
+    secCave:'⛰️ Höhle',onlyCave:'Nur in der Höhle',onlyOut:'Nur draußen auf der Insel',
+    c_mine:'Steinmine',cd_mine:'Die Bergleute bauen tief im Berg Steine ab.',c_woodworks:'Holzwerk',cd_woodworks:'Die Arbeiter fällen Riesenpilze – das gibt Holz.',
+    a_cave:'E: In die Höhle gehen',a_exit:'E: Aus der Höhle gehen',a_rock:'E: Stein abbauen',a_shroom:'E: Riesenpilz fällen',a_shroomNo:'Für Riesenpilze brauchst du eine Steinaxt',
+    b_cave:'Höhle',inCave:'⛰️ Du bist in der Höhle! Hier ist es nie kalt.',outCave:'Wieder draußen!',
     resetDone:'Neue Insel!',tip1:'Sammle Äste (E) und trink an der Quelle!',tip2:'Mit C baust du ein Lagerfeuer – bevor es Nacht wird!',tip3:'Bau eine Hütte – dann kommen andere Gestrandete zu dir!'
   },
   en:{
     title:'Stranded',sub:'Forever on a huge island – survive and build a village, a town and a city!',statDay:'Day',statPop:'People',statSize:'Island',
-    intro:'After a storm you wake up on the beach of a huge island – and you stay here forever! Collect sticks, stones and palm leaves, eat berries and coconuts, drink from the spring and make a campfire, because the nights get cold. When you build huts, other castaways come to live with you. Your camp becomes a village, then a town and finally a big city. And every morning the island has grown a little bigger!',
+    intro:'After a storm you wake up on the beach of a huge island – and you stay here forever! Collect sticks, stones and palm leaves, eat berries and coconuts, drink from the spring and make a campfire, because the nights get cold. When you build huts, other castaways come to live with you. Your camp becomes a village, then a town and finally a big city. There is a cave inside the mountain, and your people get jobs. And every morning the island has grown a little bigger!',
     go:'Let’s go',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'New island',resetSure:'Really? Click again',craftBtn:'Build and craft · C',
-    help:'<b>Controls:</b> <b>WASD</b> / arrow keys or drag on the playfield. <b>E</b> or <b>Space</b> collects, drinks, chops trees or fishes – depending on what you are standing at. <b>C</b> opens “Build and craft”, the buttons under the playfield eat. <b>M</b> toggles sound. Watch the three bars: 🍖 hunger, 💧 thirst and 🔥 warmth. At night it gets cold – stay by the fire or sleep in a house. Every house has beds: in the morning new people arrive if beds are free. Workplaces like the lumberjack or the quarry bring you things every morning. With enough people you build the village square, then the market square and the town hall.',
+    help:'<b>Controls:</b> <b>WASD</b> / arrow keys or drag on the playfield. <b>E</b> or <b>Space</b> collects, drinks, chops trees or fishes – depending on what you are standing at. <b>C</b> opens “Build and craft”, the buttons under the playfield eat. <b>M</b> toggles sound. Watch the three bars: 🍖 hunger, 💧 thirst and 🔥 warmth. At night it gets cold – stay by the fire or sleep in a house. Every house has beds: in the morning new people arrive if beds are free. Workplaces like the lumberjack or the quarry bring you things every morning. Inside the mountain there is a <b>cave</b>: there you build a stone mine and a woodworks. Press <b>J</b> to hand out <b>jobs</b>: every workplace has places for workers, and it only brings things with workers. With enough people you build the village square, then the market square and the town hall.',
     noload:'3D could not be loaded.',
     day:'Day {d} · {t}',dayT:'Day',nightT:'Night',
     lvl0:'🏕️ Camp',lvl1:'🏡 Village',lvl2:'🏘️ Town',lvl3:'🏙️ City',
@@ -186,7 +207,7 @@ const TXT={
     fished:'A fish took the bait! 🐟',nothing:'Nothing bit …',cooked:'Fish grilled! 🔥',
     craftTitle:'Build and craft',craftClose:'Keep playing',make:'Build',made:'{x} built!',have:'Already have it',
     sec0:'🧰 Tools and camp',sec1:'🏡 Village',sec2:'🏘️ Town',sec3:'🏙️ City',
-    from:'Only from: {x}',needPop:'Needs {n} people (you have {p})',beds:'{n} beds',perDay:'every morning: +{n} {x}',onlyOnce:'There is only one',
+    from:'Only from: {x}',needPop:'Needs {n} people (you have {p})',beds:'{n} beds',onlyOnce:'There is only one',
     needs:'needs {list}',notHere:'There is no room here. Go somewhere else!',
     c_rope:'Rope',cd_rope:'Twisted from palm leaves.',c_axe:'Stone axe',cd_axe:'Chop down trees: lots more wood.',c_rod:'Fishing rod',cd_rod:'Fish at the water: fish!',
     c_fire:'Campfire',cd_fire:'Keeps you warm at night and grills fish.',c_hut:'Hut',cd_hut:'For sleeping. New castaways move in.',
@@ -204,6 +225,13 @@ const TXT={
     grew:'🏝️ The island grew overnight! Now it is {m} big.',settlers:'🚣 {n} new people have arrived!',settler1:'🚣 A new person has arrived!',noBeds:'Build houses – then new people will come!',
     brought:'Your people bring: {list}',
     levelUp1:'🎉 Your camp is now a village!',levelUp2:'🎉 Your village is now a town!',levelUp3:'🎉 Your town is now a city!',
+    jobsTitle:'Jobs',jobsBtn:'Jobs · J',jobFree:'Without a job: {n} people',jobNone:'No jobs yet! Build a lumberjack, a quarry, a berry field – or a stone mine or a woodworks in the cave.',
+    jobLine:'{b}: +{p} {x} per worker every morning',jobInfo:'{n} jobs · per worker +{p} {x}',noFree:'All your people already have a job.',jobFull:'All jobs here are taken.',newJobs:'👷 {n} people have a new job!',noWorkers:'You need people for jobs – build houses!',
+    j_field:'🫐 Farmer',j_lumber:'🪓 Lumberjack',j_fisher:'🎣 Fisher',j_quarry:'🪨 Stonemason',j_bakery:'🍞 Baker',j_workshop:'🪢 Rope maker',j_mine:'⛏️ Miner',j_woodworks:'🍄 Mushroom woodcutter',
+    secCave:'⛰️ Cave',onlyCave:'Only in the cave',onlyOut:'Only outside on the island',
+    c_mine:'Stone mine',cd_mine:'The miners dig stones deep inside the mountain.',c_woodworks:'Woodworks',cd_woodworks:'The workers chop giant mushrooms – that gives wood.',
+    a_cave:'E: Go into the cave',a_exit:'E: Leave the cave',a_rock:'E: Mine stone',a_shroom:'E: Chop giant mushroom',a_shroomNo:'You need a stone axe for giant mushrooms',
+    b_cave:'Cave',inCave:'⛰️ You are in the cave! It is never cold in here.',outCave:'Back outside!',
     resetDone:'New island!',tip1:'Collect sticks (E) and drink at the spring!',tip2:'Press C to build a campfire – before night comes!',tip3:'Build a hut – then other castaways will come to you!'
   }
 };
@@ -215,24 +243,26 @@ if(!window.THREE){$('hDay').textContent=t('noload');return;}
 
 /* ---------- Rezepte und Gebäude ----------
    lvl: ab welcher Stufe (0 Lager, 1 Dorf, 2 Kleinstadt, 3 Stadt) · r: Platzbedarf · cr: man stößt dagegen (0 = drüberlaufen)
-   beds: Betten für Bewohner · prod: bringt jeden Morgen · up: macht die Siedlung eine Stufe größer (braucht pop Einwohner) */
+   beds: Betten für Bewohner · job: [was, wie viel pro Arbeiter, Arbeitsplätze] · cave: nur in der Höhle · up: macht die Siedlung eine Stufe größer (braucht pop Einwohner) */
 const RECIPES=[
   {id:'rope',lvl:0,need:{leaf:3},give:'rope',n:1},
   {id:'axe',lvl:0,need:{wood:3,stone:2,rope:1},tool:1},
   {id:'rod',lvl:0,need:{wood:2,rope:2},tool:1},
   {id:'fire',lvl:0,need:{wood:5,stone:4},r:1.6,cr:0.9},
   {id:'hut',lvl:0,need:{wood:14,leaf:10,rope:2},r:2.4,cr:1.6,beds:2,sleep:1},
+  {id:'mine',lvl:0,need:{wood:25,rope:4},r:2.8,cr:1.8,cave:1,job:['stone',6,3]},
+  {id:'woodworks',lvl:0,need:{stone:20,rope:4},r:2.8,cr:1.8,cave:1,job:['wood',6,3]},
   {id:'plaza',lvl:0,need:{wood:20,stone:15},r:3.4,cr:0,up:1,pop:3,once:1},
   {id:'house',lvl:1,need:{wood:25,stone:10,rope:4},r:2.8,cr:2,beds:4,sleep:1},
   {id:'well',lvl:1,need:{stone:10,wood:6},r:1.6,cr:1.1,drink:1},
-  {id:'field',lvl:1,need:{wood:8,berry:6},r:3,cr:0,prod:{berry:6}},
-  {id:'lumber',lvl:1,need:{wood:20,stone:6},r:2.8,cr:1.8,prod:{wood:10}},
-  {id:'fisher',lvl:1,need:{wood:15,rope:6},r:2.6,cr:1.6,prod:{fish:3}},
-  {id:'quarry',lvl:1,need:{wood:20,rope:8},r:2.8,cr:1.8,prod:{stone:8}},
+  {id:'field',lvl:1,need:{wood:8,berry:6},r:3,cr:0,job:['berry',3,2]},
+  {id:'lumber',lvl:1,need:{wood:20,stone:6},r:2.8,cr:1.8,job:['wood',5,2]},
+  {id:'fisher',lvl:1,need:{wood:15,rope:6},r:2.6,cr:1.6,job:['fish',2,2]},
+  {id:'quarry',lvl:1,need:{wood:20,rope:8},r:2.8,cr:1.8,job:['stone',4,2]},
   {id:'market',lvl:1,need:{wood:60,stone:50,rope:10},r:4.4,cr:0,up:2,pop:12,once:1},
   {id:'townhouse',lvl:2,need:{stone:30,wood:20},r:3,cr:2.2,beds:6,sleep:1},
-  {id:'bakery',lvl:2,need:{stone:25,wood:20},r:3,cr:2,prod:{bread:3}},
-  {id:'workshop',lvl:2,need:{wood:20,stone:15},r:3,cr:2,prod:{rope:3}},
+  {id:'bakery',lvl:2,need:{stone:25,wood:20},r:3,cr:2,job:['bread',2,2]},
+  {id:'workshop',lvl:2,need:{wood:20,stone:15},r:3,cr:2,job:['rope',2,2]},
   {id:'harbor',lvl:2,need:{wood:50,stone:20},r:3,cr:0,beach:1,boats:2},
   {id:'townhall',lvl:2,need:{wood:120,stone:120,rope:20},r:5,cr:3.6,up:3,pop:30,once:1},
   {id:'tower',lvl:3,need:{stone:60,wood:30},r:3.2,cr:2.6,beds:12,sleep:1},
@@ -241,6 +271,7 @@ const RECIPES=[
   {id:'castle',lvl:3,need:{stone:200,wood:150,rope:30},r:7,cr:5.5,beds:6,sleep:1,once:1}
 ];
 const BLD={};RECIPES.forEach(r=>{if(!r.give&&!r.tool)BLD[r.id]=r;});
+const JOBS=RECIPES.filter(r=>r.job).map(r=>r.id);
 const RES=['wood','stone','leaf','rope','berry','coco','fish','cooked','bread'];
 const DAY_LEN=150;  // Sekunden für einen ganzen Tag
 const SIZE0=55,GROW=3,SIZE_MAX=5e22; // Inselgröße (Halbmesser) am Anfang, Wachstum pro Tag, ganz groß: 100000000000000000000000 m
@@ -248,12 +279,12 @@ const SIZE0=55,GROW=3,SIZE_MAX=5e22; // Inselgröße (Halbmesser) am Anfang, Wac
 /* ---------- Spielstand ---------- */
 const KEY='gestrandet-v1';
 let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
-function freshRun(){const inv={};RES.forEach(r=>inv[r]=0);return {v:2,seed:(Math.random()*1e9)|0,inv,axe:false,rod:false,food:80,water:80,warm:100,time:DAY_LEN*0.25,day:1,size:SIZE0,pop:1,built:[],taken:{},tips:0,px:0,pz:0,best:1};}
+function freshRun(){const inv={};RES.forEach(r=>inv[r]=0);return {v:2,seed:(Math.random()*1e9)|0,inv,axe:false,rod:false,food:80,water:80,warm:100,time:DAY_LEN*0.25,day:1,size:SIZE0,pop:1,built:[],taken:{},tips:0,px:0,pz:0,best:1,jobs:{}};}
 let S=freshRun();
 try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&s.inv&&typeof s.day==='number'){
   S=Object.assign(S,s);RES.forEach(r=>{if(typeof S.inv[r]!=='number')S.inv[r]=0;});
   if(S.v!==2){S.v=2;S.taken={};S.size=SIZE0;S.pop=1;delete S.sos;delete S.saved;} // alter Spielstand mit Rettung
-  S.built=(S.built||[]).filter(b=>BLD[b.k]);}}catch(e){}
+  S.built=(S.built||[]).filter(b=>BLD[b.k]);if(!S.jobs){S.jobs={};S.autoJobsLater=1;}}}catch(e){}
 function save(){try{store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const level=()=>S.built.some(b=>b.k==='townhall')?3:S.built.some(b=>b.k==='market')?2:S.built.some(b=>b.k==='plaza')?1:0;
 const bedsTotal=()=>1+S.built.reduce((n,b)=>n+(BLD[b.k].beds||0),0); // 1 = dein Schlafplatz unterm Sternenhimmel
@@ -286,6 +317,10 @@ const islandR=(a,s)=>(s??S.size)*shapeF(a);
 const onLand=(x,z,m)=>Math.hypot(x,z)<islandR(Math.atan2(z,x))-(m??0.6);
 const nearWater=(x,z)=>{const d=Math.hypot(x,z),r=islandR(Math.atan2(z,x));return d>r-3.2&&d<r+1;};
 const MOUNT={x:-6,z:4,r:8.5},SPRING={x:4,z:-6};
+// Die Höhle liegt im Berg. Im Spiel ist sie ein eigener Ort weit weg (so weit wächst die Insel nie), man kommt nur durch den Eingang hin.
+const DOOR_A=1.25,DOOR={x:MOUNT.x+Math.cos(DOOR_A)*(MOUNT.r+0.9),z:MOUNT.z+Math.sin(DOOR_A)*(MOUNT.r+0.9)};
+const CAVE={x:100000,z:0,r:24},CAVE_EXIT={x:100000,z:21};
+const inCave=()=>Math.hypot(player.x-CAVE.x,player.z-CAVE.z)<CAVE.r+6;
 let world=new THREE.Group();scene.add(world);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(700,64),new THREE.MeshLambertMaterial({color:'#1aa3b8'}));sea.rotation.x=-Math.PI/2;sea.position.y=-0.15;scene.add(sea);
 let things=[];   // alles, womit man etwas machen kann
@@ -312,7 +347,7 @@ function natureStart(){
   const r=rng(S.seed),out=[],counts={palm:18,tree:26,bush:14,stone:22,wood:26};
   for(const k in counts)for(let i=0;i<counts[k];i++){
     for(let tries=0;tries<40;tries++){const a=r()*Math.PI*2,q=NAT[k],d=SIZE0*(q[0]+r()*(q[1]-q[0]))*shapeF(a),x=Math.cos(a)*d,z=Math.sin(a)*d;
-      if(Math.hypot(x-SPRING.x,z-SPRING.z)<4||Math.hypot(x-MOUNT.x,z-MOUNT.z)<MOUNT.r+1.5)continue;
+      if(Math.hypot(x-SPRING.x,z-SPRING.z)<4||Math.hypot(x-MOUNT.x,z-MOUNT.z)<MOUNT.r+1.5||Math.hypot(x-DOOR.x,z-DOOR.z)<5)continue;
       if(out.some(o=>Math.hypot(o.x-x,o.z-z)<2.2))continue;
       out.push({k,id:k+'_0_'+i,x,z,r:natR(k)});break;}
   }
@@ -335,16 +370,16 @@ function natureCells(px,pz){
 const fires=[],lamps=[];
 let natGroup=null,natCenter={x:1e9,z:1e9};
 function refreshNature(){
-  natCenter={x:player.x,z:player.z};
+  const c=inCave()?DOOR:player;natCenter={x:c.x,z:c.z};
   const want=new Map();
-  for(const o of natureStart().concat(natureCells(player.x,player.z))){
-    if(Math.abs(o.x-player.x)>NEAR+10||Math.abs(o.z-player.z)>NEAR+10)continue;
+  for(const o of natureStart().concat(natureCells(c.x,c.z))){
+    if(Math.abs(o.x-c.x)>NEAR+10||Math.abs(o.z-c.z)>NEAR+10)continue;
     const tk=S.taken[o.id];if(tk!==undefined&&(o.k!=='tree'||S.day-tk<3))continue; // Äste/Steine kommen am nächsten Morgen wieder, Bäume nach 3 Tagen
     if(S.built.some(b=>Math.hypot(b.x-o.x,b.z-o.z)<BLD[b.k].r+o.r*0.6))continue;   // nicht unter Häusern
     want.set(o.id,o);}
   // was schon da ist, bleibt (abgepflückte Büsche bleiben abgepflückt)
-  things=things.filter(o=>{if(!o.id)return true;if(want.has(o.id)){want.delete(o.id);return true;}natGroup.remove(o.mesh);return false;});
-  for(const o of want.values()){const n=Object.assign({},o);n.mesh=thingMesh(n);things.push(n);}
+  things=things.filter(o=>{if(!o.nat)return true;if(want.has(o.id)){want.delete(o.id);return true;}natGroup.remove(o.mesh);return false;});
+  for(const o of want.values()){const n=Object.assign({nat:1},o);n.mesh=thingMesh(n);things.push(n);}
 }
 function buildIsland(){
   scene.remove(world);world=new THREE.Group();scene.add(world);things=[];fires.length=0;lamps.length=0;
@@ -354,9 +389,45 @@ function buildIsland(){
   world.add(part(G.cyl,'#4fb3ff',2,0.08,2,SPRING.x,0.06,SPRING.z,false),part(G.cyl,'#9aa0a8',2.3,0.25,2.3,SPRING.x,0.02,SPRING.z));
   things.push({k:'spring',x:SPRING.x,z:SPRING.z,r:2.6});
   refreshNature();
+  buildCave();
   S.built.forEach(b=>addBuilt(b,true));
   for(let k=0;k<10;k++){const c=new THREE.Group();for(let i=0;i<3;i++)c.add(part(G.sph,'#ffffff',4-i,1.6,2.6,i*3,0,(i%2)*1.5,false));c.position.set(Math.cos(k)*90,30+k%3*4,Math.sin(k*1.7)*90);world.add(c);}
   syncVillagers(true);cull(true);
+}
+const caveLights=[];
+function buildCave(){
+  // Eingang am Berg
+  const d=new THREE.Group();d.position.set(DOOR.x,0,DOOR.z);d.rotation.y=Math.PI/2-DOOR_A;
+  const hole=part(G.cyl,'#120c08',1.5,0.6,1.5,0,1.2,-0.5,false);hole.rotation.x=Math.PI/2;d.add(hole,part(G.box,'#120c08',3,1.2,0.6,0,0.6,-0.5,false));
+  for(let i=0;i<7;i++){const a=i/6*Math.PI;d.add(part(G.ico,'#7a7f72',0.6,0.55,0.6,Math.cos(a)*1.9,0.3+Math.sin(a)*1.9,-0.2));}
+  d.add(part(G.box,'#7a5230',0.15,2.6,0.15,-1.7,1.3,0.2),part(G.box,'#7a5230',0.15,2.6,0.15,1.7,1.3,0.2),part(G.box,'#ffd23f',0.5,0.5,0.06,1.7,2.4,0.32,false));
+  world.add(d);things.push({k:'cave',x:DOOR.x,z:DOOR.z,r:1.4});
+  // die Höhle selbst
+  const c=new THREE.Group();c.position.set(CAVE.x,0,CAVE.z);world.add(c);
+  const fl=new THREE.Mesh(new THREE.CircleGeometry(CAVE.r+1,48),M('#4a4038'));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;c.add(fl);
+  const wall=new THREE.Mesh(new THREE.CylinderGeometry(CAVE.r+1,CAVE.r+3,9,48,1,true),new THREE.MeshLambertMaterial({color:'#5a5048',side:THREE.BackSide}));wall.position.y=4.5;c.add(wall);
+  const r=rng(S.seed+4242);
+  for(let i=0;i<26;i++){const a=r()*Math.PI*2,rr=CAVE.r-0.5-r()*1.5;c.add(part(G.cone,'#6a6058',0.6+r()*0.8,1.5+r()*3,0.6+r()*0.8,Math.cos(a)*rr,1,Math.sin(a)*rr));}
+  const CR=['#7fe0ff','#c08aff','#ff8ad8','#8affc0'];caveLights.length=0;
+  for(let i=0;i<14;i++){const a=r()*Math.PI*2,rr=CAVE.r-1.5-r()*2,col=CR[i%4],g=new THREE.Group();g.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr);
+    for(let k=0;k<3;k++){const m=part(G.cone,new THREE.MeshBasicMaterial({color:col}),0.25+k*0.05,1.4-k*0.3,0.25+k*0.05,(k-1)*0.3,0.6,(k%2)*0.25,false);m.rotation.z=(k-1)*0.35;g.add(m);}c.add(g);}
+  for(let i=0;i<3;i++){const L=new THREE.PointLight(['#7fe0ff','#c08aff','#ff8ad8'][i],1.4,40,1.5);const a=i/3*Math.PI*2+0.5;L.position.set(Math.cos(a)*12,6,Math.sin(a)*12);c.add(L);caveLights.push(L);}
+  // Licht vom Ausgang
+  const ex=new THREE.Group();ex.position.set(CAVE_EXIT.x-CAVE.x,0,CAVE_EXIT.z-CAVE.z);
+  ex.add(part(G.cyl,new THREE.MeshBasicMaterial({color:'#fff4c0',transparent:true,opacity:0.35,depthWrite:false}),1.6,8,1.6,0,4,0.6,false),part(G.cyl,'#d8c890',1.7,0.05,1.7,0,0.03,0.6,false));c.add(ex);
+  things.push({k:'exit',x:CAVE_EXIT.x,z:CAVE_EXIT.z,r:1.6});
+  // Teich, Steine und Riesenpilze (kommen jeden Morgen wieder)
+  const POOL={x:CAVE.x-9,z:CAVE.z-7};
+  c.add(part(G.cyl,'#2a9ad8',2.4,0.06,2.4,POOL.x-CAVE.x,0.09,POOL.z-CAVE.z,false),part(G.cyl,'#6a6058',2.7,0.2,2.7,POOL.x-CAVE.x,-0.04,POOL.z-CAVE.z));
+  things.push({k:'pool',x:POOL.x,z:POOL.z,r:2.6});
+  const spots=[];
+  for(const [k,n] of [['rock',12],['shroom',9]])for(let i=0;i<n;i++){
+    for(let tries=0;tries<40;tries++){const a=r()*Math.PI*2,rr=4+r()*(CAVE.r-8),x=CAVE.x+Math.cos(a)*rr,z=CAVE.z+Math.sin(a)*rr;
+      if(Math.hypot(x-POOL.x,z-POOL.z)<5||Math.hypot(x-CAVE_EXIT.x,z-CAVE_EXIT.z)<5||spots.some(o=>Math.hypot(o.x-x,o.z-z)<3.2))continue;
+      const o={k,id:k+'_'+i,x,z,r:k==='shroom'?1.5:1.1};spots.push(o);
+      if(S.taken[o.id]!==undefined||S.built.some(b=>Math.hypot(b.x-x,b.z-z)<BLD[b.k].r+1))break;
+      o.mesh=thingMesh(o);things.push(o);break;}
+  }
 }
 function thingMesh(o){
   const g=new THREE.Group();g.position.set(o.x,0,o.z);
@@ -366,8 +437,11 @@ function thingMesh(o){
   else if(o.k==='tree'){g.add(part(G.cyl,'#7a5230',0.35,3,0.35,0,1.5,0),part(G.sph,'#2f8a3a',1.8,1.6,1.8,0,4,0),part(G.sph,'#3f9a4a',1.2,1.1,1.2,0.8,4.8,0.3));}
   else if(o.k==='bush'){g.add(part(G.sph,'#3f8a3a',1.1,0.8,1.1,0,0.6,0));o.berries=[];for(let k=0;k<8;k++){const b=part(G.sph,'#5a3ad8',0.12,0.12,0.12,Math.cos(k)*0.9,0.6+Math.sin(k*3)*0.3,Math.sin(k)*0.9,false);g.add(b);o.berries.push(b);}}
   else if(o.k==='stone')g.add(part(G.ico,'#9aa0a8',0.55,0.4,0.5,0,0.25,0));
+  else if(o.k==='rock'){g.add(part(G.ico,'#8a8590',1.1,0.9,1,0,0.6,0),part(G.ico,'#9a95a0',0.6,0.5,0.6,0.7,0.35,0.5));for(let k=0;k<4;k++)g.add(part(G.ico,new THREE.MeshBasicMaterial({color:['#7fe0ff','#ffd23f','#ff8ad8','#8affc0'][k]}),0.14,0.14,0.14,Math.cos(k*1.7)*0.8,0.5+k*0.15,Math.sin(k*1.7)*0.7,false));}
+  else if(o.k==='shroom'){const cc=['#e8324a','#4f8aff','#a06aff'][o.id.length%3];g.add(part(G.cyl,'#efe6d4',0.35,3,0.35,0,1.5,0),part(G.sph,cc,1.6,0.8,1.6,0,3.1,0));
+    for(let k=0;k<6;k++)g.add(part(G.sph,'#ffffff',0.18,0.1,0.18,Math.cos(k)*0.9,3.6,Math.sin(k)*0.9,false));}
   else if(o.k==='wood'){for(let k=0;k<3;k++){const s=part(G.cyl,'#8a6238',0.07,1.2,0.07,(k-1)*0.15,0.08,0);s.rotation.z=Math.PI/2;s.rotation.y=k*0.6;g.add(s);}}
-  natGroup.add(g);return g;
+  (o.nat?natGroup:world).add(g);return g;
 }
 // kleine Bauteile für Häuser
 function windows(g,w,h,d,y0,floors,c){for(let f=0;f<floors;f++)for(const sx of [-1,1]){g.add(part(G.box,c||'#9fd6ff',w*0.18,h*0.5,0.06,sx*w*0.25,y0+f*h,d/2+0.02,false));}}
@@ -414,6 +488,16 @@ function buildingMesh(k,g,o){
     for(let i=0;i<8;i++)g.add(part(G.sph,['#ff7aa8','#ffd23f','#ffffff'][i%3],0.12,0.12,0.12,Math.cos(i)*1.7,0.15,Math.sin(i)*1.7,false));break;
   case 'lighthouse':for(let i=0;i<5;i++)add(part(G.cyl,i%2?'#ffffff':'#e8324a',1.1-i*0.1,1.8,1.1-i*0.1,0,0.9+i*1.8,0));
     add(part(G.cyl,'#3a3a3a',0.8,0.15,0.8,0,9.1,0),part(G.cone,'#e8324a',0.8,1,0.8,0,10.5,0));{const l=part(G.cyl,GLOW,0.55,1.1,0.55,0,9.7,0,false);g.add(l);lamps.push(l);}break;
+  case 'mine':add(part(G.ico,'#6a6470',2.4,2,2.2,0,1,-0.8));{const fr=new THREE.Group();fr.position.set(0,0,1);fr.add(part(G.box,'#1a1410',1.8,2.2,0.4,0,1.1,0,false),part(G.box,'#8a6238',0.25,2.6,0.25,-1.1,1.3,0.2),part(G.box,'#8a6238',0.25,2.6,0.25,1.1,1.3,0.2),part(G.box,'#8a6238',2.6,0.3,0.3,0,2.6,0.2));g.add(fr);}
+    for(const x of [-0.45,0.45])add(part(G.box,'#9a9aa0',0.08,0.06,3.2,x,0.04,2.6,false));
+    add(part(G.box,'#5a5a62',1.2,0.6,0.9,0,0.5,3),part(G.ico,'#b8bcc4',0.35,0.3,0.35,-0.2,0.85,3),part(G.ico,'#b8bcc4',0.3,0.25,0.3,0.25,0.85,2.9));
+    for(const x of [-0.45,0.45])for(const z of [2.7,3.3])add(part(G.cyl,'#2a2a2a',0.18,0.1,0.18,x,0.18,z));
+    {const l=part(G.sph,GLOW,0.18,0.18,0.18,1.1,2.2,1.4,false);g.add(l);}break;
+  case 'woodworks':add(part(G.box,'#a8743a',3,2,2.6,-0.3,1,0),roof('#6a8a3a',3,1.3,2.6,2));
+    {const saw=part(G.cyl,'#c8ccd4',0.7,0.06,0.7,1.6,0.9,1.2,false);saw.rotation.x=Math.PI/2;g.add(saw);o.saw=saw;}
+    add(part(G.box,'#8a6238',1.4,0.8,0.6,1.6,0.4,1.2));
+    for(let i=0;i<4;i++){const l=part(G.cyl,i%2?'#efe6d4':'#e8c8b0',0.3,1.8,0.3,-1.9,0.3+(i>1?0.55:0),-0.5+(i%2)*0.6);l.rotation.x=Math.PI/2;g.add(l);}
+    add(part(G.sph,'#e8324a',0.7,0.35,0.7,-1.9,0.4,1.4));break;
   case 'castle':add(part(G.box,'#c8c0b0',10,3.2,10,0,1.6,0),part(G.box,'#d8d0c0',4.6,6,4.6,0,3,0),roof('#6a3ac8',4.8,2.6,4.8,6),part(G.box,'#3a2a1a',1.6,2.2,0.1,0,1.1,5.02,false));
     for(const [x,z] of [[-5,-5],[5,-5],[-5,5],[5,5]])add(part(G.cyl,'#d8d0c0',1.2,5,1.2,x,2.5,z),part(G.cone,'#6a3ac8',1.4,2.2,1.4,x,6.1,z),part(G.box,'#ffd23f',0.6,0.4,0.04,x+0.3,7.6,z,false),part(G.cyl,'#5a4a3a',0.04,1,0.04,x,7.4,z));
     for(let i=0;i<9;i++)add(part(G.box,'#c8c0b0',0.6,0.6,0.6,-4+i,3.5,5));break;
@@ -423,29 +507,63 @@ function addBuilt(b,silent){
   const B=BLD[b.k],g=new THREE.Group();g.position.set(b.x,0,b.z);const o={k:b.k,x:b.x,z:b.z,r:B.r,cr:B.cr,b};
   if(b.rot)g.rotation.y=b.rot;
   buildingMesh(b.k,g,o);world.add(g);o.mesh=g;things.push(o);
-  if(!silent){puff(b.x,b.z);for(const n of things.slice())if((n.k==='wood'||n.k==='stone')&&Math.hypot(n.x-b.x,n.z-b.z)<B.r+0.8)removeThing(n);}
+  if(!silent){puff(b.x,b.z);for(const n of things.slice())if((n.k==='wood'||n.k==='stone'||n.k==='rock')&&Math.hypot(n.x-b.x,n.z-b.z)<B.r+0.8)removeThing(n);}
   return o;
 }
 
 /* ---------- Bewohner ---------- */
-let vill=[];const SHIRTS=['#e8324a','#4fb3ff','#ffd23f','#7fc24a','#ff7aa8','#a06aff','#ff9f2e','#2a9a8a'];
+let vill=[],jobOrder=[];const SHIRTS=['#e8324a','#4fb3ff','#ffd23f','#7fc24a','#ff7aa8','#a06aff','#ff9f2e','#2a9a8a'];
 function syncVillagers(rebuild){
   if(rebuild){vill.forEach(v=>scene.remove(v.mesh));vill=[];}
+  jobOrder=[];for(const k of JOBS)for(let i=0;i<Math.min(S.jobs[k]||0,jobSlots(k));i++)jobOrder.push(k);
   const want=Math.min(S.pop-1,40);
   while(vill.length>want)scene.remove(vill.pop().mesh);
   while(vill.length<want){const i=vill.length,g=new THREE.Group();
     g.add(part(G.box,'#3a4a6a',0.36,0.5,0.2,0,0.25,0),part(G.box,SHIRTS[i%8],0.5,0.55,0.3,0,0.78,0),part(G.sph,['#f2c9a0','#c88a5a','#8a5a3a','#f8dcc0'][i%4],0.26,0.28,0.26,0,1.28,0),part(G.sph,['#3a2a1a','#e8c060','#1a1a1a','#a0522d'][(i*3)%4],0.27,0.16,0.27,0,1.42,-0.03));
-    const home=S.built.length?S.built[i%S.built.length]:{x:player.x,z:player.z};const v={x:home.x+2,z:home.z+2,tx:home.x,tz:home.z,wait:Math.random()*3,mesh:g};
+    const job=jobOrder[i]||null,home=pickSpot(job);const v={x:home.x,z:home.z,tx:home.x,tz:home.z,wait:Math.random()*3,mesh:g,job};
     g.position.set(v.x,0,v.z);scene.add(g);vill.push(v);}
+}
+// Wer einen Job hat, ist bei seiner Werkstatt (auch in der Höhle), die anderen laufen durchs Dorf
+function pickSpot(job){
+  let list=job?S.built.filter(b=>b.k===job):S.built.filter(b=>b.x<CAVE.x-CAVE.r-10);
+  if(!list.length)return {x:DOOR.x+Math.cos(DOOR_A)*4,z:DOOR.z+Math.sin(DOOR_A)*4};
+  const b=list[(Math.random()*list.length)|0],a=Math.random()*Math.PI*2,r=BLD[b.k].r+1.2;return {x:b.x+Math.cos(a)*r,z:b.z+Math.sin(a)*r};
 }
 function moveVillagers(dt){
   for(const v of vill){
     if(v.wait>0){v.wait-=dt;continue;}
     const dx=v.tx-v.x,dz=v.tz-v.z,d=Math.hypot(dx,dz);
-    if(d<0.3){v.wait=1+Math.random()*4;const b=S.built.length?S.built[(Math.random()*S.built.length)|0]:{x:player.x,z:player.z};const a=Math.random()*Math.PI*2,r=(BLD[b.k]?BLD[b.k].r:1)+1.2;v.tx=b.x+Math.cos(a)*r;v.tz=b.z+Math.sin(a)*r;continue;}
+    if(d<0.3){v.wait=1+Math.random()*4;const s=pickSpot(v.job);v.tx=s.x;v.tz=s.z;continue;}
     const sp=Math.min(d,1.6*dt);v.x+=dx/d*sp;v.z+=dz/d*sp;v.mesh.position.set(v.x,Math.abs(Math.sin(time*9+v.tx))*0.08,v.z);v.mesh.rotation.y=Math.atan2(dx,dz);
   }
 }
+
+/* ---------- Jobs ---------- */
+const jobSlots=k=>S.built.filter(b=>b.k===k).length*BLD[k].job[2];
+const workers=()=>JOBS.reduce((n,k)=>n+(S.jobs[k]||0),0);
+const jobless=()=>Math.max(0,S.pop-1-workers()); // du selbst brauchst keinen Job
+function autoJobs(){ // Bewohner ohne Job nehmen freie Arbeitsplätze
+  let n=0;for(const k of JOBS){while(jobless()>0&&(S.jobs[k]||0)<jobSlots(k)){S.jobs[k]=(S.jobs[k]||0)+1;n++;}}
+  return n;
+}
+function setJob(k,d){
+  const cur=S.jobs[k]||0;
+  if(d>0){if(jobless()<=0){toast(S.pop<=1?t('noWorkers'):t('noFree'),'#9fd6ff');sfx.no();return false;}if(cur>=jobSlots(k)){toast(t('jobFull'),'#9fd6ff');sfx.no();return false;}S.jobs[k]=cur+1;}
+  else{if(cur<=0)return false;S.jobs[k]=cur-1;}
+  sfx.pick();save();syncVillagers(true);if(jobsOpen)renderJobs();return true;
+}
+let jobsOpen=false;
+function renderJobs(){
+  $('jobFree').textContent=t('jobFree',{n:jobless()});
+  const have=JOBS.filter(k=>jobSlots(k)>0);
+  $('jobList').innerHTML=have.length?have.map(k=>{const J=BLD[k].job,c=S.jobs[k]||0,m=jobSlots(k);
+    return `<div class="jobrow"><div><b>${t('j_'+k)}</b><span>${t('jobLine',{b:cap(t('c_'+k)),p:J[1],x:t('r_'+J[0])})}</span></div><button type="button" data-j="${k}" data-d="-1" ${c>0?'':'disabled'} aria-label="−">−</button><strong>${c} / ${m}</strong><button type="button" data-j="${k}" data-d="1" ${c<m&&jobless()>0?'':'disabled'} aria-label="+">+</button></div>`;}).join('')
+    :`<p>${t('jobNone')}</p>`;
+}
+function openJobs(){if(craftOpen)closeCraft();jobsOpen=true;renderJobs();$('jobs').hidden=false;$('jobsClose').focus();}
+function closeJobs(){jobsOpen=false;$('jobs').hidden=true;}
+$('jobList').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audioInit();setJob(b.dataset.j,+b.dataset.d);}});
+$('jobsClose').addEventListener('click',closeJobs);$('jobsBtn').addEventListener('click',()=>{if(!playing)return;jobsOpen?closeJobs():openJobs();});
 
 /* ---------- Spieler ---------- */
 const startSpot=()=>({x:2,z:islandR(Math.PI/2)-5});
@@ -496,22 +614,25 @@ function eat(r){
 let craftOpen=false;
 function recipeState(r){
   const lv=level(),owned=(r.tool&&S[r.id])||(r.once&&S.built.some(b=>b.k===r.id)),locked=r.lvl>lv,lowPop=r.pop&&S.pop<r.pop;
-  return {owned,locked,lowPop,ok:!owned&&!locked&&!lowPop&&has(r.need)};
+  const wrong=!r.give&&!r.tool&&(!!r.cave!==inCave())?(r.cave?'onlyCave':'onlyOut'):'';
+  return {owned,locked,lowPop,wrong,ok:!owned&&!locked&&!lowPop&&!wrong&&has(r.need)};
 }
 function renderCraft(){
   $('invList').innerHTML=RES.filter(r=>S.inv[r]>0).map(r=>`<span>${t('r_'+r)}: ${S.inv[r]}</span>`).join('')||'<span>–</span>';
   let html='';
-  for(let lv=0;lv<4;lv++){
-    html+=`<h3>${t('sec'+lv)}</h3><div class="grid">`;
-    RECIPES.forEach((r,i)=>{if(r.lvl!==lv)return;const st=recipeState(r),list=Object.keys(r.need).map(k=>r.need[k]+' '+t('r_'+k)).join(', ');
-      const info=[];if(r.beds)info.push(t('beds',{n:r.beds}));if(r.prod)for(const k in r.prod)info.push(t('perDay',{n:r.prod[k],x:t('r_'+k)}));if(r.once&&!r.up)info.push(t('onlyOnce'));
-      const warn=st.locked?t('from',{x:t('lvl'+r.lvl)}):st.lowPop?t('needPop',{n:r.pop,p:S.pop}):'';
+  const SECS=[['sec0',r=>r.lvl===0&&!r.cave],['secCave',r=>r.cave],['sec1',r=>r.lvl===1],['sec2',r=>r.lvl===2],['sec3',r=>r.lvl===3]];
+  if(inCave())SECS.unshift(SECS.splice(1,1)[0]);
+  for(const [h,f] of SECS){
+    html+=`<h3>${t(h)}</h3><div class="grid">`;
+    RECIPES.forEach((r,i)=>{if(!f(r))return;const st=recipeState(r),list=Object.keys(r.need).map(k=>r.need[k]+' '+t('r_'+k)).join(', ');
+      const info=[];if(r.beds)info.push(t('beds',{n:r.beds}));if(r.job)info.push(t('jobInfo',{n:r.job[2],p:r.job[1],x:t('r_'+r.job[0])}));if(r.once&&!r.up)info.push(t('onlyOnce'));
+      const warn=st.locked?t('from',{x:t('lvl'+r.lvl)}):st.wrong?t(st.wrong):st.lowPop?t('needPop',{n:r.pop,p:S.pop}):'';
       html+=`<div class="card${st.locked?' locked':''}"><b>${cap(t('c_'+r.id))}</b><span>${t('cd_'+r.id)}</span>${info.length?`<span>${info.join(' · ')}</span>`:''}<span>${t('needs',{list})}</span>${warn?`<em>${warn}</em>`:''}<button type="button" data-i="${i}" ${st.ok?'':'disabled'}>${st.owned?t('have'):t('make')}</button></div>`;});
     html+='</div>';
   }
   $('craftList').innerHTML=html;
 }
-function openCraft(){craftOpen=true;renderCraft();$('craft').hidden=false;$('craftClose').focus();}
+function openCraft(){if(jobsOpen)closeJobs();craftOpen=true;renderCraft();$('craft').hidden=false;$('craftClose').focus();}
 function closeCraft(){craftOpen=false;$('craft').hidden=true;}
 function craft(i){
   const r=RECIPES[i];if(!r||!recipeState(r).ok)return false;
@@ -523,12 +644,13 @@ function craft(i){
   sfx.craft();toast(t('made',{x:cap(t('c_'+r.id))}),'#9be36a');
   const after=level();if(after>before){setTimeout(()=>{toast(t('levelUp'+after),'#ff7a2a');sfx.win();},500);}
   if(r.id==='hut'&&S.tips<3){S.tips=3;}
+  if(r.job){const nj=autoJobs();if(nj){toast(t('newJobs',{n:nj}),'#ffd23f');syncVillagers(true);}}
   renderQuick();save();if(craftOpen)renderCraft();return true;
 }
 const craftId=id=>craft(RECIPES.findIndex(r=>r.id===id));
 function freeAt(x,z,rad,ignoreSmall){
-  if(Math.hypot(x-MOUNT.x,z-MOUNT.z)<MOUNT.r+rad||Math.hypot(x-SPRING.x,z-SPRING.z)<2.6+rad)return false;
-  return !things.some(o=>o.k!=='spring'&&!(ignoreSmall&&(o.k==='wood'||o.k==='stone'))&&Math.hypot(o.x-x,o.z-z)<(o.r||1)+rad-0.2);
+  if(Math.hypot(x-MOUNT.x,z-MOUNT.z)<MOUNT.r+rad||Math.hypot(x-SPRING.x,z-SPRING.z)<2.6+rad||Math.hypot(x-DOOR.x,z-DOOR.z)<3+rad)return false;
+  return !things.some(o=>o.k!=='spring'&&!(ignoreSmall&&(o.k==='wood'||o.k==='stone'||o.k==='rock'))&&Math.hypot(o.x-x,o.z-z)<(o.r||1)+rad-0.2);
 }
 function placeSpot(B){
   if(B.beach){ // an den Strand, Richtung Meer – notfalls ein Stück daneben
@@ -538,7 +660,7 @@ function placeSpot(B){
     return null;}
   // erst vor dir, dann rundherum
   for(const d of [B.r+1.2,B.r+2.5,B.r+4.5])for(let i=0;i<8;i++){const a=player.face+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/4,x=player.x+Math.sin(a)*d,z=player.z+Math.cos(a)*d;
-    if(!onLand(x,z,B.r+0.5))continue;if(Math.hypot(player.x-x,player.z-z)<B.r+0.5)continue;if(!freeAt(x,z,B.r,true))continue;return {x,z};}
+    if(B.cave?Math.hypot(x-CAVE.x,z-CAVE.z)>CAVE.r-B.r-1.5||Math.hypot(x-CAVE_EXIT.x,z-CAVE_EXIT.z)<B.r+2.5:!onLand(x,z,B.r+0.5))continue;if(Math.hypot(player.x-x,player.z-z)<B.r+0.5)continue;if(!freeAt(x,z,B.r,true))continue;return {x,z};}
   return null;
 }
 $('craftList').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audioInit();craft(+b.dataset.i);}});
@@ -551,11 +673,12 @@ $('reset').addEventListener('click',()=>{if(resetArm<=0){resetArm=3;$('reset').t
 /* ---------- Tun, wovor man steht ---------- */
 const idle=o=>BLD[o.k]&&!BLD[o.k].sleep&&!BLD[o.k].drink&&o.k!=='fire'; // Plätze, Felder usw.: da kann man nichts tun
 function nearest(){let best=null,bd=99;for(const o of things){if(idle(o))continue;const d=Math.hypot(o.x-player.x,o.z-player.z)-o.r;if(d<1.2&&d<bd){bd=d;best=o;}}
-  if(!best&&nearWater(player.x,player.z))return {k:'sea'};return best;}
+  if(!best&&!inCave()&&nearWater(player.x,player.z))return {k:'sea'};return best;}
 function actionOf(o){
   if(!o)return null;
   switch(o.k){
-    case 'wood':return 'a_wood';case 'stone':return 'a_stone';case 'spring':case 'well':return 'a_drink';
+    case 'wood':return 'a_wood';case 'stone':return 'a_stone';case 'spring':case 'well':case 'pool':return 'a_drink';
+    case 'cave':return 'a_cave';case 'exit':return 'a_exit';case 'rock':return 'a_rock';case 'shroom':return S.axe?'a_shroom':'a_shroomNo';
     case 'tree':return S.axe?'a_tree':'a_treeNo';
     case 'bush':return o.berries&&o.berries.some(b=>b.visible)?'a_bush':null;
     case 'palm':return o.cocos&&o.cocos.some(c=>c.visible)?'a_palm':'a_leaf';
@@ -565,13 +688,17 @@ function actionOf(o){
   if(BLD[o.k]&&BLD[o.k].sleep)return isNight()?'a_sleep':'a_sleepDay';
   return null;
 }
-const INFO=['a_treeNo','a_fishNo','a_sleepDay','a_fireWarm'];
+const INFO=['a_treeNo','a_fishNo','a_sleepDay','a_fireWarm','a_shroomNo'];
 let busy=0;
 function use(){
-  if(!playing||craftOpen||busy>0)return false;audioInit();
+  if(!playing||craftOpen||jobsOpen||busy>0)return false;audioInit();
   const o=nearest(),a=actionOf(o);if(!a)return false;
   if(INFO.includes(a)){toast(t(a),'#9fd6ff');return false;}
   if(o.k==='wood'||o.k==='stone'){give(o.k,o.k==='wood'?2:1);removeThing(o);}
+  else if(o.k==='cave'){goCave(true);}
+  else if(o.k==='exit'){goCave(false);}
+  else if(o.k==='rock'){busy=0.5;sfx.chop();setTimeout(()=>{give('stone',2);removeThing(o);},400);}
+  else if(o.k==='shroom'){busy=0.6;sfx.chop();setTimeout(()=>{give('wood',4);removeThing(o);},500);}
   else if(a==='a_drink'){S.water=100;sfx.drink();toast(t('drank'),'#4fb3ff');}
   else if(o.k==='tree'){busy=0.6;sfx.chop();setTimeout(()=>{give('wood',5);if(Math.random()<0.5)give('leaf',1);removeThing(o);},500);}
   else if(o.k==='bush'){const b=o.berries.filter(x=>x.visible);for(let i=0;i<4&&i<b.length;i++)b[i].visible=false;give('berry',Math.min(4,b.length));o.regrow=60;}
@@ -581,7 +708,12 @@ function use(){
   else if(a==='a_sleep'){sleep();}
   save();return true;
 }
-function removeThing(o){(o.id?natGroup:world).remove(o.mesh);things=things.filter(x=>x!==o);if(o.id)S.taken[o.id]=S.day;}
+function goCave(enter){
+  if(enter){player.x=CAVE_EXIT.x;player.z=CAVE_EXIT.z-3;player.face=Math.PI;toast(t('inCave'),'#c08aff');}
+  else{player.x=DOOR.x+Math.cos(DOOR_A)*2.4;player.z=DOOR.z+Math.sin(DOOR_A)*2.4;player.face=DOOR_A;toast(t('outCave'),'#ffd23f');refreshNature();}
+  camPos.set(player.x,20,player.z+20);camLook.set(player.x,0,player.z);sfx.craft();cull(true);syncVillagers(true);save();
+}
+function removeThing(o){(o.nat?natGroup:world).remove(o.mesh);things=things.filter(x=>x!==o);if(o.id)S.taken[o.id]=S.day;}
 const isNight=()=>{const f=(S.time%DAY_LEN)/DAY_LEN;return f>0.72||f<0.05;};
 const toMorning=()=>{S.time=Math.ceil(S.time/DAY_LEN)*DAY_LEN+DAY_LEN*0.06;};
 function sleep(){toMorning();S.warm=100;S.food=Math.max(10,S.food-15);S.water=Math.max(10,S.water-15);toast(t('slept'),'#ffd23f');newDay();}
@@ -591,11 +723,12 @@ function newDay(){
   toast(t('morning',{d:S.day}),'#ffd23f');
   const grew=S.size<SIZE_MAX;if(grew)S.size=Math.min(SIZE_MAX,S.size+GROW);
   for(const id in S.taken)if(!id.startsWith('tree')&&S.taken[id]<S.day)delete S.taken[id];
-  const got={};for(const b of S.built){const p=BLD[b.k].prod;if(p)for(const k in p)got[k]=(got[k]||0)+p[k];}
+  const got={};for(const k of JOBS){const n=Math.min(S.jobs[k]||0,jobSlots(k)),J=BLD[k].job;if(n>0)got[J[0]]=(got[J[0]]||0)+n*J[1];}
   const gl=Object.keys(got);if(gl.length){gl.forEach(k=>S.inv[k]=(S.inv[k]||0)+got[k]);setTimeout(()=>toast(t('brought',{list:gl.map(k=>'+'+got[k]+' '+t('r_'+k)).join(', ')}),'#9be36a'),900);}
   const free=bedsTotal()-S.pop;
   if(free>0){const boats=S.built.reduce((n,b)=>n+(BLD[b.k].boats||0),0),n=Math.min(free,2+level()+boats);S.pop+=n;sfx.horn();setTimeout(()=>toast(n===1?t('settler1'):t('settlers',{n}),'#4fb3ff'),1800);}
   else if(S.day>1)setTimeout(()=>toast(t('noBeds'),'#9fd6ff'),1800);
+  const nj=autoJobs();if(nj)setTimeout(()=>toast(t('newJobs',{n:nj}),'#ffd23f'),2300);
   buildIsland();
   if(grew)setTimeout(()=>toast(t('grew',{m:fmtSize()}),'#7fe0e8'),2700);
   renderQuick();save();if(craftOpen)renderCraft();
@@ -610,12 +743,13 @@ function faint(){
 /* ---------- Eingabe ---------- */
 const keys={};let playing=false;
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing)return;
-  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&!craftOpen)e.preventDefault();
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&!craftOpen&&!jobsOpen)e.preventDefault();
   keys[k]=true;
-  if(k==='escape'&&craftOpen)closeCraft();
+  if(k==='escape'){if(craftOpen)closeCraft();if(jobsOpen)closeJobs();}
+  if(k==='j')jobsOpen?closeJobs():openJobs();
   if(k==='c')craftOpen?closeCraft():openCraft();
   if(k==='m')$('sound').click();
-  if((k==='e'||k===' ')&&!craftOpen)use();});
+  if((k==='e'||k===' ')&&!craftOpen&&!jobsOpen)use();});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 let joy=null;const joyEl=$('joy'),cv=renderer.domElement;cv.style.touchAction='none';
@@ -635,10 +769,10 @@ function cull(now){cullT-=1/60;if(!now&&cullT>0)return;cullT=0.3;
 function update(dt){
   time+=dt;resetArm=Math.max(0,resetArm-dt);if(resetArm<=0&&$('reset').textContent!==t('reset'))$('reset').textContent=t('reset');
   busy=Math.max(0,busy-dt);
-  if(craftOpen)return;
+  if(craftOpen||jobsOpen)return;
   const prevDay=Math.floor(S.time/DAY_LEN);S.time+=dt;
   if(Math.floor(S.time/DAY_LEN)>prevDay)newDay();
-  const night=isNight();if(night&&!wasNight){toast(t('night'),'#9fb0ff');if(S.tips<2&&!S.built.some(b=>b.k==='fire')){S.tips=2;setTimeout(()=>toast(t('tip2'),'#ff7a2a'),1500);}}wasNight=night;
+  const night=isNight();if(night&&!wasNight&&!inCave()){toast(t('night'),'#9fb0ff');if(S.tips<2&&!S.built.some(b=>b.k==='fire')){S.tips=2;setTimeout(()=>toast(t('tip2'),'#ff7a2a'),1500);}}wasNight=night;
   if(S.tips===2&&S.built.some(b=>b.k==='fire')&&!night){S.tips=3;toast(t('tip3'),'#9be36a');}
   // Bewegung
   let ix=0,iz=0;
@@ -646,19 +780,21 @@ function update(dt){
   if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>8){ix=dx/Math.max(d,46);iz=dy/Math.max(d,46);}}
   const il=Math.hypot(ix,iz);player.moving=0;
   if(il>0.05&&busy<=0){const n=Math.min(1,il);ix/=il;iz/=il;const sp=6*n;let nx=player.x+ix*sp*dt,nz=player.z+iz*sp*dt;
-    if(Math.hypot(nx,nz)>islandR(Math.atan2(nz,nx))+1.5){nx=player.x;nz=player.z;} // nicht ins tiefe Meer
-    for(const o of things){if(Math.abs(o.x-nx)>8||Math.abs(o.z-nz)>8)continue;const r=o.cr!==undefined?o.cr:o.k==='tree'||o.k==='palm'?0.7:o.k==='bush'?0.9:0;if(!r)continue;
+    const cave=inCave();
+    if(cave){const dc=Math.hypot(nx-CAVE.x,nz-CAVE.z);if(dc>CAVE.r-1){nx=CAVE.x+(nx-CAVE.x)/dc*(CAVE.r-1);nz=CAVE.z+(nz-CAVE.z)/dc*(CAVE.r-1);}} // Höhlenwand
+    else if(Math.hypot(nx,nz)>islandR(Math.atan2(nz,nx))+1.5){nx=player.x;nz=player.z;} // nicht ins tiefe Meer
+    for(const o of things){if(Math.abs(o.x-nx)>8||Math.abs(o.z-nz)>8)continue;const r=o.cr!==undefined?o.cr:o.k==='tree'||o.k==='palm'?0.7:o.k==='bush'?0.9:o.k==='rock'?0.9:o.k==='shroom'?0.5:0;if(!r)continue;
       const d=Math.hypot(nx-o.x,nz-o.z);if(d<r+0.35){nx=o.x+(nx-o.x)/d*(r+0.35);nz=o.z+(nz-o.z)/d*(r+0.35);}}
-    if(Math.hypot(nx-MOUNT.x,nz-MOUNT.z)<MOUNT.r){const a=Math.atan2(nz-MOUNT.z,nx-MOUNT.x);nx=MOUNT.x+Math.cos(a)*MOUNT.r;nz=MOUNT.z+Math.sin(a)*MOUNT.r;}
+    if(!cave&&Math.hypot(nx-MOUNT.x,nz-MOUNT.z)<MOUNT.r){const a=Math.atan2(nz-MOUNT.z,nx-MOUNT.x);nx=MOUNT.x+Math.cos(a)*MOUNT.r;nz=MOUNT.z+Math.sin(a)*MOUNT.r;}
     player.x=nx;player.z=nz;player.face=Math.atan2(ix,iz);player.moving=1;}
   // Bedürfnisse
   const nearFire=fires.some(f=>Math.hypot(f.x-player.x,f.z-player.z)<5),inHouse=S.built.some(b=>BLD[b.k].sleep&&Math.hypot(b.x-player.x,b.z-player.z)<BLD[b.k].r+1.5);
   S.food=Math.max(0,S.food-dt*0.42);S.water=Math.max(0,S.water-dt*0.6);
-  if(nearFire||inHouse)S.warm=Math.min(100,S.warm+dt*12);else if(night)S.warm=Math.max(0,S.warm-dt*1.3);else S.warm=Math.min(100,S.warm+dt*2);
+  if(nearFire||inHouse)S.warm=Math.min(100,S.warm+dt*12);else if(inCave())S.warm=Math.min(100,S.warm+dt*4);else if(night)S.warm=Math.max(0,S.warm-dt*1.3);else S.warm=Math.min(100,S.warm+dt*2);
   warnT-=dt;if(warnT<=0){if(S.warm<25&&night){toast(t('cold'),'#9fb0ff');warnT=8;}else if(S.food<20){toast(t('hungry'),'#ff9f2e');warnT=8;}else if(S.water<20){toast(t('thirsty'),'#4fb3ff');warnT=8;}}
   if(S.food<=0||S.water<=0||S.warm<=0)faint();
   for(const o of things){if(o.regrow>0){o.regrow-=dt;if(o.regrow<=0){if(o.berries)o.berries.forEach(b=>b.visible=true);if(o.cocos)o.cocos.forEach(c=>c.visible=true);}}}
-  if(Math.hypot(player.x-natCenter.x,player.z-natCenter.z)>30)refreshNature();
+  if(!inCave()&&Math.hypot(player.x-natCenter.x,player.z-natCenter.z)>30)refreshNature();
   moveVillagers(dt);cull();
   for(const p of parts.slice()){p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.life<=0){world.remove(p.m);parts.splice(parts.indexOf(p),1);}}
   S.px=player.x;S.pz=player.z;saveT+=dt;if(saveT>5){saveT=0;save();}
@@ -677,21 +813,26 @@ function render(){
   const night=isNight();
   for(const f of fires){f.flame.scale.setScalar(0.85+Math.sin(time*13+f.x)*0.12);f.light.intensity=(night?2.2:0.6)*(0.9+Math.sin(time*17)*0.1);}
   for(const l of lamps)l.visible=night;
-  for(const o of things){if(o.boat)o.boat.position.y=Math.sin(time*1.6+o.x)*0.08;if(o.hand)o.hand.rotation.z=-(S.time%DAY_LEN)/DAY_LEN*Math.PI*4;}
+  for(const o of things){if(o.saw)o.saw.rotation.y+=0.3;if(o.boat)o.boat.position.y=Math.sin(time*1.6+o.x)*0.08;if(o.hand)o.hand.rotation.z=-(S.time%DAY_LEN)/DAY_LEN*Math.PI*4;}
   sea.position.x=player.x;sea.position.z=player.z;
   for(const gm of ground)if(gm.userData.follow){gm.position.x=player.x;gm.position.z=player.z;}
   sea.material.color.setHSL(0.52,0.75,0.38+Math.sin(time*0.5)*0.02);
   const fr=(S.time%DAY_LEN)/DAY_LEN;let k;if(fr<0.05)k=fr/0.05;else if(fr<0.66)k=1;else if(fr<0.72)k=1-(fr-0.66)/0.06;else k=0;
   const sky=SKY_N.clone().lerp(SKY_D,k);if(fr>0.6&&fr<0.76)sky.lerp(SKY_E,0.4*Math.sin((fr-0.6)/0.16*Math.PI));
-  scene.background.copy(sky);scene.fog.color.copy(sky);hemi.intensity=0.22+0.55*k;sun.intensity=0.08+0.8*k;$('night').style.opacity=(1-k)*0.5;
+  const cave=inCave();sea.visible=!cave;ground.forEach(g=>g.visible=!cave);
+  if(cave){scene.background.set('#120c08');scene.fog.color.set('#120c08');hemi.intensity=0.45;sun.intensity=0.25;$('night').style.opacity=0.25;}
+  else{scene.background.copy(sky);scene.fog.color.copy(sky);hemi.intensity=0.22+0.55*k;sun.intensity=0.08+0.8*k;$('night').style.opacity=(1-k)*0.5;}
+  caveLights.forEach((L,i)=>L.intensity=cave?1.3+Math.sin(time*1.5+i*2)*0.3:0);
   const lv=level(),camH=13+lv*1.5;
   camPos.lerp(new THREE.Vector3(player.x,camH,player.z+camH),0.08);camera.position.copy(camPos);camLook.lerp(new THREE.Vector3(player.x,0.5,player.z-1),0.12);camera.lookAt(camLook);
   sun.position.set(player.x-20,40,player.z+15);sun.target.position.set(player.x,0,player.z);
   renderer.render(scene,camera);
-  used=0;const o=playing&&!craftOpen?nearest():null,a=actionOf(o);
-  if(a){const y=o.k==='tree'?5.6:o.k==='palm'?7:o.k==='sea'?2.4:BLD[o.k]?3.6:2;lab(t(a),o.x??player.x,y,o.z??player.z,INFO.includes(a)?'#9fd6ff':'#ffd23f');}
+  used=0;const o=playing&&!craftOpen&&!jobsOpen?nearest():null,a=actionOf(o);
+  if(a){const y=o.k==='tree'?5.6:o.k==='palm'?7:o.k==='sea'?2.4:o.k==='shroom'?4.4:o.k==='cave'?3.6:BLD[o.k]?3.6:2;lab(t(a),o.x??player.x,y,o.z??player.z,INFO.includes(a)?'#9fd6ff':'#ffd23f');}
   for(const b of S.built){if(b===(o&&o.b))continue;if(Math.abs(b.x-player.x)<14&&Math.abs(b.z-player.z)<14)lab(cap(t('c_'+b.k)),b.x,b.k==='tower'?11.8:b.k==='townhall'?9.8:b.k==='lighthouse'?11.4:b.k==='castle'?9:b.k==='plaza'?7.4:3.6,b.z,'#ffffff');}
   if(Math.hypot(SPRING.x-player.x,SPRING.z-player.z)<12)lab(t('b_spring'),SPRING.x,1.6,SPRING.z,'#9fd6ff');
+  if(!(o&&o.k==='cave')&&Math.hypot(DOOR.x-player.x,DOOR.z-player.z)<16)lab('⛰️ '+t('b_cave'),DOOR.x,3.6,DOOR.z,'#ffd23f');
+  for(const v of vill)if(v.job&&Math.abs(v.x-player.x)<7&&Math.abs(v.z-player.z)<7)lab(t('j_'+v.job).split(' ')[0],v.x,1.95,v.z);
   for(let i=used;i<pool.length;i++)pool[i].style.display='none';
   const ab=$('act'),showA=a&&!INFO.includes(a);ab.hidden=!showA;if(showA){const txt=t(a).replace(/^E: /,'');if(ab.textContent!==txt)ab.textContent=txt;}
   [['nFood',S.food],['nWater',S.water],['nWarm',S.warm]].forEach(([id,v])=>{const el=$(id);el.querySelector('b').style.width=v+'%';el.classList.toggle('low',v<20);});
@@ -703,9 +844,10 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){a
 
 /* ---------- Start ---------- */
 $('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;playing=true;last=performance.now();if(S.tips<1){S.tips=1;setTimeout(()=>toast(t('tip1'),'#9fd6ff'),700);}save();});
+if(S.autoJobsLater){delete S.autoJobsLater;autoJobs();}
 buildIsland();renderQuick();resize();
 window.__gs={get S(){return S},player,get things(){return things},use,craft,craftId,eat,nearest,RECIPES,BLD,SPRING,level,newDay,faint,
-  SIZE_MAX,fmtSize,refreshNature,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
+  SIZE_MAX,fmtSize,refreshNature,inCave,CAVE,DOOR,setJob,autoJobs,jobless,jobSlots,openJobs,goCave,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
 requestAnimationFrame(loop);
 })();
 </script>
