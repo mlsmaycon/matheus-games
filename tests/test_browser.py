@@ -578,7 +578,7 @@ def test_squishy_pick_and_squish(page, lang):
     page.set_storage(age=30)
     pg = page.goto(f'games/squishy/{lang}/index.html', 1200)
     data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
-    assert pg.locator('.sq').count() == 8
+    assert pg.locator('.sq').count() == 21           # 20 squishies + the surprise dice
     pg.click('.sq >> nth=2')
     pg.wait_for_timeout(300)
     assert data('pick') == 'strawberry'
@@ -592,4 +592,19 @@ def test_squishy_pick_and_squish(page, lang):
     assert data('count') == '1'
     saved = pg.evaluate("JSON.parse(localStorage.getItem('squishy-v1'))")
     assert saved['total'] == 1 and saved['pick'] == 'strawberry'
+    assert not page.errors, page.errors
+
+
+def test_squishy_dice_makes_a_new_saved_squishy(page):
+    """Squishy-Spaß: the dice makes a surprise squishy; its number is saved so it comes back after a reload."""
+    page.set_storage(age=30)
+    pg = page.goto('games/squishy/de/index.html', 1200)
+    pg.click('.sq.dice')
+    pg.wait_for_timeout(300)
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('squishy-v1'))")
+    assert saved['pick'] == 'random' and saved['seed'] > 0
+    assert ('#' + str(saved['seed'])) in pg.inner_text('#sqName')
+    pg.reload()
+    pg.wait_for_timeout(1200)
+    assert ('#' + str(saved['seed'])) in pg.inner_text('#sqName')
     assert not page.errors, page.errors

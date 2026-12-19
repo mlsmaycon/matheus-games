@@ -22,13 +22,16 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
 @keyframes up { to { transform: translate(-50%, -280%) scale(1.3); opacity: 0; } }
 .picker { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 0.8cqw; align-items: center; padding: 1cqw 1.4cqw 1.4cqw; background: linear-gradient(transparent, rgba(90, 40, 90, 0.35)); pointer-events: none; }
 .row { display: flex; gap: 0.8cqw; overflow-x: auto; max-width: 100%; padding: 0.3cqw; pointer-events: auto; scrollbar-width: none; }
-.sq { flex: none; display: flex; flex-direction: column; align-items: center; gap: 0.2cqw; border: 0.3cqw solid transparent; border-radius: 1.6cqw; background: rgba(255, 255, 255, 0.75); color: #5a2a5a; font: inherit; font-weight: bold; font-size: max(11px, 1.45cqw); padding: 0.5cqw 0.9cqw; cursor: pointer; }
-.sq span { font-size: max(20px, 3.4cqw); line-height: 1; }
+.sq { flex: none; display: flex; align-items: center; justify-content: center; border: 0.3cqw solid transparent; border-radius: 1.4cqw; background: rgba(255, 255, 255, 0.75); font: inherit; padding: 0.35cqw 0.6cqw; cursor: pointer; }
+.sq span { font-size: max(20px, 2.9cqw); line-height: 1; }
+.sq.dice { background: linear-gradient(#fff6c2, #ffd166); }
+#types { flex-wrap: wrap; justify-content: center; }
+#sqName { position: absolute; top: 1.4cqw; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.8); color: #8a2f6a; border-radius: 1.8cqw; padding: 0.7cqw 2cqw; font-size: max(14px, 2.3cqw); white-space: nowrap; }
 .sq.on { border-color: #ff4d9d; background: #fff; }
 .col { flex: none; width: max(26px, 3.6cqw); height: max(26px, 3.6cqw); border-radius: 50%; border: 0.3cqw solid #fff; cursor: pointer; box-shadow: 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.2); }
 .col.on { outline: 0.35cqw solid #ff4d9d; outline-offset: 0.2cqw; }
 .col.orig { background: conic-gradient(#ff6b8b, #ffd166, #6bdb6b, #4dabff, #c56cf0, #ff6b8b); }
-@container (max-width: 520px) { .sq b { display: none; } #hint { top: 11cqw; } }
+@container (max-width: 700px) { #types { flex-wrap: nowrap; justify-content: flex-start; } #hint { top: 12cqw; } #sqName { top: auto; bottom: 30cqw; } }
 </style>
 
 <div class="app">
@@ -39,6 +42,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
   <div id="stage">
     <div class="hud">
       <div id="count"><span data-t="squished">Gequetscht:</span> <b id="cnt">0</b></div>
+      <div id="sqName"></div>
       <div id="hint" data-t="hint">Drück auf das Squishy!</div>
     </div>
     <div class="picker">
@@ -59,14 +63,16 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
   const TXT = {
     de: {
       title: 'Squishy-Spaß', sub: 'Such dir ein Squishy aus und quetsch es!', game: 'Squishy-Spiel', squished: 'Gequetscht:', hint: 'Drück auf das Squishy!',
-      help: '<b>So geht’s:</b> Unten suchst du dir ein Squishy und eine Farbe aus. Dann drückst du mit der Maus oder dem Finger auf das Squishy – es quetscht sich genau da ein, wo du drückst. Je länger du drückst, desto tiefer. Lässt du los, kommt es ganz langsam wieder hoch, wie ein echtes Squishy. Halt lange gedrückt für einen <b>Super-Quetsch</b>. Auf dem Handy kannst du sogar mit zwei Fingern gleichzeitig quetschen. Zieh neben dem Squishy, um es zu drehen. <b>M</b> schaltet den Ton um.',
-      names: { cat: 'Katze', panda: 'Panda', strawberry: 'Erdbeere', avocado: 'Avocado', bun: 'Brötchen', peach: 'Pfirsich', unicorn: 'Einhorn', cloud: 'Wolke' },
+      help: '<b>So geht’s:</b> Unten suchst du dir eins von 20 Squishys und eine Farbe aus – oder du würfelst mit dem <b>Würfel</b> ein ganz neues Überraschungs-Squishy (Millionen Möglichkeiten!). Dann drückst du mit der Maus oder dem Finger auf das Squishy – es quetscht sich genau da ein, wo du drückst. Je länger du drückst, desto tiefer. Lässt du los, kommt es ganz langsam wieder hoch, wie ein echtes Squishy. Halt lange gedrückt für einen <b>Super-Quetsch</b>. Auf dem Handy kannst du sogar mit zwei Fingern gleichzeitig quetschen. Zieh neben dem Squishy, um es zu drehen. <b>M</b> schaltet den Ton um.',
+      names: { cat: 'Katze', panda: 'Panda', strawberry: 'Erdbeere', avocado: 'Avocado', bun: 'Brötchen', peach: 'Pfirsich', unicorn: 'Einhorn', cloud: 'Wolke', bunny: 'Hase', bear: 'Bär', frog: 'Frosch', penguin: 'Pinguin', donut: 'Donut', cupcake: 'Cupcake', icecream: 'Eis', pig: 'Schwein', chick: 'Küken', watermelon: 'Wassermelone', heart: 'Herz', star: 'Stern' },
+      surprise: 'Überraschung', dice: 'Würfel: ein ganz neues Squishy!',
       super: 'Super-Quetsch!', colorOrig: 'Originalfarbe', color: 'Farbe', mute: 'Ton an/aus',
     },
     en: {
       title: 'Squishy Fun', sub: 'Pick a squishy and squish it!', game: 'Squishy game', squished: 'Squished:', hint: 'Press the squishy!',
-      help: '<b>How to play:</b> pick a squishy and a colour at the bottom. Then press the squishy with your mouse or finger – it squishes in exactly where you press. The longer you press, the deeper. Let go and it rises back up very slowly, just like a real squishy. Hold for a long time for a <b>super squish</b>. On a phone you can even squish with two fingers at once. Drag next to the squishy to turn it. <b>M</b> toggles sound.',
-      names: { cat: 'Cat', panda: 'Panda', strawberry: 'Strawberry', avocado: 'Avocado', bun: 'Bun', peach: 'Peach', unicorn: 'Unicorn', cloud: 'Cloud' },
+      help: '<b>How to play:</b> pick one of 20 squishies and a colour at the bottom – or roll the <b>dice</b> for a brand-new surprise squishy (millions of possibilities!). Then press the squishy with your mouse or finger – it squishes in exactly where you press. The longer you press, the deeper. Let go and it rises back up very slowly, just like a real squishy. Hold for a long time for a <b>super squish</b>. On a phone you can even squish with two fingers at once. Drag next to the squishy to turn it. <b>M</b> toggles sound.',
+      names: { cat: 'Cat', panda: 'Panda', strawberry: 'Strawberry', avocado: 'Avocado', bun: 'Bun', peach: 'Peach', unicorn: 'Unicorn', cloud: 'Cloud', bunny: 'Bunny', bear: 'Bear', frog: 'Frog', penguin: 'Penguin', donut: 'Doughnut', cupcake: 'Cupcake', icecream: 'Ice cream', pig: 'Pig', chick: 'Chick', watermelon: 'Watermelon', heart: 'Heart', star: 'Star' },
+      surprise: 'Surprise', dice: 'Dice: a brand-new squishy!',
       super: 'Super squish!', colorOrig: 'Original colour', color: 'Colour', mute: 'Sound on/off',
     },
   };
@@ -82,9 +88,9 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
 
   // ---------- saved: how often you squished, which squishy and colour ----------
   const KEY = 'squishy-v1';
-  let total = 0, pick = 'cat', color = null;
-  try { const sv = JSON.parse(localStorage.getItem('squishy-v1') || '{}'); total = Math.max(0, sv.total | 0); if (typeof sv.pick === 'string') pick = sv.pick; if (typeof sv.color === 'string') color = sv.color; } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ total, pick, color })); } catch (e) {} };
+  let total = 0, pick = 'cat', color = null, seed = 1;
+  try { const sv = JSON.parse(localStorage.getItem('squishy-v1') || '{}'); total = Math.max(0, sv.total | 0); if (typeof sv.pick === 'string') pick = sv.pick; if (typeof sv.color === 'string') color = sv.color; if (sv.seed > 0) seed = sv.seed | 0; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ total, pick, color, seed })); } catch (e) {} };
 
   // ---------- three.js ----------
   const stage = $('stage');
@@ -123,13 +129,34 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     { id: 'peach', emoji: '🍑', base: '#ffb894' },
     { id: 'unicorn', emoji: '🦄', base: '#fff6fb' },
     { id: 'cloud', emoji: '☁️', base: '#dff0ff' },
+    { id: 'bunny', emoji: '🐰', base: '#fff2f6' },
+    { id: 'bear', emoji: '🐻', base: '#c98b5a' },
+    { id: 'frog', emoji: '🐸', base: '#8fd45a' },
+    { id: 'penguin', emoji: '🐧', base: '#3d4c6e' },
+    { id: 'donut', emoji: '🍩', base: '#e9b06a' },
+    { id: 'cupcake', emoji: '🧁', base: '#ffc2de' },
+    { id: 'icecream', emoji: '🍦', base: '#ffb3d1' },
+    { id: 'pig', emoji: '🐷', base: '#ffb8c9' },
+    { id: 'chick', emoji: '🐥', base: '#ffe066' },
+    { id: 'watermelon', emoji: '🍉', base: '#4cae4c' },
+    { id: 'heart', emoji: '💗', base: '#ff7aa8' },
+    { id: 'star', emoji: '⭐', base: '#ffd93d' },
   ];
+  // surprise squishy: everything comes from one number, so the same number always makes the same squishy
+  function rng(sd) { let a = sd >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; }
+  function randomSpec(sd) {
+    const r = rng(sd), one = a => a[Math.floor(r() * a.length)], h = Math.floor(r() * 360);
+    return { body: one(['round', 'tall', 'flat', 'egg', 'cube', 'cloud']), ears: one(['none', 'cat', 'bear', 'bunny', 'tuft', 'none']),
+      pattern: one(['none', 'spots', 'stripes', 'sprinkles', 'hearts', 'stars', 'belly']), eyes: one(['round', 'sparkle', 'sleepy']), mouth: one(['w', 'smile', 'o']),
+      base: `hsl(${h}, ${70 + Math.floor(r() * 25)}%, ${76 + Math.floor(r() * 10)}%)`, accent: `hsl(${(h + 140 + Math.floor(r() * 80)) % 360}, 80%, ${60 + Math.floor(r() * 14)}%)`, blush: r() < 0.8 };
+  }
+  let spec = randomSpec(seed);
   const COLORS = ['#ffb3c8', '#ffd6a5', '#fff3a6', '#b8f0c8', '#a6d8ff', '#d6c2ff', '#ffffff', '#ff8fab'];
-  if (!TYPES.some(x => x.id === pick)) pick = 'cat';
+  if (pick !== 'random' && !TYPES.some(x => x.id === pick)) pick = 'cat';
 
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const bump = (n, dir, h, w, pointy) => { const a = Math.acos(clamp(n.dot(dir), -1, 1)); return pointy ? h * Math.pow(Math.max(0, 1 - a / w), 2) : h * Math.exp(-(a * a) / (w * w)); };
-  const EARS = { cat: [V(-0.55, 0.8, 0.1).normalize(), V(0.55, 0.8, 0.1).normalize()], panda: [V(-0.6, 0.75, 0.05).normalize(), V(0.6, 0.75, 0.05).normalize()], unicorn: [V(-0.5, 0.82, -0.05).normalize(), V(0.5, 0.82, -0.05).normalize()] };
+  const EARS = { bunny: [V(-0.3, 0.95, 0).normalize(), V(0.3, 0.95, 0).normalize()], bear: [V(-0.62, 0.72, 0.05).normalize(), V(0.62, 0.72, 0.05).normalize()], frog: [V(-0.42, 0.75, 0.45).normalize(), V(0.42, 0.75, 0.45).normalize()], pig: [V(-0.55, 0.8, 0.15).normalize(), V(0.55, 0.8, 0.15).normalize()], tuft: [V(0, 1, 0)], cat: [V(-0.55, 0.8, 0.1).normalize(), V(0.55, 0.8, 0.1).normalize()], panda: [V(-0.6, 0.75, 0.05).normalize(), V(0.6, 0.75, 0.05).normalize()], unicorn: [V(-0.5, 0.82, -0.05).normalize(), V(0.5, 0.82, -0.05).normalize()] };
   const PUFFS = [V(1, 0.2, 0.3), V(-1, 0.2, 0.3), V(0.5, 0.8, 0.2), V(-0.5, 0.8, 0.2), V(0, 0.9, -0.3), V(0.9, 0.1, -0.5), V(-0.9, 0.1, -0.5), V(0, 0.3, 1)].map(v => v.normalize());
   // rest shape: unit direction n -> point on the squishy
   function shape(id, n) {
@@ -138,6 +165,22 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     if (id === 'panda') r += bump(n, EARS.panda[0], 0.3, 0.3) + bump(n, EARS.panda[1], 0.3, 0.3);
     if (id === 'unicorn') r += bump(n, EARS.unicorn[0], 0.32, 0.3, true) + bump(n, EARS.unicorn[1], 0.32, 0.3, true);
     if (id === 'cloud') for (const p of PUFFS) r += bump(n, p, 0.2, 0.5);
+    const ears = (list, h, w, pointy) => { for (const e of list) r += bump(n, e, h, w, pointy); };
+    if (id === 'bunny') ears(EARS.bunny, 1.0, 0.3, true);
+    if (id === 'bear') { ears(EARS.bear, 0.3, 0.3); r += bump(n, V(0, -0.2, 1).normalize(), 0.12, 0.38); }
+    if (id === 'frog') ears(EARS.frog, 0.32, 0.28);
+    if (id === 'pig') { ears(EARS.pig, 0.3, 0.3, true); r += bump(n, V(0, -0.12, 1).normalize(), 0.17, 0.28); }
+    if (id === 'chick') ears(EARS.tuft, 0.28, 0.14, true);
+    if (id === 'cupcake') r += bump(n, V(0, 1, 0), 0.25, 0.35);
+    if (id === 'icecream') r += bump(n, V(0, 1, 0), 0.14, 0.9);
+    if (id === 'donut') r -= 0.3 * Math.exp(-Math.pow(Math.acos(clamp(n.y, -1, 1)), 2) / 0.07);
+    if (id === 'heart') { r += bump(n, V(-0.5, 0.75, 0).normalize(), 0.2, 0.5) + bump(n, V(0.5, 0.75, 0).normalize(), 0.2, 0.5); r -= 0.12 * Math.exp(-(n.x * n.x) / 0.01) * clamp(n.y, 0, 1); }
+    if (id === 'star') for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; r += bump(n, V(Math.sin(a), Math.cos(a), 0.12).normalize(), 0.62, 0.5, true); }
+    if (id === 'random') {
+      if (spec.ears === 'cat') ears(EARS.cat, 0.5, 0.42, true); else if (spec.ears === 'bear') ears(EARS.bear, 0.3, 0.3);
+      else if (spec.ears === 'bunny') ears(EARS.bunny, 0.85, 0.3, true); else if (spec.ears === 'tuft') ears(EARS.tuft, 0.28, 0.14, true);
+      if (spec.body === 'cloud') for (const p of PUFFS) r += bump(n, p, 0.18, 0.5);
+    }
     if (id === 'peach') r -= 0.07 * Math.exp(-(n.x * n.x) / 0.006) * clamp(n.z + 0.3, 0, 1) * clamp(n.y + 0.4, 0, 1);
     x = n.x * r; y = n.y * r; z = n.z * r;
     const tt = (n.y + 1) / 2;
@@ -150,6 +193,28 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
       case 'peach': x *= 1.02; y *= 0.98; break;
       case 'unicorn': x *= 1.05; y *= 0.95; z *= 0.98; break;
       case 'cloud': x *= 1.3; y *= 0.82; z *= 0.95; break;
+      case 'bunny': x *= 1.02; y *= 0.9; z *= 0.95; break;
+      case 'bear': x *= 1.08; y *= 0.94; break;
+      case 'frog': x *= 1.22; y *= 0.78; z *= 1.0; break;
+      case 'penguin': x *= 0.9; z *= 0.88; y *= 1.18; break;
+      case 'donut': x *= 1.3; z *= 1.3; y *= 0.52; break;
+      case 'cupcake': if (y < 0.1) { const k = 0.8 + 0.12 * tt; x *= k; z *= k; } y *= 1.05; break;
+      case 'icecream': { const k = 0.32 + 0.72 * Math.pow(tt, 0.6); x *= k; z *= k; y *= 1.18; break; }
+      case 'pig': x *= 1.1; y *= 0.92; z *= 0.95; break;
+      case 'chick': x *= 0.98; y *= 1.02; break;
+      case 'watermelon': x *= 1.2; z *= 0.62; y *= 0.95; break;
+      case 'heart': { if (y < 0) { const k = 1 + y * 0.6; x *= k; z *= k; } x *= 1.15; z *= 0.72; y *= 1.05; break; }
+      case 'star': z *= 0.55; break;
+      case 'random':
+        switch (spec.body) {
+          case 'round': x *= 1.05; y *= 0.95; z *= 0.95; break;
+          case 'tall': x *= 0.88; z *= 0.88; y *= 1.22; break;
+          case 'flat': x *= 1.22; z *= 1.12; y *= 0.66; break;
+          case 'egg': { const k = lerp(1.05, 0.78, tt); x *= k; z *= k; y *= 1.15; break; }
+          case 'cube': { const m = Math.pow(Math.pow(Math.abs(n.x), 4) + Math.pow(Math.abs(n.y), 4) + Math.pow(Math.abs(n.z), 4), 0.25); x /= m; y /= m; z /= m; x *= 0.95; y *= 0.85; z *= 0.85; break; }
+          case 'cloud': x *= 1.3; y *= 0.82; z *= 0.95; break;
+        }
+        break;
     }
     if (y < -0.72) y = -0.72 + (y + 0.72) * 0.25;   // flat bottom so it sits on the cushion
     return V(x, y, z);
@@ -164,7 +229,10 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     const dot = (x, y, r, col) => { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
     const ell = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, 7); g.fill(); };
     g.fillStyle = base; g.fillRect(0, 0, TW, TH);
-    let eyeY = cy - 18, eyeDX = 58;
+    let eyeY = cy - 18, eyeDX = 58, eyePts = null, mouth = 'w', eyeStyle = 'round', blush = true, mouthY = cy + 24, after = null, lightEyes = id === 'panda' || id === 'penguin';
+    const star5 = (x, y, ro, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? ro * 0.45 : ro, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); };
+    const heartAt = (x, y, sz, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x, y + sz * 0.9); g.bezierCurveTo(x - sz * 1.4, y - sz * 0.2, x - sz * 0.6, y - sz * 1.2, x, y - sz * 0.4); g.bezierCurveTo(x + sz * 0.6, y - sz * 1.2, x + sz * 1.4, y - sz * 0.2, x, y + sz * 0.9); g.fill(); };
+    const nearFace = (x, y) => Math.abs(x - cx) < 150 && Math.abs(y - cy) < 100;
     switch (id) {
       case 'cat': {
         for (const e of EARS.cat) { const [x, y] = dirToXY(e); ell(x, y + 18, 26, 34, '#ffb3c8'); }
@@ -215,19 +283,82 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
         for (let i = 0; i < 6; i++) ell(cx + 380 + i * 30, 120 + i * 40, 30, 14, '#ffffff');
         break;
       }
+      case 'bunny': for (const e of EARS.bunny) { const [x, y] = dirToXY(e); ell(x, y + 30, 18, 50, '#ffb3c8'); } after = () => { g.fillStyle = '#ffffff'; g.fillRect(cx - 9, cy + 36, 18, 16); g.strokeStyle = '#e0c8d0'; g.lineWidth = 2; g.strokeRect(cx - 9, cy + 36, 18, 16); }; break;
+      case 'bear': for (const e of EARS.bear) { const [x, y] = dirToXY(e); ell(x, y + 6, 34, 30, '#a0683e'); } ell(cx, cy + 30, 64, 46, '#f0d2b0'); ell(cx, cy + 14, 14, 10, '#4a2a1a'); mouthY = cy + 34; break;
+      case 'frog': eyePts = EARS.frog.map(e => dirToXY(e)); for (const [x, y] of eyePts) ell(x, y, 36, 34, '#ffffff'); ell(cx, cy + 120, 150, 90, '#c9f08a'); mouth = 'smile'; mouthY = cy + 10; break;
+      case 'penguin': ell(cx - 50, cy - 10, 70, 80, '#ffffff'); ell(cx + 50, cy - 10, 70, 80, '#ffffff'); ell(cx, cy + 90, 120, 120, '#ffffff'); mouth = 'none'; after = () => { g.fillStyle = '#ff9f1c'; g.beginPath(); g.moveTo(cx - 18, cy + 10); g.lineTo(cx + 18, cy + 10); g.lineTo(cx, cy + 34); g.fill(); }; break;
+      case 'donut': {
+        g.fillStyle = '#ff9fc6'; g.beginPath(); g.moveTo(0, 0); g.lineTo(TW, 0);
+        for (let x = TW; x >= 0; x -= 32) g.lineTo(x, 200 + Math.sin(x * 0.05) * 18 + (x / 32 % 2) * 14); g.fill();
+        g.fillStyle = '#b8743a'; g.fillRect(0, 0, TW, 26);
+        const sp = ['#ffffff', '#ffd166', '#4dabff', '#6bdb6b', '#c56cf0'];
+        for (let i = 0; i < 90; i++) { const x = (i * 113) % TW, y = 40 + (i * 61) % 150; if (nearFace(x, y)) continue; g.save(); g.translate(x, y); g.rotate(i); g.fillStyle = sp[i % 5]; g.fillRect(-9, -3, 18, 6); g.restore(); }
+        eyeY = cy + 2; mouthY = cy + 40; break;
+      }
+      case 'cupcake': {
+        for (let x = 0; x < TW; x += 40) { g.fillStyle = (x / 40) % 2 ? '#8fd3f4' : '#bfe6fb'; g.fillRect(x, 300, 40, TH - 300); }
+        g.fillStyle = base; g.beginPath(); g.moveTo(0, 0); g.lineTo(TW, 0); for (let x = TW; x >= 0; x -= 40) g.lineTo(x, 300 + (x / 40 % 2 ? 22 : 0)); g.fill();
+        ell(TW / 2, 8, TW, 22, '#ff3b5c');
+        for (let i = 0; i < 40; i++) { const x = (i * 97) % TW, y = 60 + (i * 41) % 200; if (nearFace(x, y)) continue; ell(x, y, 4, 9, ['#ffffff', '#ffd166', '#c56cf0'][i % 3], i); }
+        eyeY = cy - 40; mouthY = cy - 6; break;
+      }
+      case 'icecream': {
+        g.fillStyle = '#e8b46a'; g.fillRect(0, 290, TW, TH - 290);
+        g.strokeStyle = '#c98b4a'; g.lineWidth = 5;
+        for (let x = -TH; x < TW + TH; x += 44) { g.beginPath(); g.moveTo(x, 290); g.lineTo(x + 230, TH); g.stroke(); g.beginPath(); g.moveTo(x + 230, 290); g.lineTo(x, TH); g.stroke(); }
+        g.fillStyle = base; g.beginPath(); g.moveTo(0, 0); g.lineTo(TW, 0); for (let x = TW; x >= 0; x -= 36) g.lineTo(x, 296 + (x / 36 % 3 === 0 ? 34 : 0)); g.fill();
+        ell(TW / 2, 6, TW, 16, '#ff3b5c');
+        eyeY = cy - 44; mouthY = cy - 12; break;
+      }
+      case 'pig': for (const e of EARS.pig) { const [x, y] = dirToXY(e); ell(x, y + 16, 22, 30, '#ff8fab'); } mouth = 'none'; after = () => { ell(cx, cy + 34, 44, 32, '#ff8fab'); ell(cx - 14, cy + 34, 7, 11, '#c9526e'); ell(cx + 14, cy + 34, 7, 11, '#c9526e'); }; break;
+      case 'chick': mouth = 'none'; for (const sgn of [-1, 1]) ell(cx + sgn * 230, cy + 40, 60, 34, '#ffd23f', sgn * 0.5); after = () => { g.fillStyle = '#ff9f1c'; g.beginPath(); g.moveTo(cx - 16, cy + 12); g.lineTo(cx + 16, cy + 12); g.lineTo(cx, cy + 32); g.fill(); }; break;
+      case 'watermelon': {
+        for (let x = 0; x < TW; x += 64) { g.fillStyle = '#2e7d32'; g.fillRect(x, 0, 26, TH); }
+        ell(cx, cy + 6, 236, 236, '#e8f5c8'); ell(cx, cy + 6, 216, 216, '#ff5a6e');
+        for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, rr = 120 + (i % 3) * 30; const x = cx + Math.cos(a) * rr, y = cy + 20 + Math.sin(a) * rr * 0.8; ell(x, y, 6, 10, '#2b2433', a); }
+        break;
+      }
+      case 'heart': ell(cx - 120, cy - 120, 50, 30, 'rgba(255,255,255,0.5)', -0.5); break;
+      case 'star': ell(cx - 90, cy - 70, 40, 22, 'rgba(255,255,255,0.55)', -0.5); break;
+      case 'random': {
+        const r = rng(seed + 7), ac = spec.accent;
+        if (spec.ears === 'cat' || spec.ears === 'bunny') for (const e of EARS[spec.ears]) { const [x, y] = dirToXY(e); ell(x, y + (spec.ears === 'bunny' ? 30 : 18), spec.ears === 'bunny' ? 18 : 26, spec.ears === 'bunny' ? 50 : 34, ac); }
+        if (spec.ears === 'bear') for (const e of EARS.bear) { const [x, y] = dirToXY(e); ell(x, y + 6, 34, 30, ac); }
+        switch (spec.pattern) {
+          case 'spots': for (let i = 0; i < 26; i++) { const x = r() * TW, y = 60 + r() * 380; if (!nearFace(x, y)) ell(x, y, 18 + r() * 22, 16 + r() * 18, ac); } break;
+          case 'stripes': for (let y = 40; y < TH - 20; y += 70) { g.fillStyle = ac; g.fillRect(0, y, cx - 160, 24); g.fillRect(cx + 160, y, TW, 24); if (Math.abs(y - cy) > 110) g.fillRect(cx - 160, y, 320, 24); } break;
+          case 'sprinkles': for (let i = 0; i < 110; i++) { const x = r() * TW, y = 30 + r() * 440; if (nearFace(x, y)) continue; g.save(); g.translate(x, y); g.rotate(r() * 6); g.fillStyle = ['#ffffff', '#ffd166', '#4dabff', '#6bdb6b', '#ff6b8b', ac][i % 6]; g.fillRect(-9, -3, 18, 6); g.restore(); } break;
+          case 'hearts': for (let i = 0; i < 22; i++) { const x = r() * TW, y = 60 + r() * 380; if (!nearFace(x, y)) heartAt(x, y, 14 + r() * 10, ac); } break;
+          case 'stars': for (let i = 0; i < 22; i++) { const x = r() * TW, y = 60 + r() * 380; if (!nearFace(x, y)) star5(x, y, 16 + r() * 12, ac); } break;
+          case 'belly': ell(cx, cy + 120, 170, 120, 'rgba(255,255,255,0.75)'); break;
+        }
+        eyeStyle = spec.eyes; mouth = spec.mouth; blush = spec.blush;
+        break;
+      }
     }
     // face
     const dark = '#3a2440';
-    for (const s of [-1, 1]) ell(cx + s * 98, cy + 26, 28, 16, 'rgba(255, 120, 160, 0.55)');
+    const eyes = eyePts || [[cx - eyeDX, eyeY], [cx + eyeDX, eyeY]];
+    if (blush) for (const s of [-1, 1]) ell(cx + s * 98, cy + 26, 28, 16, 'rgba(255, 120, 160, 0.55)');
     if (squish) {
-      g.strokeStyle = id === 'panda' ? '#ffffff' : dark; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const s of [-1, 1]) { g.beginPath(); g.moveTo(cx + s * (eyeDX + 18), eyeY - 16); g.lineTo(cx + s * (eyeDX - 10), eyeY); g.lineTo(cx + s * (eyeDX + 18), eyeY + 16); g.stroke(); }
-      ell(cx, cy + 34, 16, 20, '#8a2f4a'); ell(cx, cy + 42, 10, 8, '#ff7a9a');
+      g.strokeStyle = lightEyes ? '#ffffff' : dark; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const [ex, ey] of eyes) { const s = Math.sign(ex - cx) || 1; g.beginPath(); g.moveTo(ex + s * 18, ey - 16); g.lineTo(ex - s * 10, ey); g.lineTo(ex + s * 18, ey + 16); g.stroke(); }
+      if (mouth !== 'none') { ell(cx, mouthY + 10, 16, 20, '#8a2f4a'); ell(cx, mouthY + 18, 10, 8, '#ff7a9a'); }
     } else {
-      for (const s of [-1, 1]) { ell(cx + s * eyeDX, eyeY, 17, 21, id === 'panda' ? '#ffffff' : dark); ell(cx + s * eyeDX, eyeY, 13, 17, dark); dot(cx + s * eyeDX + 5, eyeY - 7, 5.5, '#ffffff'); dot(cx + s * eyeDX - 4, eyeY + 6, 2.5, '#ffffff'); }
-      g.strokeStyle = dark; g.lineWidth = 6; g.lineCap = 'round';
-      g.beginPath(); g.arc(cx - 11, cy + 24, 11, 0.15, Math.PI - 0.15); g.stroke(); g.beginPath(); g.arc(cx + 11, cy + 24, 11, 0.15, Math.PI - 0.15); g.stroke();
+      g.lineCap = 'round';
+      for (const [ex, ey] of eyes) {
+        if (eyeStyle === 'sleepy') { g.strokeStyle = dark; g.lineWidth = 7; g.beginPath(); g.arc(ex, ey - 4, 15, 0.2, Math.PI - 0.2); g.stroke(); continue; }
+        const big = eyeStyle === 'sparkle' ? 1.3 : 1;
+        ell(ex, ey, 17 * big, 21 * big, lightEyes ? '#ffffff' : dark); ell(ex, ey, 13 * big, 17 * big, dark);
+        if (eyeStyle === 'sparkle') star5(ex + 6, ey - 8, 9, '#ffffff'); else dot(ex + 5, ey - 7, 5.5, '#ffffff');
+        dot(ex - 4, ey + 6, 2.5, '#ffffff');
+      }
+      g.strokeStyle = dark; g.lineWidth = 6;
+      if (mouth === 'w') { g.beginPath(); g.arc(cx - 11, mouthY, 11, 0.15, Math.PI - 0.15); g.stroke(); g.beginPath(); g.arc(cx + 11, mouthY, 11, 0.15, Math.PI - 0.15); g.stroke(); }
+      else if (mouth === 'smile') { g.beginPath(); g.arc(cx, mouthY - 8, 24, 0.35, Math.PI - 0.35); g.stroke(); }
+      else if (mouth === 'o') ell(cx, mouthY + 4, 9, 11, '#8a2f4a');
     }
+    if (after) after();
     if (id === 'cat' || id === 'unicorn') ell(cx, cy + 12, 9, 6, '#ff7aa2');
     const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
   }
@@ -252,8 +383,9 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
   function nearestVertex(dir) { let bi = 0, bd = -2; for (let i = 0; i < NV; i++) { const d = unit[i * 3] * dir.x + unit[i * 3 + 1] * dir.y + unit[i * 3 + 2] * dir.z; if (d > bd) { bd = d; bi = i; } } return bi; }
 
   function build(id, col) {
+    if (id === 'random') spec = randomSpec(seed);
     const def = TYPES.find(x => x.id === id);
-    const base = col || def.base;
+    const base = col || (def ? def.base : spec.base);
     const n = new THREE.Vector3();
     for (let i = 0; i < NV; i++) {
       n.set(unit[i * 3], unit[i * 3 + 1], unit[i * 3 + 2]).normalize();
@@ -269,6 +401,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     horn.visible = id === 'unicorn'; stem.visible = id === 'peach' || id === 'avocado';
     hornIdx = nearestVertex(V(0, 0.9, 0.42).normalize()); stemIdx = nearestVertex(V(0, 1, 0));
     cur = id; squeeze = 0; wobble = 0.12;
+    $('sqName').textContent = (def ? def.emoji + ' ' + t('names')[id] : '🎲 ' + t('surprise') + ' #' + seed);
   }
 
   // ---------- squishing ----------
@@ -408,11 +541,14 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     for (const def of TYPES) {
       const b = document.createElement('button'); b.className = 'sq' + (def.id === pick ? ' on' : ''); b.dataset.id = def.id;
       const em = document.createElement('span'); em.textContent = def.emoji;
-      const nm = document.createElement('b'); nm.textContent = t('names')[def.id];
-      b.append(em, nm); b.title = t('names')[def.id];
+      b.append(em); b.title = t('names')[def.id]; b.setAttribute('aria-label', t('names')[def.id]);
       b.onclick = () => { ensureAudio(); pick = def.id; color = null; save(); build(pick, color); renderPicker(); tone(660, 0.12, 'triangle', 0.06); };
       types.appendChild(b);
     }
+    const dice = document.createElement('button'); dice.className = 'sq dice' + (pick === 'random' ? ' on' : ''); dice.dataset.id = 'random';
+    dice.innerHTML = '<span>🎲</span>'; dice.title = t('dice'); dice.setAttribute('aria-label', t('dice'));
+    dice.onclick = () => { ensureAudio(); seed = 1 + Math.floor(Math.random() * 999999); pick = 'random'; color = null; save(); build(pick, color); renderPicker(); [523, 659, 784].forEach((f, i) => tone(f, 0.12, 'triangle', 0.06, i * 0.06)); };
+    types.appendChild(dice);
     const cols = $('colors'); cols.innerHTML = '';
     const orig = document.createElement('button'); orig.className = 'col orig' + (!color ? ' on' : ''); orig.title = t('colorOrig'); orig.setAttribute('aria-label', t('colorOrig'));
     orig.onclick = () => { color = null; save(); build(pick, color); renderPicker(); };
