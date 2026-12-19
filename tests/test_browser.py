@@ -490,3 +490,20 @@ def test_zauberreich_all_four_parts(page, lang):
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_bad_cat_pick_a_cat(page, lang):
+    """Böse Katze: the title screen lets you pick your cat; the choice is saved and used in the game."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/boese-katze/{lang}/index.html', 1200)
+    data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
+    assert pg.locator('.catBtn').count() == 7
+    pg.click('.catBtn >> nth=1')
+    pg.wait_for_timeout(200)
+    assert data('cat') == 'black'
+    assert pg.evaluate("JSON.parse(localStorage.getItem('boese-katze-v1')).cat") == 'black'
+    pg.click('#go')
+    pg.wait_for_timeout(400)
+    assert data('state') == 'play' and data('cat') == 'black'
+    assert not page.errors, page.errors

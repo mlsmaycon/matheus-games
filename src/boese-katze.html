@@ -41,6 +41,23 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
 .screen p { margin: 0; font-size: max(14px, 2.3cqw); text-shadow: 0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.5); }
 .screen .hint { font-size: max(12px, 1.7cqw); opacity: 0.95; }
 .screen .best { color: #ffe066; }
+#scrTitle { padding-right: 30cqw; background: linear-gradient(90deg, rgba(40, 20, 50, 0.6) 55%, rgba(40, 20, 50, 0.05) 80%); }
+#scrTitle .cats { max-width: 62cqw; }
+.screen { overflow-y: auto; }
+@container (max-width: 620px) {
+  #scrTitle { gap: 6px; padding: 8px 24cqw 8px 8px; }
+  #scrTitle h2 { font-size: 26px; }
+  #scrTitle .hint, #scrTitle [data-t="tagline"], #bestTitle { display: none; }
+  .catBtn { min-width: 0; padding: 4px; border-width: 2px; }
+  .catBtn span { display: none; }
+  .catBtn i { width: 28px; height: 28px; }
+  #scrTitle .go { margin-top: 2px; padding: 7px 16px; font-size: 15px; }
+}
+.pickLbl { font-weight: bold; }
+.cats { display: flex; gap: 1cqw; flex-wrap: wrap; justify-content: center; max-width: 90cqw; }
+.catBtn { display: flex; flex-direction: column; align-items: center; gap: 0.3cqw; border: 0.3cqw solid transparent; border-radius: 1.6cqw; background: rgba(40, 20, 50, 0.55); color: #fff; font: inherit; font-weight: bold; font-size: max(11px, 1.5cqw); padding: 0.6cqw 0.9cqw; cursor: pointer; min-width: 9cqw; }
+.catBtn i { display: block; width: max(26px, 4.2cqw); height: max(26px, 4.2cqw); border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.7); }
+.catBtn.on { border-color: #ffd166; background: rgba(255, 159, 67, 0.55); }
 .gos { display: flex; gap: 2cqw; flex-wrap: wrap; justify-content: center; }
 .go.free { background: linear-gradient(#b8f0c8, #5bd48a); color: #0f4a2a; box-shadow: 0 0.5cqw 0 #2f9e5b; }
 #fishTag { color: #ffd6a5; font-size: 0.85em; }
@@ -82,6 +99,8 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
       <h2 data-t="title">Böse Katze</h2>
       <p data-t="tagline">Schubs alles runter – aber lass dich nicht erwischen!</p>
       <p class="hint" data-t="controls">WASD / Pfeiltasten: laufen · Leertaste: springen · E: Pfote · C: ducken · Maus ziehen: Kamera drehen</p>
+      <p class="pickLbl" data-t="pick">Welche Katze bist du?</p>
+      <div class="cats" id="cats"></div>
       <p class="best" id="bestTitle"></p>
       <div class="gos"><button class="go" id="go" data-t="play">Spielen</button><button class="go free" id="free" data-t="freePlay">Frei spielen</button></div>
       <p class="hint" data-t="freeHint">Frei spielen: keine Aufgabe, keine Zeit – erkunde Haus und Stadt!</p>
@@ -113,7 +132,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
   const TXT = {
     de: {
       title: 'Böse Katze', sub: 'Schubs alles runter – aber lass dich nicht erwischen!', game: 'Böse-Katze-Spiel', tagline: 'Schubs alles runter – aber lass dich nicht erwischen!',
-      help: '<b>Steuerung:</b> WASD oder Pfeiltasten laufen, <b>Leertaste</b> springt, <b>E</b> (oder X / F) haut mit der Pfote, <b>C</b> (oder Shift) duckt dich. Mit gedrückter Maus ziehen dreht die Kamera. <b>M</b> schaltet den Ton um. Auf dem Handy: links der Joystick, rechts die Knöpfe, mit dem Finger wischen dreht die Kamera. Lauf durch Wohnzimmer, Küche, Schlafzimmer und Badezimmer, spring auf Sofa, Regale, Bett, Schrank, Küchentheke und Kühlschrank und schubs Tassen, Vasen, Teller und Sparschweine runter – je mehr schnell hintereinander kaputtgeht, desto größer die Combo. Aber pass auf das Herrchen auf: Wenn es dich beim Schubsen oder auf dem Tisch sieht, gibt es Ärger. Der gelbe Fleck auf dem Boden zeigt, wohin es schaut. Verstecken kannst du dich geduckt unter den Tischen, unter dem Bett, im Karton oder in der Badewanne. Durch die Katzenklappe im Wohnzimmer kommst du raus in die Stadt: Garten, Straße mit Autos, Läden und ein Park mit Brunnen und Tauben – dort sind Fische versteckt. Bei <b>Frei spielen</b> gibt es keine Aufgabe und keine Zeit.',
+      help: '<b>Steuerung:</b> WASD oder Pfeiltasten laufen, <b>Leertaste</b> springt, <b>E</b> (oder X / F) haut mit der Pfote, <b>C</b> (oder Shift) duckt dich. Mit gedrückter Maus ziehen dreht die Kamera. <b>M</b> schaltet den Ton um. Auf dem Handy: links der Joystick, rechts die Knöpfe, mit dem Finger wischen dreht die Kamera. Lauf durch Wohnzimmer, Küche, Schlafzimmer und Badezimmer, spring auf Sofa, Regale, Bett, Schrank, Küchentheke und Kühlschrank und schubs Tassen, Vasen, Teller und Sparschweine runter – je mehr schnell hintereinander kaputtgeht, desto größer die Combo. Aber pass auf das Herrchen auf: Wenn es dich beim Schubsen oder auf dem Tisch sieht, gibt es Ärger. Der gelbe Fleck auf dem Boden zeigt, wohin es schaut. Verstecken kannst du dich geduckt unter den Tischen, unter dem Bett, im Karton oder in der Badewanne. Durch die Katzenklappe im Wohnzimmer kommst du raus in die Stadt: Garten, Straße mit Autos, Läden und ein Park mit Brunnen und Tauben – dort sind Fische versteckt. Bei <b>Frei spielen</b> gibt es keine Aufgabe und keine Zeit. Am Anfang suchst du dir aus, welche Katze du bist.',
       controls: 'WASD / Pfeiltasten: laufen · Leertaste: springen · E: Pfote · C: ducken · Maus ziehen: Kamera drehen',
       play: 'Spielen', best: 'Rekord: {n}', day: 'Tag {n}', goal: 'Chaos {n} / {m}', dayGoal: 'Schubs {n} Sachen runter!',
       coming: '⚠ Herrchen kommt!', bad: 'Böse Katze!', what: 'Was war das?!', down: 'Runter da!',
@@ -121,13 +140,14 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
       dayDone: 'Tag geschafft!', nextDay: 'Nächster Tag', dayBonus: 'Zeit-Bonus: +{n}',
       caught: 'Erwischt!', timeUp: 'Zeit um!', score: 'Punkte: {n}', newBest: 'Neuer Rekord!', again: 'Nochmal',
       bJump: 'Sprung', bPaw: 'Pfote', bDuck: 'Ducken', hidden: '🙈 versteckt', mute: 'Ton an/aus',
+      pick: 'Welche Katze bist du?', cats: { tiger: 'Tiger', black: 'Mitternacht', white: 'Schneeflocke', grey: 'Wolke', calico: 'Flicken', siamese: 'Siam', candy: 'Zuckerwatte' },
       rooms: ['Wohnzimmer', 'Küche', 'Schlafzimmer', 'Badezimmer'], garden: 'Garten', street: 'Straße', park: 'Park',
       freePlay: 'Frei spielen', freeHint: 'Frei spielen: keine Aufgabe, keine Zeit – erkunde Haus und Stadt!', menu: 'Menü',
       free: 'Frei spielen', freeGoal: 'Raus durch die Katzenklappe – such die Fische in der Stadt!', fish: 'Fische {n} / {m}', gurr: 'Gurr!', allFish: 'Alle Fische gefunden!',
     },
     en: {
       title: 'Bad Cat', sub: 'Knock everything down – but don’t get caught!', game: 'Bad Cat game', tagline: 'Knock everything down – but don’t get caught!',
-      help: '<b>Controls:</b> WASD or arrow keys run, <b>Space</b> jumps, <b>E</b> (or X / F) swats with your paw, <b>C</b> (or Shift) crouches. Drag with the mouse to turn the camera. <b>M</b> toggles sound. On a phone: joystick on the left, buttons on the right, swipe to turn the camera. Run through the living room, kitchen, bedroom and bathroom, jump onto the sofa, shelves, bed, wardrobe, kitchen counter and fridge and knock cups, vases, plates and piggy banks down – the more you break in a row, the bigger the combo. But watch out for your owner: if they see you swatting things or standing on the table, you are in trouble. The yellow patch on the floor shows where they are looking. Hide by crouching under the tables, under the bed, in the box or in the bathtub. The cat flap in the living room leads out into the town: a garden, a street with cars, shops and a park with a fountain and pigeons – fish are hidden there. In <b>Free play</b> there is no task and no timer.',
+      help: '<b>Controls:</b> WASD or arrow keys run, <b>Space</b> jumps, <b>E</b> (or X / F) swats with your paw, <b>C</b> (or Shift) crouches. Drag with the mouse to turn the camera. <b>M</b> toggles sound. On a phone: joystick on the left, buttons on the right, swipe to turn the camera. Run through the living room, kitchen, bedroom and bathroom, jump onto the sofa, shelves, bed, wardrobe, kitchen counter and fridge and knock cups, vases, plates and piggy banks down – the more you break in a row, the bigger the combo. But watch out for your owner: if they see you swatting things or standing on the table, you are in trouble. The yellow patch on the floor shows where they are looking. Hide by crouching under the tables, under the bed, in the box or in the bathtub. The cat flap in the living room leads out into the town: a garden, a street with cars, shops and a park with a fountain and pigeons – fish are hidden there. In <b>Free play</b> there is no task and no timer. At the start you choose which cat you are.',
       controls: 'WASD / arrow keys: run · Space: jump · E: paw · C: crouch · drag the mouse: turn the camera',
       play: 'Play', best: 'Best: {n}', day: 'Day {n}', goal: 'Chaos {n} / {m}', dayGoal: 'Knock down {n} things!',
       coming: '⚠ Owner is coming!', bad: 'Bad cat!', what: 'What was that?!', down: 'Get down!',
@@ -135,6 +155,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
       dayDone: 'Day complete!', nextDay: 'Next day', dayBonus: 'Time bonus: +{n}',
       caught: 'Caught!', timeUp: 'Time is up!', score: 'Score: {n}', newBest: 'New best!', again: 'Play again',
       bJump: 'Jump', bPaw: 'Paw', bDuck: 'Crouch', hidden: '🙈 hidden', mute: 'Sound on/off',
+      pick: 'Which cat are you?', cats: { tiger: 'Tiger', black: 'Midnight', white: 'Snowflake', grey: 'Cloud', calico: 'Patches', siamese: 'Siamese', candy: 'Candyfloss' },
       rooms: ['Living room', 'Kitchen', 'Bedroom', 'Bathroom'], garden: 'Garden', street: 'Street', park: 'Park',
       freePlay: 'Free play', freeHint: 'Free play: no task, no timer – explore the house and the town!', menu: 'Menu',
       free: 'Free play', freeGoal: 'Go out through the cat flap – find the fish in town!', fish: 'Fish {n} / {m}', gurr: 'Coo!', allFish: 'You found all the fish!',
@@ -155,8 +176,9 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
   // ---------- saved best score ----------
   const KEY = 'boese-katze-v1';
   let best = 0;
-  try { best = Math.max(0, (JSON.parse(localStorage.getItem('boese-katze-v1') || '{}').best | 0)); } catch (e) {}
-  const saveBest = () => { try { localStorage.setItem(KEY, JSON.stringify({ best })); } catch (e) {} };
+  let catId = 'tiger';
+  try { const sv = JSON.parse(localStorage.getItem('boese-katze-v1') || '{}'); best = Math.max(0, sv.best | 0); if (typeof sv.cat === 'string') catId = sv.cat; } catch (e) {}
+  const saveBest = () => { try { localStorage.setItem(KEY, JSON.stringify({ best, cat: catId })); } catch (e) {} };
 
   // ---------- three.js setup ----------
   const stage = $('stage');
@@ -571,39 +593,73 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
   const debris = new THREE.Group(); scene.add(debris);
 
   // ---------- the cat (faces +z in its own space) ----------
-  function makeCat() {
+  // the cats you can choose (fur, stripes, belly, eyes; Siamese has dark "points", Patches has spots)
+  const CATS = [
+    { id: 'tiger', fur: '#f39c4a', stripe: '#cf6f22', belly: '#ffe2c2', eye: '#9be36b' },
+    { id: 'black', fur: '#2e2936', stripe: null, belly: '#4a4458', eye: '#ffd23f', nose: '#c96a8a' },
+    { id: 'white', fur: '#f8f5f0', stripe: null, belly: '#ffffff', eye: '#6cc4ff' },
+    { id: 'grey', fur: '#9aa2b4', stripe: '#6e7688', belly: '#e3e7ef', eye: '#ffb347' },
+    { id: 'calico', fur: '#fff8ee', stripe: null, belly: '#ffffff', eye: '#9be36b', spots: ['#f39c4a', '#2e2936'] },
+    { id: 'siamese', fur: '#f2e3c9', stripe: null, belly: '#fbf3e4', eye: '#4dabff', point: '#5a3d2b' },
+    { id: 'candy', fur: '#ffb3d9', stripe: '#c56cf0', belly: '#ffe3f1', eye: '#c56cf0' },
+  ];
+  const catDef = id => CATS.find(c => c.id === id) || CATS[0];
+  if (!CATS.some(c => c.id === catId)) catId = 'tiger';
+  function makeCat(def = catDef(catId)) {
     const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-    const fur = '#f39c4a', stripe = '#cf6f22', belly = '#ffe2c2';
+    const fur = def.fur, stripe = def.stripe, belly = def.belly, pt = def.point || fur;
     ball(0.13, fur, 0, 0.2, 0, body, 1, 0.85, 1.75);
     ball(0.1, belly, 0, 0.16, 0.02, body, 0.9, 0.6, 1.5);
-    for (const z of [-0.12, -0.04, 0.04]) box(0.2, 0.02, 0.04, stripe, 0, 0.3, z, body);
+    if (stripe) for (const z of [-0.12, -0.04, 0.04]) box(0.2, 0.02, 0.04, stripe, 0, 0.3, z, body);
+    if (def.spots) for (const [x, y, z, r, i] of [[0.07, 0.27, -0.1, 0.07, 0], [-0.08, 0.25, 0.05, 0.06, 1], [0.0, 0.3, 0.12, 0.05, 0], [-0.06, 0.28, -0.17, 0.05, 1]]) ball(r, def.spots[i], x, y, z, body, 1, 0.5, 1.2);
     const head = new THREE.Group(); head.position.set(0, 0.32, 0.22); body.add(head);
     ball(0.1, fur, 0, 0, 0, head);
-    ball(0.06, belly, 0, -0.03, 0.06, head, 1.1, 0.8, 0.8);
+    if (def.point) ball(0.075, def.point, 0, -0.01, 0.045, head, 1, 0.9, 0.9);
+    else ball(0.06, belly, 0, -0.03, 0.06, head, 1.1, 0.8, 0.8);
+    if (def.spots) ball(0.06, def.spots[0], -0.045, 0.05, 0.03, head, 1, 0.8, 0.8);
     for (const s of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.08, 4), M(fur)); ear.position.set(s * 0.055, 0.1, -0.01); ear.rotation.z = -s * 0.25; head.add(ear);
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.08, 4), M(def.spots && s > 0 ? def.spots[1] : pt)); ear.position.set(s * 0.055, 0.1, -0.01); ear.rotation.z = -s * 0.25; head.add(ear);
       const inner = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.05, 4), M('#ffb3c8')); inner.position.set(s * 0.055, 0.095, 0.012); inner.rotation.z = -s * 0.25; head.add(inner);
-      ball(0.024, '#9be36b', s * 0.042, 0.015, 0.085, head);
+      ball(0.024, def.eye, s * 0.042, 0.015, 0.085, head);
       ball(0.012, '#2a1a0a', s * 0.044, 0.015, 0.104, head, 0.6, 1.4, 0.6);
     }
-    ball(0.014, '#ff7aa2', 0, -0.015, 0.11, head);
+    ball(0.014, def.nose || '#ff7aa2', 0, -0.015, 0.11, head);
     const legs = [];
     for (const [x, z] of [[-0.07, 0.13], [0.07, 0.13], [-0.07, -0.13], [0.07, -0.13]]) {
       const pivot = new THREE.Group(); pivot.position.set(x, 0.17, z); body.add(pivot);
-      cyl(0.03, 0.028, 0.16, fur, 0, -0.08, 0, pivot); ball(0.032, '#fff1e0', 0, -0.16, 0.01, pivot);
+      cyl(0.03, 0.028, 0.16, fur, 0, -0.08, 0, pivot); ball(0.032, def.point || (def.id === 'black' ? '#2e2936' : '#fff1e0'), 0, -0.16, 0.01, pivot);
       legs.push(pivot);
     }
     const tail = []; let prev = body;
     for (let i = 0; i < 6; i++) {
       const seg = new THREE.Group(); seg.position.set(0, i === 0 ? 0.25 : 0.06, i === 0 ? -0.2 : 0); prev.add(seg);
-      ball(0.03 - i * 0.002, i === 5 ? stripe : fur, 0, 0.03, 0, seg, 1, 1.4, 1);
+      ball(0.03 - i * 0.002, def.point && i >= 2 ? def.point : i === 5 && stripe ? stripe : def.spots && i >= 4 ? def.spots[1] : fur, 0, 0.03, 0, seg, 1, 1.4, 1);
       tail.push(seg); prev = seg;
     }
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
     return { g, body, head, legs, tail, shadow };
   }
-  const catM = makeCat(); scene.add(catM.g);
+  let catM = makeCat(); scene.add(catM.g);
+  function pickCat(id) {
+    catId = catDef(id).id; saveBest();
+    scene.remove(catM.g); scene.remove(catM.shadow);
+    catM = makeCat(); scene.add(catM.g);
+    document.querySelectorAll('.catBtn').forEach(b => b.classList.toggle('on', b.dataset.cat === catId));
+  }
+  (function buildPicker() {
+    const box2 = $('cats');
+    for (const c of CATS) {
+      const b = document.createElement('button'); b.className = 'catBtn' + (c.id === catId ? ' on' : ''); b.dataset.cat = c.id;
+      const sw = document.createElement('i');
+      sw.style.background = c.spots ? `conic-gradient(${c.fur} 0 40%, ${c.spots[0]} 0 70%, ${c.spots[1]} 0)`
+        : c.point ? `radial-gradient(circle at 50% 60%, ${c.point} 0 28%, ${c.fur} 30%)`
+        : c.stripe ? `repeating-linear-gradient(60deg, ${c.fur} 0 6px, ${c.stripe} 6px 9px)` : c.fur;
+      const nm = document.createElement('span'); nm.textContent = t('cats')[c.id];
+      b.append(sw, nm); b.onclick = () => { ensureAudio(); pickCat(c.id); tone(700, 0.12, 'triangle', 0.06); };
+      box2.appendChild(b);
+    }
+  })();
   const cat = { x: 2.2, y: 0, z: 4.4, vx: 0, vz: 0, vy: 0, yaw: Math.PI, ground: true, surf: null, dropT: 0, crouch: false, hidden: false, pawT: 0, mischief: 0, invuln: 0, scoldT: 0, run: 0, scratchCd: 0 };
   const CAT_R = 0.17, CAT_H = 0.34;
 
@@ -760,7 +816,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
     time += dt; stateT += dt;
     if (shake > 0) shake -= dt;
     if (state === 'play') play(dt);
-    else if (state === 'title') camYaw += dt * 0.12;
+    else if (state === 'title') camYaw = 0.5 + Math.sin(time * 0.3) * 0.08;
     for (const p of particles) {
       p.vy -= 9 * dt; p.m.position.x += p.vx * dt; p.m.position.z += p.vz * dt; p.m.position.y += p.vy * dt;
       p.m.rotation.x += 6 * dt; p.m.rotation.y += 4 * dt;
@@ -1085,7 +1141,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
     ownM.mouth.scale.set(scolding ? 0.6 : 1, scolding ? 4 : 1, 1);
     // camera: behind the cat, kept inside the house
     let dist = 2.7, height = 1.25 * camPitch / 0.38;
-    if (state === 'title') { camTarget.set(4.5, 0.5, 0.9); dist = 3.4; height = 1.3; }
+    if (state === 'title') { camTarget.set(3.72, 0.78, 1.05); dist = 1.55; height = 0.15; }
     else camTarget.set(cat.x, cat.y + 0.35, cat.z);
     let cx = camTarget.x + Math.sin(camYaw) * dist, cz = camTarget.z + Math.cos(camYaw) * dist;
     const inside = camTarget.x > 0 && camTarget.x < HX && camTarget.z < HZ;
@@ -1136,13 +1192,17 @@ h1 small { display: block; font-size: 14px; color: #f2d9c0; text-shadow: none; m
       ban.innerHTML = mode === 'free' ? `${t('free')}<small>${t('freeGoal')}</small>` : `${t('day', { n: day })}<small>${t('dayGoal', { n: goal })}</small>`;
     }
     stage.dataset.state = state; stage.dataset.score = score; stage.dataset.knocked = knocked; stage.dataset.hearts = hearts;
-    stage.dataset.catx = cat.x.toFixed(2); stage.dataset.catz = cat.z.toFixed(2); stage.dataset.caty = cat.y.toFixed(2); stage.dataset.owner = owner.state; stage.dataset.mode = mode; stage.dataset.fish = fishFound;
+    stage.dataset.catx = cat.x.toFixed(2); stage.dataset.catz = cat.z.toFixed(2); stage.dataset.caty = cat.y.toFixed(2); stage.dataset.owner = owner.state; stage.dataset.mode = mode; stage.dataset.cat = catId; stage.dataset.fish = fishFound;
   }
 
   // ---------- input ----------
   const keyMap = { ArrowUp: 'fwd', KeyW: 'fwd', ArrowDown: 'back', KeyS: 'back', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', KeyC: 'crouch', ShiftLeft: 'crouch', ShiftRight: 'crouch', ControlLeft: 'crouch' };
   window.addEventListener('keydown', e => {
     if (!focused) return;
+    if (state === 'title' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+      e.preventDefault(); const i = CATS.findIndex(c => c.id === catId);
+      pickCat(CATS[(i + (e.code === 'ArrowRight' ? 1 : CATS.length - 1)) % CATS.length].id); return;
+    }
     if (keyMap[e.code]) { keys[keyMap[e.code]] = true; e.preventDefault(); return; }
     if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (state === 'play') jumpQ = true; else action(); return; }
     if (e.code === 'Enter') { if (state !== 'play') { e.preventDefault(); action(); } return; }
