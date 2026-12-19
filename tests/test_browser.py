@@ -507,3 +507,43 @@ def test_bad_cat_pick_a_cat(page, lang):
     pg.wait_for_timeout(400)
     assert data('state') == 'play' and data('cat') == 'black'
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_wizard_apprentice_draw_runes(page, lang):
+    """Zauberlehrling: drawing a sign with the mouse casts its spell; a lesson needs three traces, then four objects,
+    and teaches the spell; wrong or unknown signs don't count; learned spells and points are saved."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/zauberlehrling/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(400)
+    box = pg.locator('#cv').bounding_box()
+
+    def draw(spell, size=0.45):
+        s = min(box['width'], box['height']) * size
+        pts = pg.evaluate("([id, s, x, y]) => window.__zl.runePoints(id, s, x, y)",
+                          [spell, s, box['width'] / 2 - s / 2, box['height'] * 0.45 - s / 2])
+        pg.mouse.move(box['x'] + pts[0][0], box['y'] + pts[0][1])
+        pg.mouse.down()
+        for a, b in zip(pts, pts[1:]):
+            for j in range(1, 7):
+                pg.mouse.move(box['x'] + a[0] + (b[0] - a[0]) * j / 6, box['y'] + a[1] + (b[1] - a[1]) * j / 6)
+        pg.mouse.up()
+        pg.wait_for_timeout(80)
+
+    assert pg.evaluate('window.__zl.mode') == 'lesson'
+    draw('fire')                                  # wrong sign in the light lesson
+    assert pg.evaluate('window.__zl.L.left') == 3
+    for _ in range(3):
+        draw('light')
+    assert pg.evaluate('window.__zl.L.phase') == 'task'
+    for _ in range(4):
+        draw('light')
+    pg.wait_for_timeout(900)
+    r = pg.evaluate("""() => { const Z = window.__zl, o = {};
+        o.learned = Z.S.learned.includes('light');
+        o.unknown = Z.recognize([[10, 10], [12, 11], [11, 13], [13, 12]]) === null;
+        o.saved = JSON.parse(localStorage.getItem('zauberlehrling-v1')).learned.includes('light');
+        o.xp = Z.S.xp > 0; return o; }""")
+    assert [k for k, v in r.items() if not v] == [], r
+    assert not page.errors, page.errors

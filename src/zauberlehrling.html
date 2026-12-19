@@ -1,0 +1,431 @@
+<title>Zauberlehrling</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MW_LANG='de';</script>
+<style>
+[hidden]{display:none!important} /* Versteckte Bildschirme wirklich verstecken, auch ohne die Website-Styles */
+/* Layout: game column – rank strip, candle-lit classroom canvas where you draw runes, spell book row below. Look: midnight-violet school, gold ink, parchment cards. */
+:root{
+  --night:#1d1433;
+  --violet:#3a2766;
+  --gold:#ffcf5a;
+  --parch:#f6ecd2;
+  --ink:#2a1f14;
+  --muted:#c9b8ea;
+  --display:"Georgia","Palatino Linotype","Book Antiqua",serif;
+  --body:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--night);color:#f4efff}
+body{font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+.app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+h1{font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(32px,6vw,50px);line-height:1;margin:0;color:var(--gold);text-shadow:0 0 18px #ffcf5a60;text-wrap:balance}
+h1 small{display:block;font-family:var(--body);font-style:normal;font-weight:800;font-size:13px;color:var(--muted);text-shadow:none;margin-top:8px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:var(--violet);border-radius:12px;padding:6px 12px;min-width:84px}
+.stat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}
+.stat b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 3px #ffcf5a80,0 14px 40px #00000080;aspect-ratio:16/10;max-width:100%;background:#2a1d4a;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage canvas{display:block;width:100%;height:100%}
+.hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;align-items:center}
+.pill{background:#120c22d8;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;border:1px solid #ffcf5a50}
+.pill.gold{color:var(--gold)}
+#bubble{position:absolute;left:12px;bottom:12px;max-width:min(430px,70%);background:var(--parch);color:var(--ink);border-radius:16px;padding:10px 14px 10px 62px;font-size:15px;line-height:1.4;box-shadow:0 6px 0 #00000040;pointer-events:none;min-height:56px}
+#bubble::before{content:"🦉";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:38px}
+#bubble b{color:#7a3fbf}
+#task{position:absolute;right:12px;bottom:12px;background:#120c22d8;border:1px solid #ffcf5a60;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;max-width:45%;pointer-events:none;line-height:1.5}
+#toasts{position:absolute;left:50%;top:48px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:70%}
+.toast{background:#120c22ee;color:#fff;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;border:2px solid var(--c,var(--gold));animation:pop .25s ease-out;text-align:center}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#1d1433ee;text-align:center;overflow:auto}
+.screen h2{font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(32px,6vw,54px);margin:0;color:var(--gold);text-shadow:0 0 18px #ffcf5a60;text-wrap:balance}
+.screen p{margin:0;max-width:60ch;font-size:16px;line-height:1.5}
+.go{font-family:var(--display);font-weight:700;font-size:22px;border:0;border-radius:16px;padding:12px 28px;cursor:pointer;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #b88a1a}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #b88a1a}
+.go.alt{background:var(--muted)}
+#menu{justify-content:flex-start}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;width:100%;max-width:880px}
+.card{background:var(--parch);color:var(--ink);border:0;border-radius:14px;padding:10px 12px;text-align:left;cursor:pointer;display:flex;gap:10px;align-items:center;font:600 13px var(--body);min-width:0;box-shadow:0 4px 0 #00000040}
+.card canvas{flex:none;width:52px;height:52px}
+.card b{display:block;font-family:var(--display);font-size:17px}
+.card span{min-width:0}
+.card:disabled{opacity:.45;cursor:default}
+.card.done{outline:3px solid var(--gold)}
+#menu h3{margin:6px 0 0;font-family:var(--display);font-style:italic;color:var(--gold);font-size:20px;width:100%;max-width:880px;text-align:left}
+.book{display:flex;gap:8px;flex-wrap:wrap}
+.spell{display:flex;align-items:center;gap:8px;background:var(--violet);border:2px solid transparent;border-radius:14px;padding:6px 10px 6px 6px;color:#fff;font:800 14px var(--body);cursor:pointer}
+.spell canvas{width:40px;height:40px;background:#120c22;border-radius:10px}
+.spell:disabled{opacity:.35;cursor:default}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-weight:800;font-size:16px;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;color:var(--ink);background:var(--gold);box-shadow:0 4px 0 #b88a1a;flex:1 1 150px;font-family:var(--body)}
+.btn.alt{background:var(--muted);box-shadow:0 4px 0 #8a78b0}
+.btn:active{transform:translateY(3px)}
+.btn:focus-visible,.go:focus-visible,.card:focus-visible,.spell:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.help{margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:80ch}
+.help b{color:#fff}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Zauberlehrling<small data-t="sub">Lerne echte Zauber – indem du magische Zeichen in die Luft malst!</small></h1>
+    <div class="stats">
+      <div class="stat"><span data-t="statRank">Rang</span><b id="sRank">…</b></div>
+      <div class="stat"><span data-t="statSpells">Zauber</span><b id="sSpells">0/8</b></div>
+      <div class="stat"><span data-t="statStars">Sterne</span><b id="sStars">0</b></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud"><span class="pill gold" id="hRank">…</span><span class="pill" id="hXp">…</span><span class="pill" id="hMode">…</span><span class="pill" id="hTime" hidden>…</span></div>
+    <div id="bubble"></div>
+    <div id="task" hidden></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div class="screen" id="menu" hidden>
+      <h2 data-t="menuTitle">Zauberschule</h2>
+      <p data-t="menuText">Wähl eine Stunde. Jede Stunde bringt dir einen neuen Zauber bei.</p>
+      <h3 data-t="lessons">Unterricht</h3>
+      <div class="cards" id="lessonCards"></div>
+      <h3 data-t="more">Prüfungen und Spielzimmer</h3>
+      <div class="cards" id="moreCards"></div>
+    </div>
+    <div class="screen" id="startScreen">
+      <h2 data-t="title">Zauberlehrling</h2>
+      <p data-t="intro"></p>
+      <button class="go" id="go" type="button" data-t="go">In die Zauberschule</button>
+    </div>
+  </div>
+
+  <div class="book" id="book" role="group"></div>
+  <div class="controls">
+    <button class="btn" id="toMenu" type="button" data-t="toMenu">Stundenplan · Esc</button>
+    <button class="btn alt" id="sound" type="button" aria-pressed="true" data-t="soundOn">Ton an · M</button>
+    <button class="btn alt" id="reset" type="button" data-t="reset">Neu anfangen</button>
+  </div>
+  <p class="help" data-t="help" data-html="1"></p>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const LANG=((window.MW_LANG||document.documentElement.lang||'de')+'').slice(0,2)==='en'?'en':'de';
+const TXT={
+  de:{
+    title:'Zauberlehrling',sub:'Lerne echte Zauber – indem du magische Zeichen in die Luft malst!',statRank:'Rang',statSpells:'Zauber',statStars:'Sterne',
+    intro:'Willkommen in der Zauberschule! Professorin Eule bringt dir acht Zauber bei. Für jeden Zauber gibt es ein magisches Zeichen: einen Kreis, ein Dach, einen Stern … Mal das Zeichen mit der Maus oder dem Finger, und der Zauber passiert! Zünde Kerzen an, lass Federn schweben, friere Wasser ein und verwandle einen Frosch in einen Schmetterling.',
+    go:'In die Zauberschule',toMenu:'Stundenplan · Esc',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neu anfangen',resetSure:'Wirklich? Nochmal klicken',
+    help:'<b>So zauberst du:</b> Halt die Maustaste gedrückt (oder den Finger auf dem Bild) und mal das Zeichen des Zaubers in einem Zug. Lass los – wenn das Zeichen passt, wirkt der Zauber auf das nächste Ding, das ihn braucht. Im Unterricht zeigt dir ein goldener Punkt, wo das Zeichen anfängt und in welche Richtung es geht. Unten im <b>Zauberbuch</b> kannst du jedes gelernte Zeichen noch einmal anschauen. <b>Esc</b> öffnet den Stundenplan, <b>M</b> schaltet den Ton um.',
+    menuTitle:'Zauberschule',menuText:'Wähl eine Stunde. Jede Stunde bringt dir einen neuen Zauber bei.',lessons:'Unterricht',more:'Prüfungen und Spielzimmer',
+    lesson:'Stunde {n}',locked:'Erst die Stunde davor schaffen',exam:'Prüfung {n}',examDesc:'Alle Zauber bis hier gemischt – schaffst du es in 75 Sekunden?',examLocked:'Erst die Stunden {a}–{b} schaffen',
+    play:'Spielzimmer',playDesc:'Zaubere einfach drauflos – mit allen Zaubern, die du kannst.',
+    mLesson:'Unterricht',mExam:'Prüfung',mPlay:'Spielzimmer',xp:'✨ {n}',rankPill:'🎓 {r}',time:'⏳ {s} s',
+    r0:'Neuling',r1:'Lehrling',r2:'Zauberschüler',r3:'Magier',r4:'Meistermagier',r5:'Erzmagier',
+    s_light:'Licht',s_fire:'Feuer',s_float:'Schweben',s_ice:'Eis',s_rain:'Regen',s_grow:'Wachsen',s_open:'Öffnen',s_change:'Verwandeln',
+    d_light:'Mal einen Kreis',d_fire:'Mal ein Dach: hoch und wieder runter',d_float:'Mal einen Strich nach oben',d_ice:'Mal ein Z',d_rain:'Mal ein W',d_grow:'Mal ein S',d_open:'Mal ein U',d_change:'Mal einen Stern in einem Zug',
+    o_candle:'Kerzen anzünden',o_cauldron:'Kessel heizen',o_feather:'Federn schweben lassen',o_water:'Wasser einfrieren',o_plant:'Pflanzen gießen',o_seed:'Blumen wachsen lassen',o_chest:'Truhen öffnen',o_frog:'Frösche verwandeln',
+    teach:'Das ist der Zauber <b>{s}</b>: {d}. Fang beim goldenen Punkt an. Übe das Zeichen dreimal!',
+    trace:'Gut! Noch {n}× üben.',traceFail:'Fast! Fang beim goldenen Punkt an und mal in einem Zug: {d}.',
+    task:'Super! Jetzt du ganz allein: {o}. Das Zeichen zeige ich dir nicht mehr.',
+    lessonDone:'Gelernt! Du kannst jetzt <b>{s}</b>. 🌟',examStart:'Prüfung! Schau, was jedes Ding braucht, und zaubere so schnell du kannst.',
+    examDone:'Prüfung geschafft! {n} von 3 Sternen.',examTime:'Die Zeit ist um. Probier es gleich nochmal!',
+    playHello:'Im Spielzimmer kannst du alles verzaubern. Die Dinge kommen immer wieder.',
+    wrong:'Puff! Das war {s} – aber gerade braucht nichts diesen Zauber.',unknown:'Hm, dieses Zeichen kenne ich nicht. Mal es etwas größer und in einem Zug.',
+    notYet:'Den Zauber {s} hast du noch nicht gelernt.',rankUp:'Neuer Rang: {r}! 🎓',
+    left:'{o}: noch {n}',resetDone:'Ein neues Schuljahr beginnt!',bookShow:'So geht das Zeichen für {s}: {d}.'
+  },
+  en:{
+    title:'Wizard Apprentice',sub:'Learn real spells – by drawing magic signs in the air!',statRank:'Rank',statSpells:'Spells',statStars:'Stars',
+    intro:'Welcome to the magic school! Professor Owl teaches you eight spells. Every spell has a magic sign: a circle, a roof, a star … Draw the sign with the mouse or your finger and the spell happens! Light candles, make feathers float, freeze water and turn a frog into a butterfly.',
+    go:'Enter the magic school',toMenu:'Timetable · Esc',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'Start over',resetSure:'Really? Click again',
+    help:'<b>How to cast:</b> Hold the mouse button (or your finger on the picture) and draw the spell’s sign in one stroke. Let go – if the sign matches, the spell works on the next thing that needs it. In class a golden dot shows you where the sign starts and which way it goes. Below in the <b>spell book</b> you can look at every sign you have learned again. <b>Esc</b> opens the timetable, <b>M</b> toggles sound.',
+    menuTitle:'Magic school',menuText:'Pick a lesson. Every lesson teaches you a new spell.',lessons:'Lessons',more:'Exams and playroom',
+    lesson:'Lesson {n}',locked:'Finish the lesson before first',exam:'Exam {n}',examDesc:'All spells so far, mixed – can you make it in 75 seconds?',examLocked:'Finish lessons {a}–{b} first',
+    play:'Playroom',playDesc:'Just cast away – with every spell you know.',
+    mLesson:'Lesson',mExam:'Exam',mPlay:'Playroom',xp:'✨ {n}',rankPill:'🎓 {r}',time:'⏳ {s} s',
+    r0:'Newcomer',r1:'Apprentice',r2:'Magic pupil',r3:'Wizard',r4:'Master wizard',r5:'Archmage',
+    s_light:'Light',s_fire:'Fire',s_float:'Float',s_ice:'Ice',s_rain:'Rain',s_grow:'Grow',s_open:'Open',s_change:'Transform',
+    d_light:'Draw a circle',d_fire:'Draw a roof: up and back down',d_float:'Draw a line upwards',d_ice:'Draw a Z',d_rain:'Draw a W',d_grow:'Draw an S',d_open:'Draw a U',d_change:'Draw a star in one stroke',
+    o_candle:'Light the candles',o_cauldron:'Heat the cauldrons',o_feather:'Make the feathers float',o_water:'Freeze the water',o_plant:'Water the plants',o_seed:'Make the flowers grow',o_chest:'Open the chests',o_frog:'Transform the frogs',
+    teach:'This is the <b>{s}</b> spell: {d}. Start at the golden dot. Practise the sign three times!',
+    trace:'Good! {n} more to practise.',traceFail:'Almost! Start at the golden dot and draw in one stroke: {d}.',
+    task:'Great! Now on your own: {o}. I won’t show you the sign any more.',
+    lessonDone:'Learned! You can now cast <b>{s}</b>. 🌟',examStart:'Exam! Look at what each thing needs and cast as fast as you can.',
+    examDone:'Exam passed! {n} of 3 stars.',examTime:'Time is up. Try again right away!',
+    playHello:'In the playroom you can enchant everything. Things keep coming back.',
+    wrong:'Poof! That was {s} – but nothing needs that spell right now.',unknown:'Hm, I don’t know that sign. Draw it a bit bigger and in one stroke.',
+    notYet:'You haven’t learned the {s} spell yet.',rankUp:'New rank: {r}! 🎓',
+    left:'{o}: {n} left',resetDone:'A new school year begins!',bookShow:'This is the sign for {s}: {d}.'
+  }
+};
+const t=(k,v)=>{let s=(TXT[LANG][k]??TXT.de[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
+document.querySelector('h1').firstChild.textContent=t('title');
+document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(el.dataset.html)el.innerHTML=t(k);else el.textContent=t(k);});
+
+/* ---------- Zauber und Zeichen ---------- */
+// Jedes Zeichen ist eine Linie aus Punkten (0..1), in Malrichtung.
+function arc(cx,cy,r,a0,a1,n){const p=[];for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r]);}return p;}
+const SPELLS=[
+  {id:'light',col:'#fff3a0',obj:'candle',rune:arc(0.5,0.5,0.45,-Math.PI/2,Math.PI*1.5,40)},
+  {id:'fire',col:'#ff8a3d',obj:'cauldron',rune:[[0.1,0.95],[0.5,0.05],[0.9,0.95]]},
+  {id:'float',col:'#a8e8ff',obj:'feather',rune:[[0.5,0.95],[0.5,0.05]]},
+  {id:'ice',col:'#7fdcff',obj:'water',rune:[[0.1,0.1],[0.9,0.1],[0.1,0.9],[0.9,0.9]]},
+  {id:'rain',col:'#4fb3ff',obj:'plant',rune:[[0.0,0.1],[0.25,0.9],[0.5,0.35],[0.75,0.9],[1.0,0.1]]},
+  {id:'grow',col:'#7be36a',obj:'seed',rune:[...arc(0.5,0.27,0.23,-0.1,-Math.PI*1.5,16).map(([x,y])=>[x,y]).reverse().slice(0),...arc(0.5,0.73,0.23,-Math.PI/2,Math.PI*0.9,16)].map(p=>p)},
+  {id:'open',col:'#ffcf5a',obj:'chest',rune:[[0.15,0.05],...arc(0.5,0.6,0.35,Math.PI,0,20).map(([x,y])=>[x,y]),[0.85,0.05]]},
+  {id:'change',col:'#ff6ad5',obj:'frog',rune:(()=>{const p=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i*Math.PI*4/5;p.push([0.5+Math.cos(a)*0.47,0.52+Math.sin(a)*0.47]);}return p;})()}
+];
+// S: oberer Bogen von rechts oben nach links, dann unterer Bogen nach rechts unten
+SPELLS[5].rune=[...arc(0.5,0.28,0.24,-0.25,-Math.PI*1.5,14).map(([x,y])=>[x,y]),...arc(0.5,0.72,0.24,-Math.PI/2,Math.PI*0.75,14)];
+const S_BY={};SPELLS.forEach(s=>S_BY[s.id]=s);
+
+/* ---------- Zeichen erkennen (vereinfachter $1-Erkenner, ohne Drehen) ---------- */
+const NPTS=40;
+function pathLen(p){let d=0;for(let i=1;i<p.length;i++)d+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return d;}
+function resample(pts,n){const I=pathLen(pts)/(n-1);if(!I)return null;let D=0;const out=[pts[0].slice()];const p=pts.map(q=>q.slice());
+  for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);
+    if(D+d>=I&&d>0){const q=[p[i-1][0]+(I-D)/d*(p[i][0]-p[i-1][0]),p[i-1][1]+(I-D)/d*(p[i][1]-p[i-1][1])];out.push(q);p.splice(i,0,q);D=0;}else D+=d;}
+  while(out.length<n)out.push(p[p.length-1].slice());return out.slice(0,n);}
+function normalize(pts){const r=resample(pts,NPTS);if(!r)return null;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of r){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+  const sc=Math.max(x1-x0,y1-y0)||1,cx=(x0+x1)/2,cy=(y0+y1)/2;return r.map(([x,y])=>[(x-cx)/sc,(y-cy)/sc]);}
+const TEMPL=[];SPELLS.forEach(s=>{const a=normalize(s.rune);TEMPL.push({id:s.id,p:a});TEMPL.push({id:s.id,p:normalize(s.rune.slice().reverse())});
+  if(s.id==='light')for(let k=0;k<8;k++){const a0=k*Math.PI/4;TEMPL.push({id:s.id,p:normalize(arc(0.5,0.5,0.45,a0,a0+Math.PI*2,40))});TEMPL.push({id:s.id,p:normalize(arc(0.5,0.5,0.45,a0+Math.PI*2,a0,40))});} // ein Kreis darf überall anfangen
+  if(s.id==='change')TEMPL.push({id:s.id,p:normalize(s.rune.map(([x,y])=>[1-x,y]))});});
+function recognize(pts){
+  if(!pts||pts.length<4)return null;let w=0;{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const [x,y] of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}w=Math.max(x1-x0,y1-y0);}
+  if(w<25)return null; // zu klein (Bildschirmpunkte)
+  const p=normalize(pts);if(!p)return null;let best=null,bd=1e9;
+  for(const T of TEMPL){let d=0;for(let i=0;i<NPTS;i++)d+=Math.hypot(p[i][0]-T.p[i][0],p[i][1]-T.p[i][1]);d/=NPTS;if(d<bd){bd=d;best=T.id;}}
+  return bd<0.24?best:null;
+}
+
+/* ---------- Spielstand ---------- */
+const KEY='zauberlehrling-v1';
+let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
+function fresh(){return {learned:[],xp:0,stars:{},rank:0};}
+let S=fresh();
+try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&Array.isArray(s.learned)){S=Object.assign(fresh(),s);S.learned=S.learned.filter(id=>S_BY[id]);}}catch(e){S=fresh();}
+function save(){try{store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const RANKS=[0,60,180,380,650,1000];
+const rankOf=xp=>{let r=0;RANKS.forEach((v,i)=>{if(xp>=v)r=i;});return r;};
+function addXp(n){S.xp+=n;const r=rankOf(S.xp);if(r>S.rank){S.rank=r;toast(t('rankUp',{r:t('r'+r)}),'#ffcf5a');sfx.fanfare();}}
+const starsTotal=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+
+/* ---------- Leinwand ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);}
+window.addEventListener('resize',resize);
+
+/* ---------- Zimmer und Dinge ---------- */
+// Plätze im Zimmer (Anteile der Breite/Höhe): Regal oben, Tisch in der Mitte, Boden unten
+const SLOTS=[[0.16,0.36],[0.33,0.36],[0.5,0.36],[0.67,0.36],[0.84,0.36],[0.22,0.62],[0.42,0.62],[0.62,0.62],[0.8,0.62]];
+let objs=[]; // {type,slot,done,anim}
+function setRoom(types){objs=types.map((ty,i)=>({type:ty,slot:i%SLOTS.length,done:false,anim:0,born:time}));}
+function pending(type){return objs.find(o=>!o.done&&o.type===type);}
+let parts=[],trails=[],time=0;
+function sparkle(x,y,col,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=40+Math.random()*160;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,life:0.6+Math.random()*0.6,col});}}
+function slotXY(o){const s=SLOTS[o.slot];return [s[0]*W,s[1]*H];}
+
+/* ---------- Ablauf ---------- */
+// mode: 'lesson' | 'exam' | 'play' | 'menu'
+let mode='menu',L=null,ex=null,playing=false;
+const OBJ_OF=Object.fromEntries(SPELLS.map(s=>[s.obj,s.id]));
+function say(html){$('bubble').innerHTML=html;}
+function startLesson(i){
+  const sp=SPELLS[i];mode='lesson';closeMenu();
+  L={i,sp,phase:'trace',left:3};setRoom([]);
+  say(t('teach',{s:t('s_'+sp.id),d:t('d_'+sp.id)}));updTask();
+}
+function lessonTask(){L.phase='task';setRoom(Array(4).fill(L.sp.obj));say(t('task',{o:t('o_'+L.sp.obj)}));updTask();}
+function lessonDone(){
+  const sp=L.sp;if(!S.learned.includes(sp.id)){S.learned.push(sp.id);}addXp(50);save();renderBook();
+  say(t('lessonDone',{s:t('s_'+sp.id)}));sfx.fanfare();L.phase='done';
+  setTimeout(()=>{if(mode==='lesson'&&L&&L.phase==='done')openMenu();},2600);
+}
+function startExam(n){
+  mode='exam';closeMenu();const known=SPELLS.slice(0,n*4).map(s=>s.obj);const list=[];for(let i=0;i<9;i++)list.push(known[i%known.length]);
+  list.sort(()=>Math.random()-0.5);setRoom(list);ex={n,time:75};say(t('examStart'));updTask();$('hTime').hidden=false;
+}
+function examEnd(win){
+  const n=ex.n;$('hTime').hidden=true;
+  if(win){const st=ex.time>40?3:ex.time>20?2:1;S.stars['e'+n]=Math.max(S.stars['e'+n]||0,st);addXp(40*st);save();say(t('examDone',{n:st}));sfx.fanfare();}
+  else{say(t('examTime'));sfx.no();}
+  ex=null;mode='examover';setTimeout(()=>{if(mode==='examover')openMenu();},2600);
+}
+function startPlay(){mode='play';closeMenu();const known=S.learned.map(id=>S_BY[id].obj);setRoom(Array.from({length:9},(_,i)=>known[i%known.length]));say(t('playHello'));updTask();}
+function updTask(){
+  const el=$('task');
+  if(mode==='lesson'&&L&&L.phase==='task'||mode==='exam'){const cnt={};objs.forEach(o=>{if(!o.done)cnt[o.type]=(cnt[o.type]||0)+1;});
+    const rows=Object.keys(cnt).map(k=>t('left',{o:t('o_'+k),n:cnt[k]}));el.innerHTML=rows.join('<br>');el.hidden=!rows.length;}
+  else el.hidden=true;
+  $('hMode').textContent=t(mode==='exam'||mode==='examover'?'mExam':mode==='play'?'mPlay':'mLesson');
+}
+
+/* ---------- Zaubern ---------- */
+function cast(id){
+  if(!playing||mode==='menu')return false;
+  const sp=S_BY[id];if(!sp)return false;
+  if(mode==='lesson'&&L){
+    if(L.phase==='trace'){if(id===L.sp.id){L.left--;sfx.chime(id);sparkle(W/2,H*0.45,sp.col,30);addXp(3);
+        if(L.left>0)say(t('trace',{n:L.left}));else lessonTask();return true;}
+      say(t('traceFail',{d:t('d_'+L.sp.id)}));sfx.no();return false;}
+    if(L.phase!=='task')return false;
+  }
+  if(mode!=='lesson'&&!S.learned.includes(id)&&!(mode==='exam')){toast(t('notYet',{s:t('s_'+id)}),'#ff8f80');sfx.no();return false;}
+  const o=pending(sp.obj);
+  if(!o){toast(t('wrong',{s:t('s_'+id)}),'#c9b8ea');sfx.poof();const [x,y]=[W/2,H/2];sparkle(x,y,'#c9b8ea',14);return false;}
+  o.done=true;o.anim=0;const [x,y]=slotXY(o);trails.push({x0:W*0.5,y0:H*1.02,x1:x,y1:y,col:sp.col,life:0.5});sparkle(x,y,sp.col,26);sfx.chime(id);addXp(5);
+  updTask();
+  if(mode==='lesson'&&!objs.some(q=>!q.done))setTimeout(lessonDone,700);
+  if(mode==='exam'&&!objs.some(q=>!q.done))setTimeout(()=>examEnd(true),600);
+  if(mode==='play'){setTimeout(()=>{const i=objs.indexOf(o);if(i>=0){objs[i]={type:o.type,slot:o.slot,done:false,anim:0,born:time};}},3500);}
+  save();return true;
+}
+
+/* ---------- Malen ---------- */
+let stroke=null,lastStroke=null,fade=0;
+cv.addEventListener('pointerdown',e=>{if(!playing||mode==='menu')return;audioInit();const r=cv.getBoundingClientRect();stroke=[[e.clientX-r.left,e.clientY-r.top]];try{cv.setPointerCapture(e.pointerId);}catch(_){} });
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const r=cv.getBoundingClientRect();const p=[e.clientX-r.left,e.clientY-r.top],q=stroke[stroke.length-1];if(Math.hypot(p[0]-q[0],p[1]-q[1])>2){stroke.push(p);if(Math.random()<0.5)parts.push({x:p[0],y:p[1],vx:(Math.random()-0.5)*30,vy:(Math.random()-0.5)*30,life:0.4,col:wandCol()});}});
+const endStroke=()=>{if(!stroke)return;const id=recognize(stroke);lastStroke={pts:stroke,ok:!!id};fade=0.6;stroke=null;
+  if(id)cast(id);else{toast(t('unknown'),'#c9b8ea');sfx.poof();if(mode==='lesson'&&L&&L.phase==='trace')say(t('traceFail',{d:t('d_'+L.sp.id)}));}};
+cv.addEventListener('pointerup',endStroke);cv.addEventListener('pointercancel',()=>{stroke=null;});
+const wandCol=()=>['#ffcf5a','#7fdcff','#ff8fe0','#b8ff7a','#ffffff','#ff6ad5'][S.rank]||'#ffcf5a';
+
+/* ---------- Zeichnen ---------- */
+function bg(){
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2e1f55');g.addColorStop(0.7,'#3b2766');g.addColorStop(0.7,'#5a3a2a');g.addColorStop(1,'#3a2418');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // Steine
+  ctx.strokeStyle='#ffffff10';ctx.lineWidth=1;const bh=H*0.06;for(let y=0;y<H*0.7;y+=bh){const off=(y/bh)%2?bh:0;for(let x=-off;x<W;x+=bh*2){ctx.strokeRect(x,y,bh*2,bh);}}
+  // Fenster mit Mond
+  const wx=W*0.82,wy=H*0.04,ww=W*0.12,wh=H*0.2;ctx.fillStyle='#120c2a';ctx.beginPath();ctx.moveTo(wx,wy+wh);ctx.lineTo(wx,wy+ww/2);ctx.arc(wx+ww/2,wy+ww/2,ww/2,Math.PI,0);ctx.lineTo(wx+ww,wy+wh);ctx.fill();
+  ctx.fillStyle='#fff3c0';ctx.beginPath();ctx.arc(wx+ww*0.62,wy+wh*0.42,ww*0.17,0,7);ctx.fill();ctx.fillStyle='#120c2a';ctx.beginPath();ctx.arc(wx+ww*0.55,wy+wh*0.38,ww*0.15,0,7);ctx.fill();
+  for(let i=0;i<6;i++){ctx.fillStyle='#ffffffa0';ctx.fillRect(wx+((i*37)%ww),wy+wh*0.2+((i*53)%(wh*0.7)),2,2);}
+  // Regal und Tisch
+  ctx.fillStyle='#6a4226';ctx.fillRect(W*0.06,H*0.4,W*0.88,H*0.025);ctx.fillStyle='#8a5a32';ctx.fillRect(W*0.12,H*0.66,W*0.76,H*0.04);ctx.fillRect(W*0.16,H*0.7,W*0.02,H*0.2);ctx.fillRect(W*0.82,H*0.7,W*0.02,H*0.2);
+  // Bücher oben links
+  ['#c8462c','#3f88e0','#5fbf3a','#ffcf5a','#b06aff'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(W*(0.03+i*0.018),H*0.12-((i%2)*6),W*0.015,H*0.12+((i%2)*6));});
+  ctx.fillStyle='#6a4226';ctx.fillRect(W*0.02,H*0.24,W*0.12,H*0.015);
+}
+function drawObj(o){
+  const [x,y]=slotXY(o),s=Math.min(W,H*1.4)/700,k=Math.min(1,o.anim);ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  const appear=Math.min(1,(time-o.born)*3);ctx.globalAlpha=appear;
+  const ty=o.type,done=o.done;
+  if(ty==='candle'){ctx.fillStyle='#f4ecd8';ctx.fillRect(-9,-40,18,40);ctx.fillStyle='#2a1f14';ctx.fillRect(-1,-46,2,7);
+    if(done){const f=1+Math.sin(time*20)*0.1;glow(0,-55,40*k,'#ffcf5a');ctx.fillStyle='#ffb347';ctx.beginPath();ctx.ellipse(0,-54,6*f,12*f,0,0,7);ctx.fill();ctx.fillStyle='#fff3a0';ctx.beginPath();ctx.ellipse(0,-52,3,6,0,0,7);ctx.fill();}}
+  else if(ty==='cauldron'){if(done){glow(0,8,50*k,'#ff8a3d');for(let i=-2;i<=2;i++){ctx.fillStyle=i%2?'#ffcf5a':'#ff6a2a';ctx.beginPath();ctx.ellipse(i*10,8-Math.abs(Math.sin(time*12+i))*8,5,10,0,0,7);ctx.fill();}}
+    ctx.fillStyle='#2a2a33';ctx.beginPath();ctx.arc(0,-18,30,0,Math.PI);ctx.fill();ctx.fillRect(-32,-22,64,6);
+    ctx.fillStyle=done?'#7be36a':'#3a5a3a';ctx.beginPath();ctx.ellipse(0,-19,28,5,0,0,7);ctx.fill();
+    if(done)for(let i=0;i<3;i++){const b=(time*1.5+i*0.33)%1;ctx.fillStyle='#b8ff9a';ctx.beginPath();ctx.arc(-12+i*12,-22-b*30,4*(1-b)+1,0,7);ctx.fill();}}
+  else if(ty==='feather'){const fy=done?-30*k-Math.sin(time*3)*8:0,rot=done?Math.sin(time*2)*0.4:-1.2;ctx.save();ctx.translate(0,fy-10);ctx.rotate(rot);
+    if(done)glow(0,0,30,'#a8e8ff');ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,0,8,26,0,0,7);ctx.fill();ctx.strokeStyle='#c9b8ea';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,30);ctx.stroke();ctx.restore();}
+  else if(ty==='water'){ctx.fillStyle='#8a6a52';ctx.beginPath();ctx.ellipse(0,0,36,12,0,0,7);ctx.fill();
+    ctx.fillStyle=done?'#d8f4ff':'#3f88e0';ctx.beginPath();ctx.ellipse(0,-3,30,8,0,0,7);ctx.fill();
+    if(done){ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-18+i*14,-8);ctx.lineTo(-10+i*14,2);ctx.stroke();}const kk=k;ctx.fillStyle='#e8faff';
+      [[-14,-10],[6,-14],[18,-8]].forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+5,b-16*kk);ctx.lineTo(a+10,b);ctx.fill();});}
+    else{ctx.strokeStyle='#7fb8e8';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(Math.sin(time*2)*6,-3,8,2,0,0,7);ctx.stroke();}}
+  else if(ty==='plant'){if(done&&o.anim<1.6){ctx.fillStyle='#c8d8e8';ctx.beginPath();ctx.ellipse(0,-90,30,12,0,0,7);ctx.ellipse(-14,-86,16,10,0,0,7);ctx.fill();ctx.fillStyle='#4fb3ff';for(let i=0;i<5;i++)ctx.fillRect(-20+i*10,-76+((time*120+i*13)%40),2,8);}
+    ctx.fillStyle='#b05a3a';ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.lineTo(22,-26);ctx.lineTo(-22,-26);ctx.fill();
+    const c=done?'#3faa4a':'#a89a5a',bend=done?0:0.6;ctx.strokeStyle=c;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-26);ctx.quadraticCurveTo(4,-45,14*bend+2,-58+bend*14);ctx.stroke();
+    ctx.fillStyle=c;[[-10,-40],[10,-48],[(14*bend+2),-58+bend*14]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(a,b,9,4,a<0?0.5:-0.5,0,7);ctx.fill();});}
+  else if(ty==='seed'){ctx.fillStyle='#b05a3a';ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(16,0);ctx.lineTo(20,-22);ctx.lineTo(-20,-22);ctx.fill();
+    const h=done?20+50*k:10;ctx.strokeStyle='#3faa4a';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(0,-22-h);ctx.stroke();
+    if(done&&k>0.5){const r=8+10*k;['#ff5a8a','#ffcf5a','#ff8fe0','#b06aff','#ff6a3d'].forEach((c,i)=>{const a=i/5*Math.PI*2+time*0.5;ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(Math.cos(a)*r*0.8,-22-h+Math.sin(a)*r*0.8,r*0.6,r*0.4,a,0,7);ctx.fill();});
+      ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(0,-22-h,r*0.4,0,7);ctx.fill();}
+    else{ctx.fillStyle='#3faa4a';ctx.beginPath();ctx.ellipse(-5,-30,6,3,0.5,0,7);ctx.ellipse(5,-31,6,3,-0.5,0,7);ctx.fill();}}
+  else if(ty==='chest'){ctx.fillStyle='#8a5a32';ctx.fillRect(-30,-30,60,30);ctx.fillStyle='#ffcf5a';ctx.fillRect(-30,-18,60,4);
+    ctx.save();ctx.translate(0,-30);ctx.rotate(done?-1.1*k:0);ctx.fillStyle='#a8743a';ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.lineTo(30,-12);ctx.quadraticCurveTo(0,-26,-30,-12);ctx.fill();ctx.restore();
+    if(done){glow(0,-34,40*k,'#ffcf5a');['#ff5a8a','#7fdcff','#7be36a'].forEach((c,i)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(-12+i*12,-32-Math.abs(Math.sin(time*3+i))*6,5,0,7);ctx.fill();});}
+    else{ctx.fillStyle='#ffcf5a';ctx.fillRect(-5,-34,10,10);}}
+  else if(ty==='frog'){if(!done||k<0.5){const sc=done?1-k*2:1;ctx.save();ctx.scale(sc,sc);const hop=Math.abs(Math.sin(time*3+o.slot))*4;ctx.translate(0,-hop);
+      ctx.fillStyle='#5fbf3a';ctx.beginPath();ctx.ellipse(0,-14,22,14,0,0,7);ctx.fill();[-9,9].forEach(a=>{ctx.fillStyle='#5fbf3a';ctx.beginPath();ctx.arc(a,-28,7,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(a,-28,4,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(a,-28,2,0,7);ctx.fill();});
+      ctx.strokeStyle='#2a6f2a';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-14,8,0.2,Math.PI-0.2);ctx.stroke();ctx.restore();}
+    else{const fl=Math.sin(time*14)*0.8,bx=Math.sin(time*1.3+o.slot)*30*(k-0.5),by=-40-(k-0.5)*40+Math.sin(time*2)*8;ctx.translate(bx,by);
+      ['#ff6ad5','#b06aff'].forEach((c,j)=>{ctx.fillStyle=c;[-1,1].forEach(sd=>{ctx.save();ctx.scale(sd*(0.4+Math.abs(fl)*0.6),1);ctx.beginPath();ctx.ellipse(12,j?8:-6,12-j*3,9-j*2,0.4,0,7);ctx.fill();ctx.restore();});});
+      ctx.fillStyle='#2a1f14';ctx.fillRect(-2,-12,4,24);}}
+  ctx.restore();
+}
+function glow(x,y,r,c){if(r<=1)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c+'90');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+function drawGuide(){
+  // goldenes Zeichen zum Nachmalen, in der Mitte
+  if(!(mode==='lesson'&&L&&L.phase==='trace'))return;
+  const sz=Math.min(W,H)*0.5,ox=W/2-sz/2,oy=H*0.44-sz/2,R=L.sp.rune.map(([x,y])=>[ox+x*sz,oy+y*sz]);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#ffcf5a40';ctx.lineWidth=Math.max(14,sz*0.08);ctx.beginPath();R.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+  ctx.setLineDash([2,14]);ctx.strokeStyle='#ffcf5a';ctx.lineWidth=4;ctx.beginPath();R.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.setLineDash([]);
+  // Startpunkt und wandernder Punkt
+  glow(R[0][0],R[0][1],26,'#ffcf5a');ctx.fillStyle='#ffcf5a';ctx.beginPath();ctx.arc(R[0][0],R[0][1],9,0,7);ctx.fill();
+  const pts=resample(R,60),k=Math.floor(((time*0.7)%1)*59);if(pts){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(pts[k][0],pts[k][1],6,0,7);ctx.fill();}
+  ctx.restore();
+}
+function drawStroke(pts,col,alpha){if(!pts||pts.length<2)return;ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor=col;ctx.shadowBlur=16;ctx.strokeStyle=col;ctx.lineWidth=6;
+  ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);bg();
+  for(const o of objs)drawObj(o);
+  drawGuide();
+  for(const tr of trails){ctx.save();ctx.globalAlpha=Math.max(0,tr.life*2);ctx.strokeStyle=tr.col;ctx.lineWidth=5;ctx.shadowColor=tr.col;ctx.shadowBlur=14;ctx.beginPath();ctx.moveTo(tr.x0,tr.y0);ctx.quadraticCurveTo((tr.x0+tr.x1)/2,Math.min(tr.y0,tr.y1)-80,tr.x1,tr.y1);ctx.stroke();ctx.restore();}
+  if(stroke)drawStroke(stroke,wandCol(),1);else if(lastStroke&&fade>0)drawStroke(lastStroke.pts,lastStroke.ok?wandCol():'#8a7ab0',fade/0.6);
+  for(const p of parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life*2));ctx.fillStyle=p.col;ctx.fillRect(p.x-2,p.y-2,4,4);}ctx.globalAlpha=1;
+  // HUD
+  $('hRank').textContent=t('rankPill',{r:t('r'+S.rank)});$('hXp').textContent=t('xp',{n:S.xp});if(ex)$('hTime').textContent=t('time',{s:Math.ceil(ex.time)});
+  $('sRank').textContent=t('r'+S.rank);$('sSpells').textContent=S.learned.length+'/'+SPELLS.length;$('sStars').textContent=starsTotal();
+}
+function update(dt){
+  time+=dt;resetArm=Math.max(0,resetArm-dt);if(resetArm<=0&&$('reset').textContent!==t('reset'))$('reset').textContent=t('reset');
+  for(const o of objs)if(o.done)o.anim+=dt*1.5;
+  for(const p of parts.slice()){p.life-=dt;p.vy+=120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)parts.splice(parts.indexOf(p),1);}
+  for(const tr of trails.slice()){tr.life-=dt;if(tr.life<=0)trails.splice(trails.indexOf(tr),1);}
+  fade=Math.max(0,fade-dt);
+  if(mode==='exam'&&ex){ex.time-=dt;if(ex.time<=0){ex.time=0;examEnd(false);}}
+}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;acc+=dt;let n=0;while(acc>=1/60&&n<6){update(1/60);acc-=1/60;n++;}if(n===6)acc=0;render();requestAnimationFrame(loop);}
+
+/* ---------- Menü, Zauberbuch ---------- */
+function runeIcon(c,sp,col){const g=c.getContext('2d'),s=c.width;g.clearRect(0,0,s,s);g.lineCap='round';g.lineJoin='round';g.strokeStyle=col||sp.col;g.lineWidth=s/14;g.beginPath();
+  sp.rune.forEach(([x,y],i)=>{const X=s*0.14+x*s*0.72,Y=s*0.14+y*s*0.72;i?g.lineTo(X,Y):g.moveTo(X,Y);});g.stroke();const [x0,y0]=sp.rune[0];g.fillStyle='#ffcf5a';g.beginPath();g.arc(s*0.14+x0*s*0.72,s*0.14+y0*s*0.72,s/12,0,7);g.fill();}
+function renderMenu(){
+  $('lessonCards').innerHTML=SPELLS.map((sp,i)=>{const open=i===0||S.learned.includes(SPELLS[i-1].id),done=S.learned.includes(sp.id);
+    return `<button type="button" class="card${done?' done':''}" data-lesson="${i}" ${open?'':'disabled'}><canvas width="104" height="104" data-rune="${i}"></canvas><span><b>${t('lesson',{n:i+1})}: ${t('s_'+sp.id)}</b>${open?t('d_'+sp.id):t('locked')}</span></button>`;}).join('');
+  const e1=SPELLS.slice(0,4).every(s=>S.learned.includes(s.id)),e2=SPELLS.every(s=>S.learned.includes(s.id));
+  $('moreCards').innerHTML=[[1,e1],[2,e2]].map(([n,ok])=>`<button type="button" class="card${S.stars['e'+n]?' done':''}" data-exam="${n}" ${ok?'':'disabled'}><span><b>📜 ${t('exam',{n})} ${'★'.repeat(S.stars['e'+n]||0)}</b>${ok?t('examDesc'):t('examLocked',{a:n===1?1:5,b:n===1?4:8})}</span></button>`).join('')+
+    `<button type="button" class="card" data-play="1" ${S.learned.length?'':'disabled'}><span><b>🧸 ${t('play')}</b>${t('playDesc')}</span></button>`;
+  document.querySelectorAll('#menu canvas[data-rune]').forEach(c=>runeIcon(c,SPELLS[+c.dataset.rune]));
+}
+function openMenu(){mode='menu';ex=null;$('hTime').hidden=true;renderMenu();$('menu').hidden=false;$('task').hidden=true;const f=$('menu').querySelector('button:not([disabled])');if(f)f.focus();}
+function closeMenu(){$('menu').hidden=true;}
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();
+  if(b.dataset.lesson!==undefined)startLesson(+b.dataset.lesson);else if(b.dataset.exam)startExam(+b.dataset.exam);else if(b.dataset.play)startPlay();});
+function renderBook(){
+  $('book').innerHTML=SPELLS.map((sp,i)=>`<button type="button" class="spell" data-show="${i}" ${S.learned.includes(sp.id)?'':'disabled'}><canvas width="80" height="80" data-book="${i}"></canvas>${t('s_'+sp.id)}</button>`).join('');
+  document.querySelectorAll('#book canvas').forEach(c=>{const sp=SPELLS[+c.dataset.book];runeIcon(c,sp,S.learned.includes(sp.id)?sp.col:'#5a4a80');});
+}
+$('book').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const sp=SPELLS[+b.dataset.show];say(t('bookShow',{s:'<b>'+t('s_'+sp.id)+'</b>',d:t('d_'+sp.id)}));});
+$('toMenu').addEventListener('click',()=>{if(playing)openMenu();});
+
+/* ---------- Ton ---------- */
+let actx=null,soundOn=true;
+function audioInit(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C)actx=new C();}if(actx&&actx.state==='suspended')actx.resume();}catch(e){actx=null;}}
+function tone(type,f1,f2,start,dur,vol){if(!actx||!soundOn)return;const t0=actx.currentTime+start,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+dur+0.05);}
+const NOTES={light:[784,988,1175],fire:[392,523,659],float:[659,880,1175],ice:[1319,1568,1976],rain:[523,587,659],grow:[440,554,659],open:[587,740,880],change:[784,1047,1319]};
+const sfx={chime(id){(NOTES[id]||[784,988,1175]).forEach((f,i)=>tone('sine',f,null,i*0.08,0.35,0.08));tone('triangle',2000,3000,0.2,0.2,0.03);},
+  poof(){tone('sine',400,150,0,0.25,0.06);},no(){tone('square',200,140,0,0.15,0.05);},
+  fanfare(){[523,659,784,1047,1319].forEach((f,i)=>tone('triangle',f,null,i*0.11,0.25,0.09));}};
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=t(soundOn?'soundOn':'soundOff');$('sound').setAttribute('aria-pressed',soundOn?'true':'false');});
+let resetArm=0;
+$('reset').addEventListener('click',()=>{if(resetArm<=0){resetArm=3;$('reset').textContent=t('resetSure');return;}S=fresh();save();renderBook();if(playing)openMenu();toast(t('resetDone'));resetArm=0;$('reset').textContent=t('reset');});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing)return;if(k==='escape')openMenu();if(k==='m')$('sound').click();});
+const toastBox=$('toasts');
+function toast(msg,c){const d=document.createElement('div');d.className='toast';d.style.setProperty('--c',c||'#ffcf5a');d.textContent=msg;toastBox.appendChild(d);while(toastBox.children.length>3)toastBox.firstChild.remove();setTimeout(()=>d.remove(),3200);}
+
+/* ---------- Start ---------- */
+$('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;playing=true;
+  const next=SPELLS.findIndex(s=>!S.learned.includes(s.id));if(next===0)startLesson(0);else openMenu();});
+resize();renderBook();say(t('intro').split('!')[0]+'!');
+window.__zl={get S(){return S},SPELLS,recognize,cast,startLesson,startExam,startPlay,openMenu,get mode(){return mode},get L(){return L},get objs(){return objs},get ex(){return ex},
+  runePoints:(id,size,ox,oy)=>S_BY[id].rune.map(([x,y])=>[(ox||100)+x*(size||200),(oy||100)+y*(size||200)]),tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);}};
+requestAnimationFrame(loop);
+})();
+</script>

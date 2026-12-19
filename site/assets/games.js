@@ -227,5 +227,22 @@ window.MW_GAMES = [
       de: 'Fantasy-Kämpfe mit Zaubern gegen Fantasiewesen. Kein Blut: Getroffene Monster zerplatzen in Glitzer, und wer besiegt wird, wacht im Schloss wieder auf.',
       en: 'Fantasy fights with spells against fantasy creatures. No blood: monsters burst into glitter, and if you are beaten you wake up in the castle.'
     }
+  },
+  {
+    slug: 'zauberlehrling',
+    fsk: 0,
+    added: '2026-12-18',
+    cover: 'games/zauberlehrling/cover.svg',
+    title: { de: 'Zauberlehrling', en: 'Wizard Apprentice' },
+    tagline: { de: 'Lerne Zauber, indem du magische Zeichen malst!', en: 'Learn spells by drawing magic signs!' },
+    desc: {
+      de: 'In der Zauberschule bringt dir Professorin Eule acht Zauber bei. Jeder Zauber hat ein magisches Zeichen, das du mit der Maus oder dem Finger malst: Ein Kreis zündet Kerzen an, ein Dach heizt den Zauberkessel, ein Strich nach oben lässt Federn schweben, ein Z friert Wasser ein, ein W lässt es regnen, ein S lässt Blumen wachsen, ein U öffnet Schatztruhen und ein Stern verwandelt Frösche in Schmetterlinge. Übe jedes Zeichen im Unterricht, besteh zwei Prüfungen gegen die Uhr, steig vom Neuling zum Erzmagier auf und zaubere im Spielzimmer nach Herzenslust.',
+      en: 'At the magic school Professor Owl teaches you eight spells. Every spell has a magic sign that you draw with the mouse or your finger: a circle lights candles, a roof heats the cauldron, a line upwards makes feathers float, a Z freezes water, a W makes it rain, an S makes flowers grow, a U opens treasure chests and a star turns frogs into butterflies. Practise every sign in class, pass two exams against the clock, rise from newcomer to archmage and cast to your heart’s content in the playroom.'
+    },
+    tags: { de: ['Zaubern', 'Malen', 'Lernen', 'Ton an'], en: ['Magic', 'Drawing', 'Learning', 'Sound on'] },
+    fskReason: {
+      de: 'Friedliches Zauberspiel ohne Kämpfe: Du zündest Kerzen an, lässt Blumen wachsen und verwandelst Frösche in Schmetterlinge.',
+      en: 'Peaceful magic game without fighting: you light candles, grow flowers and turn frogs into butterflies.'
+    }
   }
 ];
