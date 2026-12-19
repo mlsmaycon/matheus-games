@@ -525,10 +525,9 @@ def test_wizard_apprentice_draw_runes(page, lang):
 
 
 @pytest.mark.parametrize('lang', LANGS)
-def test_stranded_survive_and_escape(page, lang):
+def test_stranded_survive(page, lang):
     """Gestrandet: gather sticks, drink at the spring, eat, craft rope/axe/campfire; the fire keeps you warm at night,
-    away from it you get cold; an empty bar makes you faint (inventory lost, next morning); a raft rescues you and
-    an SOS fire brings a ship the next morning; progress is saved."""
+    away from it you get cold; an empty bar makes you faint (half of the things lost, next morning); saved."""
     page.set_storage(age=30)
     pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
     start_game(pg)
@@ -540,35 +539,57 @@ def test_stranded_survive_and_escape(page, lang):
         S.water = 20; o.drink = reach(x => x.k === 'spring', 2.5) && G.use() && S.water === 100;
         o.coco = reach(x => x.k === 'palm', 1.6) && G.use() && S.inv.coco === 1;
         S.food = 40; o.eat = G.eat('coco') && S.food > 40 && S.inv.coco === 0;
-        o.noRope = !G.craft(0);
+        o.noRope = !G.craftId('rope');
         S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40;
-        o.rope = G.craft(0) && S.inv.rope === 1 && S.inv.leaf === 37;
-        G.craft(0); o.axe = G.craft(1) && S.axe;
-        G.goTo(0, 14); o.fire = G.craft(3) && S.built.some(b => b.k === 'fire');
+        o.rope = G.craftId('rope') && S.inv.rope === 1 && S.inv.leaf === 37;
+        G.craftId('rope'); o.axe = G.craftId('axe') && S.axe;
+        o.noVillageYet = !G.craftId('house');
+        G.goTo(0, 30); o.fire = G.craftId('fire') && S.built.some(b => b.k === 'fire');
         const f = S.built.find(b => b.k === 'fire');
         S.time = G.DAY_LEN * 0.8; S.food = S.water = 100;
         G.goTo(f.x + 1.5, f.z); S.warm = 50; G.tick(2); o.warmFire = S.warm > 60;
         G.goTo(f.x + 12, f.z); S.warm = 50; G.tick(2); o.coldAway = S.warm < 50;
         S.inv.wood = 9; S.water = 0.01; const day = S.day; G.tick(0.1);
-        o.faint = S.inv.wood === 0 && S.day === day + 1 && S.water > 45;
+        o.faint = S.inv.wood === 4 && S.day === day + 1 && S.water > 45;
         o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).day === S.day;
-        S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40; S.inv.rope = 10;
-        o.raft = G.craft(6) && S.built.some(b => b.k === 'raft');
-        reach(x => x.k === 'raft', 1.5); G.use();
-        o.rescued = G.S.saved === 1;
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], r
-    pg.wait_for_timeout(1100)
-    assert pg.locator('#endScreen').is_visible()
-    pg.click('#again')
-    r = pg.evaluate("""() => { const G = window.__gs, S = G.S, o = {};
-        S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40;
-        o.sos = G.craft(5);
-        for (const t of G.things.filter(x => x.k === 'sos')) for (let a = 0; a < 6.3; a += 0.8) {
-            G.goTo(t.x + Math.cos(a) * 2, t.z + Math.sin(a) * 2); if (G.nearest() === t) break; }
-        o.lit = G.use() && S.sos; S.time = G.DAY_LEN * 0.9; S.food = S.water = S.warm = 100;
-        G.tick(G.DAY_LEN * 0.2); o.ship = G.S.saved === 2; return o; }""")
-    assert [k for k, v in r.items() if not v] == [], r
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_stranded_village_town_city(page, lang):
+    """Gestrandet: huts bring settlers each morning, enough people unlock village square -> village, market -> town,
+    town hall -> city; workplaces deliver every morning; the island grows every morning; there is no rescue/end."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const G = window.__gs, o = {};
+        const S = () => G.S, day = () => { S().time = (Math.floor(S().time / G.DAY_LEN) + 1) * G.DAY_LEN + 1; G.newDay(); };
+        Object.assign(S().inv, {wood: 2000, stone: 2000, leaf: 500, rope: 500, berry: 50});
+        o.noRaft = !G.RECIPES.some(r => r.id === 'raft' || r.id === 'sos');
+        const size0 = S().size, things0 = G.things.length;
+        G.goTo(0, 30); o.hut = G.craftId('hut'); G.goTo(12, 30); G.craftId('hut');
+        o.plazaNeedsPeople = !G.craftId('plaza');
+        day(); o.settlers = S().pop === 3 && G.villagers === 2; o.grew = S().size === size0 + G.GROW && G.things.length > things0;
+        G.goTo(-12, 30); o.village = G.craftId('plaza') && G.level() === 1;
+        let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { G.goTo(x, 18); if (!G.craftId(id)) o['no_' + id] = false; x += 9; }
+        const w0 = S().inv.wood; day(); o.lumber = S().inv.wood === w0 + 10;
+        o.marketNeedsPeople = S().pop < 12 ? !G.craftId('market') : true;
+        day(); day(); o.pop12 = S().pop >= 12;
+        G.goTo(24, 8); o.town = G.craftId('market') && G.level() === 2;
+        x = -36; for (const id of ['townhouse', 'townhouse', 'townhouse', 'bakery']) { G.goTo(x, -14); if (!G.craftId(id)) o['no_' + id] = false; x += 10; }
+        for (let i = 0; i < 6; i++) day(); o.pop30 = S().pop >= 30;
+        G.goTo(26, -26); o.city = G.craftId('townhall') && G.level() === 3;
+        G.goTo(-26, -34); o.tower = G.craftId('tower');
+        o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).built.some(b => b.k === 'townhall');
+        o.playing = G.playing && !document.getElementById('endScreen');
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    pg.reload()
+    pg.wait_for_timeout(1200)
+    assert pg.evaluate('window.__gs.level()') == 3
     assert not page.errors, page.errors
 
 

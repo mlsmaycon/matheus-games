@@ -234,15 +234,15 @@ window.MW_GAMES = [
     added: '2026-12-19',
     cover: 'games/gestrandet/cover.svg',
     title: { de: 'Gestrandet', en: 'Stranded' },
-    tagline: { de: 'Allein auf einer Insel – überlebe, bis du gerettet wirst!', en: 'Alone on an island – survive until you are rescued!' },
+    tagline: { de: 'Für immer auf einer riesigen Insel – überlebe und bau ein Dorf, eine Kleinstadt und eine Stadt!', en: 'Forever on a huge island – survive and build a village, a town and a city!' },
     desc: {
-      de: 'Ein 3D-Überlebensspiel: Nach einem Sturm wachst du allein am Strand einer Insel auf. Achte auf Hunger, Durst und Wärme. Sammle Äste, Steine und Palmblätter, pflück Beeren, hol Kokosnüsse und trink an der Quelle. Dreh Seile, bau eine Steinaxt und eine Angel, mach ein Lagerfeuer gegen die kalten Nächte und brat dir Fische. Mit einer Hütte schläfst du sicher durch die Nacht. Am Ende baust du ein Floß und segelst nach Hause – oder du zündest ein riesiges SOS-Feuer an, und am Morgen holt dich ein Schiff ab.',
-      en: 'A 3D survival game: after a storm you wake up alone on the beach of an island. Keep an eye on hunger, thirst and warmth. Collect sticks, stones and palm leaves, pick berries, get coconuts and drink at the spring. Twist ropes, make a stone axe and a fishing rod, build a campfire against the cold nights and grill fish. With a hut you sleep safely through the night. In the end you build a raft and sail home – or you light a huge SOS fire and a ship picks you up in the morning.'
+      de: 'Ein 3D-Überlebens- und Aufbauspiel: Nach einem Sturm wachst du am Strand einer riesigen Insel auf – und du bleibst für immer. Achte auf Hunger, Durst und Wärme, sammle Äste, Steine, Palmblätter, Beeren und Kokosnüsse, trink an der Quelle, bau eine Steinaxt, eine Angel und ein Lagerfeuer gegen die kalten Nächte. Baust du Hütten und Häuser, kommen andere Gestrandete und ziehen ein. Mit genug Einwohnern wird aus deinem Lager ein Dorf (Dorfplatz mit Maibaum), dann eine Kleinstadt (Marktplatz) und eine Stadt (Rathaus). Holzfäller, Steinbruch, Fischerhütte, Beerenfeld, Bäckerei und Seilerei bringen dir jeden Morgen Sachen, ein Hafen bringt mehr neue Bewohner, und in der Stadt baust du Hochhäuser, einen Park, einen Leuchtturm und ein Schloss. Jeden Morgen ist die Insel ein Stück größer, mit neuen Bäumen und Palmen.',
+      en: 'A 3D survival and building game: after a storm you wake up on the beach of a huge island – and you stay forever. Keep an eye on hunger, thirst and warmth, collect sticks, stones, palm leaves, berries and coconuts, drink at the spring, make a stone axe, a fishing rod and a campfire against the cold nights. When you build huts and houses, other castaways come and move in. With enough people your camp becomes a village (village square with a maypole), then a town (market square) and a city (town hall). Lumberjack, quarry, fisher hut, berry field, bakery and rope maker bring you things every morning, a harbour brings more new people, and in the city you build tower blocks, a park, a lighthouse and a castle. Every morning the island is a little bigger, with new trees and palms.'
     },
-    tags: { de: ['3D', 'Überleben', 'Insel', 'Ton an'], en: ['3D', 'Survival', 'Island', 'Sound on'] },
+    tags: { de: ['3D', 'Überleben', 'Aufbauen', 'Insel', 'Ton an'], en: ['3D', 'Survival', 'Building', 'Island', 'Sound on'] },
     fskReason: {
-      de: 'Friedliches Überlebensspiel ohne Monster und ohne Kämpfe. Wer Hunger, Durst oder Kälte nicht beachtet, wird nur ohnmächtig und wacht am Strand wieder auf.',
-      en: 'Peaceful survival game with no monsters and no fighting. Ignoring hunger, thirst or cold only makes you faint and wake up on the beach again.'
+      de: 'Friedliches Überlebensspiel ohne Monster und ohne Kämpfe. Wer Hunger, Durst oder Kälte nicht beachtet, wird nur ohnmächtig, verliert die Hälfte seiner Sachen und wacht wieder auf.',
+      en: 'Peaceful survival game with no monsters and no fighting. Ignoring hunger, thirst or cold only makes you faint, lose half of your things and wake up again.'
     }
   },
   {
