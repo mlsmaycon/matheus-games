@@ -60,6 +60,16 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
 .jobrow button{border:0;border-radius:10px;width:40px;height:40px;font-family:var(--display);font-weight:800;font-size:22px;color:#fff;background:var(--sea-dark);cursor:pointer}
 .jobrow button:disabled{background:#b6c6c4;cursor:default}
 #jobFree{font-weight:800}
+.board{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff8e6;border:2px solid #ffd98a;border-radius:16px;padding:12px;width:100%;max-width:620px}
+.board h3{margin:0;font-family:var(--display);color:var(--fire-dark);font-size:18px}
+.board .pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.board .pick button,#jobOpen{border:0;border-radius:10px;min-width:40px;height:40px;padding:0 12px;font-family:var(--display);font-weight:800;font-size:17px;color:#fff;background:var(--sea-dark);cursor:pointer}
+#jobOpen{background:var(--fire)}#jobOpen:disabled{background:#b6c6c4;cursor:default}
+.board input{width:150px;height:40px;border:2px solid #d4ece8;border-radius:10px;font:800 17px var(--display);text-align:center}
+#jobCard{font-family:var(--display);font-weight:800;font-size:17px;line-height:1.3;text-wrap:balance}
+#jobCard small{display:block;font-family:inherit;font-weight:600;font-size:13px;color:var(--muted)}
+#jobRoom{font-size:13px;color:var(--muted)}
+.jobrow.x{grid-template-columns:1fr auto auto auto auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:100%;max-width:860px}
 #craft h3{margin:6px 0 0;font-family:var(--display);color:var(--sea-dark);font-size:17px;width:100%;max-width:860px;text-align:left}
 .card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#fff;border:2px solid #d4ece8;border-radius:14px;padding:10px;text-align:left;min-width:0}
@@ -118,6 +128,13 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
     <div class="screen" id="jobs" hidden>
       <h2 data-t="jobsTitle">Jobs</h2>
       <p id="jobFree"></p>
+      <div class="board">
+        <h3 id="boardTitle"></h3>
+        <div class="pick"><button type="button" data-b="-1" aria-label="◀">◀</button><input id="jobNum" type="number" min="1" max="100000000" inputmode="numeric"><button type="button" data-b="1" aria-label="▶">▶</button><button type="button" data-b="r" id="jobDice">🎲</button></div>
+        <div id="jobCard"></div>
+        <button type="button" id="jobOpen"></button>
+        <span id="jobRoom"></span>
+      </div>
       <div id="jobList" style="display:contents"></div>
       <button class="go" id="jobsClose" type="button" data-t="craftClose">Weiterspielen</button>
     </div>
@@ -148,7 +165,7 @@ const TXT={
     title:'Gestrandet',sub:'Für immer auf einer riesigen Insel – überlebe und bau ein Dorf, eine Kleinstadt und eine Stadt!',statDay:'Tag',statPop:'Einwohner',statSize:'Insel',
     intro:'Nach einem Sturm wachst du am Strand einer riesigen Insel auf – und du bleibst für immer hier! Sammle Äste, Steine und Palmblätter, iss Beeren und Kokosnüsse, trink aus der Quelle und mach dir ein Lagerfeuer, denn nachts wird es kalt. Baust du Hütten, kommen andere Gestrandete zu dir. Aus deinem Lager wird ein Dorf, dann eine Kleinstadt und am Ende eine große Stadt. Im Berg wartet eine Höhle, und deine Bewohner bekommen Jobs. Und jeden Morgen ist die Insel ein Stück größer geworden!',
     go:'Los geht’s',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neue Insel',resetSure:'Wirklich? Nochmal klicken',craftBtn:'Bauen und Basteln · C',
-    help:'<b>Steuerung:</b> <b>WASD</b> / Pfeiltasten oder im Spielfeld ziehen. <b>E</b> oder <b>Leertaste</b> sammelt, trinkt, fällt Bäume oder angelt – je nachdem, wovor du stehst. <b>C</b> öffnet „Bauen und Basteln“, die Knöpfe unter dem Spielfeld essen. <b>M</b> schaltet den Ton um. Achte auf die drei Balken: 🍖 Hunger, 💧 Durst und 🔥 Wärme. Nachts wird es kalt – bleib am Feuer oder schlaf in einem Haus. Jedes Haus hat Betten: Morgens kommen neue Bewohner, wenn Betten frei sind. Werkstätten wie Holzfäller oder Steinbruch bringen dir jeden Morgen Sachen. Im Berg ist eine <b>Höhle</b>: Dort baust du eine Steinmine und ein Holzwerk. Mit <b>J</b> verteilst du die <b>Jobs</b>: Jede Werkstatt hat Plätze für Arbeiter, und nur mit Arbeitern bringt sie etwas. Mit genug Einwohnern baust du den Dorfplatz, dann den Marktplatz und das Rathaus.',
+    help:'<b>Steuerung:</b> <b>WASD</b> / Pfeiltasten oder im Spielfeld ziehen. <b>E</b> oder <b>Leertaste</b> sammelt, trinkt, fällt Bäume oder angelt – je nachdem, wovor du stehst. <b>C</b> öffnet „Bauen und Basteln“, die Knöpfe unter dem Spielfeld essen. <b>M</b> schaltet den Ton um. Achte auf die drei Balken: 🍖 Hunger, 💧 Durst und 🔥 Wärme. Nachts wird es kalt – bleib am Feuer oder schlaf in einem Haus. Jedes Haus hat Betten: Morgens kommen neue Bewohner, wenn Betten frei sind. Werkstätten wie Holzfäller oder Steinbruch bringen dir jeden Morgen Sachen. Im Berg ist eine <b>Höhle</b>: Dort baust du eine Steinmine und ein Holzwerk. Mit <b>J</b> verteilst du die <b>Jobs</b>: Jede Werkstatt hat Plätze für Arbeiter, und nur mit Arbeitern bringt sie etwas. In der <b>Jobbörse</b> gibt es 100.000.000 echte Stellen in 100 Berufen (Bäckerin, Feuerwehrmann, Ärztin …) – mit einem Jobhaus kannst du sie eröffnen, und die Arbeiter bringen dir ihren Lohn. Mit genug Einwohnern baust du den Dorfplatz, dann den Marktplatz und das Rathaus.',
     noload:'3D konnte nicht geladen werden.',
     day:'Tag {d} · {t}',dayT:'Tag',nightT:'Nacht',
     lvl0:'🏕️ Lager',lvl1:'🏡 Dorf',lvl2:'🏘️ Kleinstadt',lvl3:'🏙️ Stadt',
@@ -183,6 +200,10 @@ const TXT={
     jobsTitle:'Jobs',jobsBtn:'Jobs · J',jobFree:'Ohne Job: {n} Bewohner',jobNone:'Noch keine Jobs! Baue einen Holzfäller, einen Steinbruch, ein Beerenfeld – oder in der Höhle eine Steinmine oder ein Holzwerk.',
     jobLine:'{b}: +{p} {x} pro Arbeiter jeden Morgen',jobInfo:'{n} Jobs · je Arbeiter +{p} {x}',noFree:'Alle Bewohner haben schon einen Job.',jobFull:'Alle Jobs hier sind besetzt.',newJobs:'👷 {n} Bewohner haben einen neuen Job!',noWorkers:'Für Jobs brauchst du Bewohner – baue Häuser!',
     j_field:'🫐 Bauer',j_lumber:'🪓 Holzfäller',j_fisher:'🎣 Fischer',j_quarry:'🪨 Steinmetz',j_bakery:'🍞 Bäcker',j_workshop:'🪢 Seiler',j_mine:'⛏️ Bergmann',j_woodworks:'🍄 Pilzholzarbeiter',
+    boardTitle:'📋 Jobbörse: {n} echte Stellen in 100 Berufen',jobOpenB:'Job eröffnen',jobDiceT:'🎲 Zufall',jobCardInfo:'Lohn jeden Morgen: +{p} {x} pro Arbeiter · 2 Arbeitsplätze',
+    roomFree:'Freie Plätze im Jobhaus: {n}',roomNone:'Baue ein Jobhaus (C) – dann kannst du Jobs aus der Jobbörse eröffnen!',roomFull:'Alle Jobhäuser sind voll – baue noch ein Jobhaus!',
+    jobOpened:'📋 Neuer Job: {x}',jobAlready:'Diesen Job gibt es bei dir schon.',jobClose:'Job schließen',
+    c_jobhouse:'Jobhaus',cd_jobhouse:'Hier gibt es Stellen aus der Jobbörse – echte Berufe, 100.000.000 Stellen!',jh_info:'3 Jobs aus der Jobbörse',
     secCave:'⛰️ Höhle',onlyCave:'Nur in der Höhle',onlyOut:'Nur draußen auf der Insel',
     c_mine:'Steinmine',cd_mine:'Die Bergleute bauen tief im Berg Steine ab.',c_woodworks:'Holzwerk',cd_woodworks:'Die Arbeiter fällen Riesenpilze – das gibt Holz.',
     a_cave:'E: In die Höhle gehen',a_exit:'E: Aus der Höhle gehen',a_rock:'E: Stein abbauen',a_shroom:'E: Riesenpilz fällen',a_shroomNo:'Für Riesenpilze brauchst du eine Steinaxt',
@@ -193,7 +214,7 @@ const TXT={
     title:'Stranded',sub:'Forever on a huge island – survive and build a village, a town and a city!',statDay:'Day',statPop:'People',statSize:'Island',
     intro:'After a storm you wake up on the beach of a huge island – and you stay here forever! Collect sticks, stones and palm leaves, eat berries and coconuts, drink from the spring and make a campfire, because the nights get cold. When you build huts, other castaways come to live with you. Your camp becomes a village, then a town and finally a big city. There is a cave inside the mountain, and your people get jobs. And every morning the island has grown a little bigger!',
     go:'Let’s go',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'New island',resetSure:'Really? Click again',craftBtn:'Build and craft · C',
-    help:'<b>Controls:</b> <b>WASD</b> / arrow keys or drag on the playfield. <b>E</b> or <b>Space</b> collects, drinks, chops trees or fishes – depending on what you are standing at. <b>C</b> opens “Build and craft”, the buttons under the playfield eat. <b>M</b> toggles sound. Watch the three bars: 🍖 hunger, 💧 thirst and 🔥 warmth. At night it gets cold – stay by the fire or sleep in a house. Every house has beds: in the morning new people arrive if beds are free. Workplaces like the lumberjack or the quarry bring you things every morning. Inside the mountain there is a <b>cave</b>: there you build a stone mine and a woodworks. Press <b>J</b> to hand out <b>jobs</b>: every workplace has places for workers, and it only brings things with workers. With enough people you build the village square, then the market square and the town hall.',
+    help:'<b>Controls:</b> <b>WASD</b> / arrow keys or drag on the playfield. <b>E</b> or <b>Space</b> collects, drinks, chops trees or fishes – depending on what you are standing at. <b>C</b> opens “Build and craft”, the buttons under the playfield eat. <b>M</b> toggles sound. Watch the three bars: 🍖 hunger, 💧 thirst and 🔥 warmth. At night it gets cold – stay by the fire or sleep in a house. Every house has beds: in the morning new people arrive if beds are free. Workplaces like the lumberjack or the quarry bring you things every morning. Inside the mountain there is a <b>cave</b>: there you build a stone mine and a woodworks. Press <b>J</b> to hand out <b>jobs</b>: every workplace has places for workers, and it only brings things with workers. The <b>job board</b> has 100,000,000 real jobs in 100 professions (baker, firefighter, doctor …) – open them with a job house, and the workers bring you their pay. With enough people you build the village square, then the market square and the town hall.',
     noload:'3D could not be loaded.',
     day:'Day {d} · {t}',dayT:'Day',nightT:'Night',
     lvl0:'🏕️ Camp',lvl1:'🏡 Village',lvl2:'🏘️ Town',lvl3:'🏙️ City',
@@ -228,6 +249,10 @@ const TXT={
     jobsTitle:'Jobs',jobsBtn:'Jobs · J',jobFree:'Without a job: {n} people',jobNone:'No jobs yet! Build a lumberjack, a quarry, a berry field – or a stone mine or a woodworks in the cave.',
     jobLine:'{b}: +{p} {x} per worker every morning',jobInfo:'{n} jobs · per worker +{p} {x}',noFree:'All your people already have a job.',jobFull:'All jobs here are taken.',newJobs:'👷 {n} people have a new job!',noWorkers:'You need people for jobs – build houses!',
     j_field:'🫐 Farmer',j_lumber:'🪓 Lumberjack',j_fisher:'🎣 Fisher',j_quarry:'🪨 Stonemason',j_bakery:'🍞 Baker',j_workshop:'🪢 Rope maker',j_mine:'⛏️ Miner',j_woodworks:'🍄 Mushroom woodcutter',
+    boardTitle:'📋 Job board: {n} real jobs in 100 professions',jobOpenB:'Open this job',jobDiceT:'🎲 Random',jobCardInfo:'Pay every morning: +{p} {x} per worker · 2 places',
+    roomFree:'Free places in the job house: {n}',roomNone:'Build a job house (C) – then you can open jobs from the job board!',roomFull:'All job houses are full – build another job house!',
+    jobOpened:'📋 New job: {x}',jobAlready:'You already have this job.',jobClose:'Close job',
+    c_jobhouse:'Job house',cd_jobhouse:'Jobs from the job board – real professions, 100,000,000 jobs!',jh_info:'3 jobs from the job board',
     secCave:'⛰️ Cave',onlyCave:'Only in the cave',onlyOut:'Only outside on the island',
     c_mine:'Stone mine',cd_mine:'The miners dig stones deep inside the mountain.',c_woodworks:'Woodworks',cd_woodworks:'The workers chop giant mushrooms – that gives wood.',
     a_cave:'E: Go into the cave',a_exit:'E: Leave the cave',a_rock:'E: Mine stone',a_shroom:'E: Chop giant mushroom',a_shroomNo:'You need a stone axe for giant mushrooms',
@@ -252,6 +277,7 @@ const RECIPES=[
   {id:'hut',lvl:0,need:{wood:14,leaf:10,rope:2},r:2.4,cr:1.6,beds:2,sleep:1},
   {id:'mine',lvl:0,need:{wood:25,rope:4},r:2.8,cr:1.8,cave:1,job:['stone',6,3]},
   {id:'woodworks',lvl:0,need:{stone:20,rope:4},r:2.8,cr:1.8,cave:1,job:['wood',6,3]},
+  {id:'jobhouse',lvl:0,need:{wood:20,stone:10,rope:2},r:2.6,cr:1.7,board:3},
   {id:'plaza',lvl:0,need:{wood:20,stone:15},r:3.4,cr:0,up:1,pop:3,once:1},
   {id:'house',lvl:1,need:{wood:25,stone:10,rope:4},r:2.8,cr:2,beds:4,sleep:1},
   {id:'well',lvl:1,need:{stone:10,wood:6},r:1.6,cr:1.1,drink:1},
@@ -279,12 +305,12 @@ const SIZE0=55,GROW=3,SIZE_MAX=5e22; // Inselgröße (Halbmesser) am Anfang, Wac
 /* ---------- Spielstand ---------- */
 const KEY='gestrandet-v1';
 let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
-function freshRun(){const inv={};RES.forEach(r=>inv[r]=0);return {v:2,seed:(Math.random()*1e9)|0,inv,axe:false,rod:false,food:80,water:80,warm:100,time:DAY_LEN*0.25,day:1,size:SIZE0,pop:1,built:[],taken:{},tips:0,px:0,pz:0,best:1,jobs:{}};}
+function freshRun(){const inv={};RES.forEach(r=>inv[r]=0);return {v:2,seed:(Math.random()*1e9)|0,inv,axe:false,rod:false,food:80,water:80,warm:100,time:DAY_LEN*0.25,day:1,size:SIZE0,pop:1,built:[],taken:{},tips:0,px:0,pz:0,best:1,jobs:{},extra:[],board:1};}
 let S=freshRun();
 try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&s.inv&&typeof s.day==='number'){
   S=Object.assign(S,s);RES.forEach(r=>{if(typeof S.inv[r]!=='number')S.inv[r]=0;});
   if(S.v!==2){S.v=2;S.taken={};S.size=SIZE0;S.pop=1;delete S.sos;delete S.saved;} // alter Spielstand mit Rettung
-  S.built=(S.built||[]).filter(b=>BLD[b.k]);if(!S.jobs){S.jobs={};S.autoJobsLater=1;}}}catch(e){}
+  S.built=(S.built||[]).filter(b=>BLD[b.k]);if(!S.jobs){S.jobs={};S.autoJobsLater=1;}if(!Array.isArray(S.extra))S.extra=[];if(!(S.board>=1))S.board=1;}}catch(e){}
 function save(){try{store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const level=()=>S.built.some(b=>b.k==='townhall')?3:S.built.some(b=>b.k==='market')?2:S.built.some(b=>b.k==='plaza')?1:0;
 const bedsTotal=()=>1+S.built.reduce((n,b)=>n+(BLD[b.k].beds||0),0); // 1 = dein Schlafplatz unterm Sternenhimmel
@@ -498,6 +524,10 @@ function buildingMesh(k,g,o){
     add(part(G.box,'#8a6238',1.4,0.8,0.6,1.6,0.4,1.2));
     for(let i=0;i<4;i++){const l=part(G.cyl,i%2?'#efe6d4':'#e8c8b0',0.3,1.8,0.3,-1.9,0.3+(i>1?0.55:0),-0.5+(i%2)*0.6);l.rotation.x=Math.PI/2;g.add(l);}
     add(part(G.sph,'#e8324a',0.7,0.35,0.7,-1.9,0.4,1.4));break;
+  case 'jobhouse':add(part(G.box,'#ffd23f',3,2.2,2.6,0,1.1,0),roof('#e8324a',3.2,1.4,2.8,2.2),part(G.box,'#5a3a22',0.8,1.4,0.06,-0.7,0.7,1.32,false),
+    part(G.box,'#8a6238',1.4,1.1,0.08,0.75,1.25,1.36,false));
+    for(let i=0;i<6;i++)g.add(part(G.box,['#ffffff','#9fd6ff','#ff8ad8','#9be36a','#ffe680','#ffb070'][i],0.34,0.28,0.04,0.38+(i%3)*0.37,1.48-Math.floor(i/3)*0.4,1.42,false));
+    add(part(G.box,'#7a5230',0.1,2.4,0.1,2,1.2,1.2),part(G.box,'#4fb3ff',0.9,0.5,0.06,2.4,2.1,1.2,false));break;
   case 'castle':add(part(G.box,'#c8c0b0',10,3.2,10,0,1.6,0),part(G.box,'#d8d0c0',4.6,6,4.6,0,3,0),roof('#6a3ac8',4.8,2.6,4.8,6),part(G.box,'#3a2a1a',1.6,2.2,0.1,0,1.1,5.02,false));
     for(const [x,z] of [[-5,-5],[5,-5],[-5,5],[5,5]])add(part(G.cyl,'#d8d0c0',1.2,5,1.2,x,2.5,z),part(G.cone,'#6a3ac8',1.4,2.2,1.4,x,6.1,z),part(G.box,'#ffd23f',0.6,0.4,0.04,x+0.3,7.6,z,false),part(G.cyl,'#5a4a3a',0.04,1,0.04,x,7.4,z));
     for(let i=0;i<9;i++)add(part(G.box,'#c8c0b0',0.6,0.6,0.6,-4+i,3.5,5));break;
@@ -516,6 +546,7 @@ let vill=[],jobOrder=[];const SHIRTS=['#e8324a','#4fb3ff','#ffd23f','#7fc24a','#
 function syncVillagers(rebuild){
   if(rebuild){vill.forEach(v=>scene.remove(v.mesh));vill=[];}
   jobOrder=[];for(const k of JOBS)for(let i=0;i<Math.min(S.jobs[k]||0,jobSlots(k));i++)jobOrder.push(k);
+  for(const x of S.extra)for(let i=0;i<x.w;i++)jobOrder.push('x'+x.n);
   const want=Math.min(S.pop-1,40);
   while(vill.length>want)scene.remove(vill.pop().mesh);
   while(vill.length<want){const i=vill.length,g=new THREE.Group();
@@ -525,7 +556,7 @@ function syncVillagers(rebuild){
 }
 // Wer einen Job hat, ist bei seiner Werkstatt (auch in der Höhle), die anderen laufen durchs Dorf
 function pickSpot(job){
-  let list=job?S.built.filter(b=>b.k===job):S.built.filter(b=>b.x<CAVE.x-CAVE.r-10);
+  let list=job?S.built.filter(b=>b.k===(job[0]==='x'?'jobhouse':job)):S.built.filter(b=>b.x<CAVE.x-CAVE.r-10);
   if(!list.length)return {x:DOOR.x+Math.cos(DOOR_A)*4,z:DOOR.z+Math.sin(DOOR_A)*4};
   const b=list[(Math.random()*list.length)|0],a=Math.random()*Math.PI*2,r=BLD[b.k].r+1.2;return {x:b.x+Math.cos(a)*r,z:b.z+Math.sin(a)*r};
 }
@@ -538,12 +569,65 @@ function moveVillagers(dt){
   }
 }
 
+/* ---------- Jobbörse: 100.000.000 echte Stellen ----------
+   100 echte Berufe × 500 Orte (25 × 20) × 40 Straßen × 50 Hausnummern = 100.000.000 Stellen.
+   Jeder Beruf bringt jeden Morgen einen Lohn – in Sachen von der Insel. Format: Emoji|Beruf|Berufin (leer = +in)|English|Lohn */
+const JOB_N=100000000;
+const PROF=(`🥖|Bäcker||Baker|bread;🧑‍🍳|Koch|Köchin|Cook|bread;🎣|Fischer||Fisher|fish;🌲|Förster||Forester|wood;🪚|Schreiner||Carpenter|wood;🪵|Zimmermann|Zimmerin|Timber framer|wood;🪓|Holzfäller||Lumberjack|wood;🪨|Steinmetz||Stonemason|stone;🧱|Maurer||Bricklayer|stone;⛏️|Bergmann|Bergarbeiterin|Miner|stone;`+
+`🌷|Gärtner||Gardener|berry;🧑‍🌾|Bauer|Bäuerin|Farmer|berry;🍎|Obstbauer|Obstbäuerin|Fruit grower|coco;🐝|Imker||Beekeeper|berry;🪢|Seiler||Rope maker|rope;🧵|Schneider||Tailor|rope;🧶|Weber||Weaver|rope;🧺|Korbflechter||Basket maker|leaf;💐|Florist||Florist|leaf;🌿|Landschaftsgärtner||Landscape gardener|leaf;`+
+`🩺|Arzt|Ärztin|Doctor|bread;🏥|Krankenpfleger||Nurse|berry;🐾|Tierarzt|Tierärztin|Vet|fish;🦷|Zahnarzt|Zahnärztin|Dentist|coco;💊|Apotheker||Pharmacist|leaf;🧑‍🏫|Lehrer||Teacher|bread;🧸|Erzieher||Nursery teacher|berry;👮|Polizist||Police officer|bread;🧑‍🚒|Feuerwehrmann|Feuerwehrfrau|Firefighter|wood;🛟|Rettungsschwimmer||Lifeguard|fish;`+
+`🧑‍✈️|Pilot||Pilot|coco;⚓|Kapitän||Captain|fish;⛵|Matrose|Matrosin|Sailor|rope;🚌|Busfahrer||Bus driver|stone;🚂|Lokführer||Train driver|stone;📮|Postbote|Postbotin|Postal worker|rope;📦|Paketbote|Paketbotin|Parcel courier|wood;🔧|Mechaniker||Mechanic|stone;💡|Elektriker||Electrician|rope;🚰|Klempner||Plumber|stone;`+
+`🏠|Dachdecker||Roofer|wood;🎨|Maler||Painter|leaf;📐|Architekt||Architect|stone;⚙️|Ingenieur||Engineer|stone;💻|Programmierer||Programmer|bread;🔬|Wissenschaftler||Scientist|coco;🧑‍🚀|Astronaut||Astronaut|coco;🛠️|Erfinder||Inventor|rope;📚|Bibliothekar||Librarian|leaf;📖|Buchhändler||Bookseller|bread;`+
+`🛒|Verkäufer||Shop assistant|berry;💶|Kassierer||Cashier|bread;🎂|Konditor||Pastry chef|bread;🍦|Eisverkäufer||Ice cream seller|berry;🍽️|Kellner||Waiter|bread;🏨|Hotelfachmann|Hotelfachfrau|Hotel worker|coco;💇|Friseur||Hairdresser|coco;📷|Fotograf||Photographer|leaf;📰|Journalist||Journalist|leaf;🎵|Musiker||Musician|coco;`+
+`🎤|Sänger||Singer|berry;🎭|Schauspieler||Actor|coco;💃|Tänzer||Dancer|berry;🎪|Zirkusartist||Circus artist|coco;🎩|Zauberer|Zauberin|Magician|coco;🤡|Clown||Clown|berry;🏅|Sportler||Athlete|fish;⚽|Fußballtrainer||Football coach|bread;🏊|Schwimmlehrer||Swimming teacher|fish;🦒|Tierpfleger||Zookeeper|fish;`+
+`🐕|Hundetrainer||Dog trainer|fish;🐴|Reitlehrer||Riding instructor|berry;🐑|Schäfer||Shepherd|rope;🐠|Fischzüchter||Fish farmer|fish;🤿|Taucher||Diver|fish;🐋|Meeresbiologe|Meeresbiologin|Marine biologist|fish;🔦|Leuchtturmwärter||Lighthouse keeper|stone;⚓|Hafenarbeiter||Dock worker|wood;🛶|Bootsbauer||Boat builder|wood;🏗️|Kranführer||Crane operator|stone;`+
+`👷|Bauarbeiter||Builder|stone;🚧|Straßenbauer||Road builder|stone;♻️|Müllwerker||Waste collector|wood;🧹|Hausmeister||Caretaker|wood;🧽|Gebäudereiniger||Cleaner|leaf;⚒️|Schmied||Blacksmith|stone;💍|Goldschmied||Goldsmith|stone;⌚|Uhrmacher||Watchmaker|rope;🏺|Töpfer||Potter|stone;🔮|Glasbläser||Glassblower|stone;`+
+`🏛️|Bürgermeister||Mayor|bread;⚖️|Richter||Judge|bread;📜|Anwalt|Anwältin|Lawyer|coco;🏦|Bankkaufmann|Bankkauffrau|Bank clerk|coco;🗺️|Reiseführer||Tour guide|coco;🌦️|Meteorologe|Meteorologin|Meteorologist|leaf;🌋|Geologe|Geologin|Geologist|stone;🦴|Archäologe|Archäologin|Archaeologist|stone;🥕|Gemüsehändler||Greengrocer|berry;🥥|Plantagenarbeiter||Plantation worker|coco`)
+  .split(';').map(x=>{const [emo,m,f,en,res]=x.split('|');return {emo,m,f:f||m+'in',en,res};});
+const JW={
+  de:{stem:'Glitzer Nebel Sonnen Mond Kokos Muschel Krabben Sternen Wolken Regenbogen Donner Zucker Pilz Kristall Feuer Wellen Palmen Blubber Kicher Schnecken Drachen Silber Gold Bananen Schlummer',
+    suf:'hausen dorf berg bucht stadt heim felden bach see tal burg furt ingen strand wald insel hafen grund höhe kirchen',
+    street:'Hafenstraße Strandweg Palmenallee Muschelgasse Bergstraße Höhlenweg Marktplatz Rathausplatz Mühlenweg Brunnenstraße Leuchtturmweg Fischergasse Bäckerstraße Gartenweg Waldweg Wiesenweg Sonnenstraße Mondgasse Sternenweg Kokosallee Korallenweg Möwenstraße Delfinweg Krabbengasse Schulstraße Kirchweg Bahnhofstraße Lindenallee Rosenweg Tulpenstraße Ahornweg Birkenweg Kastanienallee Seestraße Uferweg Dünenweg Felsenweg Kristallgasse Pilzweg Regenbogenstraße'},
+  en:{stem:'Glitter Fog Sun Moon Coco Shell Crab Star Cloud Rainbow Thunder Sugar Mushroom Crystal Fire Wave Palm Bubble Giggle Snail Dragon Silver Gold Banana Slumber',
+    suf:'ton ville burg bay town ham field brook lake dale castle ford ing beach wood isle port mouth hill church',
+    street:'Harbour_Street Beach_Road Palm_Avenue Shell_Lane Hill_Street Cave_Road Market_Square Town_Hall_Square Mill_Lane Well_Street Lighthouse_Road Fisher_Lane Baker_Street Garden_Road Forest_Road Meadow_Lane Sun_Street Moon_Lane Star_Road Coconut_Avenue Coral_Road Seagull_Street Dolphin_Road Crab_Lane School_Street Church_Road Station_Road Lime_Avenue Rose_Lane Tulip_Street Maple_Road Birch_Lane Chestnut_Avenue Lake_Street Shore_Road Dune_Road Rock_Lane Crystal_Lane Mushroom_Road Rainbow_Street'}
+};
+for(const l in JW)for(const k in JW[l])JW[l][k]=JW[l][k].split(' ').map(w=>w.replace(/_/g,' '));
+JW.de.prof=PROF.map(p=>p.m);JW.en.prof=PROF.map(p=>p.en);
+function jobInfoN(n){
+  n=Math.max(1,Math.min(JOB_N,Math.floor(n)||1));const i=n-1,W=JW[LANG];
+  const P=PROF[i%100],town=Math.floor(i/100)%500,street=W.street[Math.floor(i/50000)%40],num=1+Math.floor(i/2000000);
+  const place=W.stem[town%25]+W.suf[Math.floor(town/25)];
+  const job=LANG==='en'?P.en:(Math.floor(i/100)%2?P.f:P.m);
+  const where=LANG==='en'?`${place}, ${num} ${street}`:`${place}, ${street} ${num}`;
+  const h=Math.imul(i,2654435761)>>>0;
+  return {n,name:`${job} · ${where}`,job,where,emo:P.emo,res:P.res,p:1+((h>>>9)%5)};
+}
+const NF0=new Intl.NumberFormat(LANG==='en'?'en-GB':'de-DE');
+const boardRoom=()=>S.built.filter(b=>b.k==='jobhouse').length*BLD.jobhouse.board-S.extra.length;
+function openBoardJob(n){
+  const J=jobInfoN(n);
+  if(S.extra.some(x=>x.n===J.n)){toast(t('jobAlready'),'#9fd6ff');sfx.no();return false;}
+  if(boardRoom()<=0){toast(S.built.some(b=>b.k==='jobhouse')?t('roomFull'):t('roomNone'),'#9fd6ff');sfx.no();return false;}
+  S.extra.push({n:J.n,w:0});toast(t('jobOpened',{x:J.emo+' '+J.name}),'#ffd23f');sfx.craft();
+  const nj=autoJobs();if(nj)toast(t('newJobs',{n:nj}),'#ffd23f');
+  save();syncVillagers(true);if(jobsOpen)renderJobs();return true;
+}
+function setExtra(i,d){
+  const x=S.extra[i];if(!x)return false;
+  if(d===0){S.extra.splice(i,1);}
+  else if(d>0){if(jobless()<=0){toast(S.pop<=1?t('noWorkers'):t('noFree'),'#9fd6ff');sfx.no();return false;}if(x.w>=2){toast(t('jobFull'),'#9fd6ff');sfx.no();return false;}x.w++;}
+  else{if(x.w<=0)return false;x.w--;}
+  sfx.pick();save();syncVillagers(true);if(jobsOpen)renderJobs();return true;
+}
+
 /* ---------- Jobs ---------- */
 const jobSlots=k=>S.built.filter(b=>b.k===k).length*BLD[k].job[2];
-const workers=()=>JOBS.reduce((n,k)=>n+(S.jobs[k]||0),0);
+const workers=()=>JOBS.reduce((n,k)=>n+(S.jobs[k]||0),0)+S.extra.reduce((n,x)=>n+x.w,0);
 const jobless=()=>Math.max(0,S.pop-1-workers()); // du selbst brauchst keinen Job
 function autoJobs(){ // Bewohner ohne Job nehmen freie Arbeitsplätze
   let n=0;for(const k of JOBS){while(jobless()>0&&(S.jobs[k]||0)<jobSlots(k)){S.jobs[k]=(S.jobs[k]||0)+1;n++;}}
+  for(const x of S.extra)while(jobless()>0&&x.w<2){x.w++;n++;}
   return n;
 }
 function setJob(k,d){
@@ -555,14 +639,27 @@ function setJob(k,d){
 let jobsOpen=false;
 function renderJobs(){
   $('jobFree').textContent=t('jobFree',{n:jobless()});
+  // Jobbörse
+  const J=jobInfoN(S.board),room=boardRoom(),hasHouse=S.built.some(b=>b.k==='jobhouse');
+  $('boardTitle').textContent=t('boardTitle',{n:NF0.format(JOB_N)});
+  if(document.activeElement!==$('jobNum'))$('jobNum').value=J.n;
+  $('jobCard').innerHTML=`${J.emo} ${J.job}<small>${J.where}<br>Nr. ${NF0.format(J.n)} · ${t('jobCardInfo',{p:J.p,x:t('r_'+J.res)})}</small>`;
+  $('jobOpen').textContent=t('jobOpenB');$('jobOpen').disabled=room<=0||S.extra.some(x=>x.n===J.n);$('jobDice').textContent=t('jobDiceT');
+  $('jobRoom').textContent=!hasHouse?t('roomNone'):room>0?t('roomFree',{n:room}):t('roomFull');
   const have=JOBS.filter(k=>jobSlots(k)>0);
-  $('jobList').innerHTML=have.length?have.map(k=>{const J=BLD[k].job,c=S.jobs[k]||0,m=jobSlots(k);
+  const extra=S.extra.map((x,i)=>{const X=jobInfoN(x.n);return `<div class="jobrow x"><div><b>${X.emo} ${X.job}</b><span>${X.where} · Nr. ${NF0.format(X.n)} · ${t('jobCardInfo',{p:X.p,x:t('r_'+X.res)})}</span></div><button type="button" data-x="${i}" data-d="-1" ${x.w>0?'':'disabled'} aria-label="−">−</button><strong>${x.w} / 2</strong><button type="button" data-x="${i}" data-d="1" ${x.w<2&&jobless()>0?'':'disabled'} aria-label="+">+</button><button type="button" data-x="${i}" data-d="0" aria-label="${t('jobClose')}" title="${t('jobClose')}">✖</button></div>`;}).join('');
+  $('jobList').innerHTML=(have.length||extra)?extra+have.map(k=>{const J=BLD[k].job,c=S.jobs[k]||0,m=jobSlots(k);
     return `<div class="jobrow"><div><b>${t('j_'+k)}</b><span>${t('jobLine',{b:cap(t('c_'+k)),p:J[1],x:t('r_'+J[0])})}</span></div><button type="button" data-j="${k}" data-d="-1" ${c>0?'':'disabled'} aria-label="−">−</button><strong>${c} / ${m}</strong><button type="button" data-j="${k}" data-d="1" ${c<m&&jobless()>0?'':'disabled'} aria-label="+">+</button></div>`;}).join('')
     :`<p>${t('jobNone')}</p>`;
 }
+function boardGo(n){S.board=Math.max(1,Math.min(JOB_N,Math.floor(n)||1));renderJobs();}
 function openJobs(){if(craftOpen)closeCraft();jobsOpen=true;renderJobs();$('jobs').hidden=false;$('jobsClose').focus();}
 function closeJobs(){jobsOpen=false;$('jobs').hidden=true;}
-$('jobList').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audioInit();setJob(b.dataset.j,+b.dataset.d);}});
+$('jobList').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audioInit();if(b.dataset.x!==undefined)setExtra(+b.dataset.x,+b.dataset.d);else setJob(b.dataset.j,+b.dataset.d);}});
+document.querySelector('.board .pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioInit();sfx.pick();
+  const d=b.dataset.b;boardGo(d==='r'?1+Math.floor(Math.random()*JOB_N):d==='1'?(S.board>=JOB_N?1:S.board+1):(S.board<=1?JOB_N:S.board-1));});
+$('jobNum').addEventListener('change',()=>boardGo(+$('jobNum').value));
+$('jobOpen').addEventListener('click',()=>{audioInit();openBoardJob(S.board);});
 $('jobsClose').addEventListener('click',closeJobs);$('jobsBtn').addEventListener('click',()=>{if(!playing)return;jobsOpen?closeJobs():openJobs();});
 
 /* ---------- Spieler ---------- */
@@ -625,7 +722,7 @@ function renderCraft(){
   for(const [h,f] of SECS){
     html+=`<h3>${t(h)}</h3><div class="grid">`;
     RECIPES.forEach((r,i)=>{if(!f(r))return;const st=recipeState(r),list=Object.keys(r.need).map(k=>r.need[k]+' '+t('r_'+k)).join(', ');
-      const info=[];if(r.beds)info.push(t('beds',{n:r.beds}));if(r.job)info.push(t('jobInfo',{n:r.job[2],p:r.job[1],x:t('r_'+r.job[0])}));if(r.once&&!r.up)info.push(t('onlyOnce'));
+      const info=[];if(r.beds)info.push(t('beds',{n:r.beds}));if(r.board)info.push(t('jh_info'));if(r.job)info.push(t('jobInfo',{n:r.job[2],p:r.job[1],x:t('r_'+r.job[0])}));if(r.once&&!r.up)info.push(t('onlyOnce'));
       const warn=st.locked?t('from',{x:t('lvl'+r.lvl)}):st.wrong?t(st.wrong):st.lowPop?t('needPop',{n:r.pop,p:S.pop}):'';
       html+=`<div class="card${st.locked?' locked':''}"><b>${cap(t('c_'+r.id))}</b><span>${t('cd_'+r.id)}</span>${info.length?`<span>${info.join(' · ')}</span>`:''}<span>${t('needs',{list})}</span>${warn?`<em>${warn}</em>`:''}<button type="button" data-i="${i}" ${st.ok?'':'disabled'}>${st.owned?t('have'):t('make')}</button></div>`;});
     html+='</div>';
@@ -724,6 +821,7 @@ function newDay(){
   const grew=S.size<SIZE_MAX;if(grew)S.size=Math.min(SIZE_MAX,S.size+GROW);
   for(const id in S.taken)if(!id.startsWith('tree')&&S.taken[id]<S.day)delete S.taken[id];
   const got={};for(const k of JOBS){const n=Math.min(S.jobs[k]||0,jobSlots(k)),J=BLD[k].job;if(n>0)got[J[0]]=(got[J[0]]||0)+n*J[1];}
+  for(const x of S.extra)if(x.w>0){const X=jobInfoN(x.n);got[X.res]=(got[X.res]||0)+x.w*X.p;}
   const gl=Object.keys(got);if(gl.length){gl.forEach(k=>S.inv[k]=(S.inv[k]||0)+got[k]);setTimeout(()=>toast(t('brought',{list:gl.map(k=>'+'+got[k]+' '+t('r_'+k)).join(', ')}),'#9be36a'),900);}
   const free=bedsTotal()-S.pop;
   if(free>0){const boats=S.built.reduce((n,b)=>n+(BLD[b.k].boats||0),0),n=Math.min(free,2+level()+boats);S.pop+=n;sfx.horn();setTimeout(()=>toast(n===1?t('settler1'):t('settlers',{n}),'#4fb3ff'),1800);}
@@ -742,7 +840,7 @@ function faint(){
 
 /* ---------- Eingabe ---------- */
 const keys={};let playing=false;
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing)return;
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing)return;if(e.target&&e.target.tagName==='INPUT'){if(k==='escape')e.target.blur();return;}
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&!craftOpen&&!jobsOpen)e.preventDefault();
   keys[k]=true;
   if(k==='escape'){if(craftOpen)closeCraft();if(jobsOpen)closeJobs();}
@@ -832,7 +930,7 @@ function render(){
   for(const b of S.built){if(b===(o&&o.b))continue;if(Math.abs(b.x-player.x)<14&&Math.abs(b.z-player.z)<14)lab(cap(t('c_'+b.k)),b.x,b.k==='tower'?11.8:b.k==='townhall'?9.8:b.k==='lighthouse'?11.4:b.k==='castle'?9:b.k==='plaza'?7.4:3.6,b.z,'#ffffff');}
   if(Math.hypot(SPRING.x-player.x,SPRING.z-player.z)<12)lab(t('b_spring'),SPRING.x,1.6,SPRING.z,'#9fd6ff');
   if(!(o&&o.k==='cave')&&Math.hypot(DOOR.x-player.x,DOOR.z-player.z)<16)lab('⛰️ '+t('b_cave'),DOOR.x,3.6,DOOR.z,'#ffd23f');
-  for(const v of vill)if(v.job&&Math.abs(v.x-player.x)<7&&Math.abs(v.z-player.z)<7)lab(t('j_'+v.job).split(' ')[0],v.x,1.95,v.z);
+  for(const v of vill)if(v.job&&Math.abs(v.x-player.x)<7&&Math.abs(v.z-player.z)<7)lab(v.job[0]==='x'?jobInfoN(+v.job.slice(1)).emo:t('j_'+v.job).split(' ')[0],v.x,1.95,v.z);
   for(let i=used;i<pool.length;i++)pool[i].style.display='none';
   const ab=$('act'),showA=a&&!INFO.includes(a);ab.hidden=!showA;if(showA){const txt=t(a).replace(/^E: /,'');if(ab.textContent!==txt)ab.textContent=txt;}
   [['nFood',S.food],['nWater',S.water],['nWarm',S.warm]].forEach(([id,v])=>{const el=$(id);el.querySelector('b').style.width=v+'%';el.classList.toggle('low',v<20);});
@@ -847,7 +945,7 @@ $('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;p
 if(S.autoJobsLater){delete S.autoJobsLater;autoJobs();}
 buildIsland();renderQuick();resize();
 window.__gs={get S(){return S},player,get things(){return things},use,craft,craftId,eat,nearest,RECIPES,BLD,SPRING,level,newDay,faint,
-  SIZE_MAX,fmtSize,refreshNature,inCave,CAVE,DOOR,setJob,autoJobs,jobless,jobSlots,openJobs,goCave,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
+  SIZE_MAX,fmtSize,refreshNature,jobInfoN,openBoardJob,setExtra,boardGo,JOB_N,JW,inCave,CAVE,DOOR,setJob,autoJobs,jobless,jobSlots,openJobs,goCave,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
 requestAnimationFrame(loop);
 })();
 </script>

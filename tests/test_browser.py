@@ -568,22 +568,24 @@ def test_stranded_village_town_city(page, lang):
     pg.wait_for_timeout(300)
     r = pg.evaluate("""() => { const G = window.__gs, o = {};
         const S = () => G.S, day = () => { S().time = (Math.floor(S().time / G.DAY_LEN) + 1) * G.DAY_LEN + 1; G.newDay(); };
+        const place = (id, x, z) => { for (const [dx, dz] of [[0, 0], [0, 8], [8, 0], [-8, 0], [0, -8], [8, 8], [-8, -8], [14, 0], [0, 14]]) {
+            G.goTo(x + dx, z + dz); if (G.craftId(id)) return true; } return false; };
         Object.assign(S().inv, {wood: 2000, stone: 2000, leaf: 500, rope: 500, berry: 50});
         o.noRaft = !G.RECIPES.some(r => r.id === 'raft' || r.id === 'sos');
         const size0 = S().size, things0 = G.things.length;
         G.goTo(0, 30); o.hut = G.craftId('hut'); G.goTo(12, 30); G.craftId('hut');
         o.plazaNeedsPeople = !G.craftId('plaza');
         day(); o.settlers = S().pop === 3 && G.villagers === 2; o.grew = S().size === size0 + G.GROW;
-        G.goTo(-12, 30); o.village = G.craftId('plaza') && G.level() === 1;
-        let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { G.goTo(x, -26); if (!G.craftId(id)) o['no_' + id] = false; x += 9; }
+        o.village = place('plaza', -12, 30) && G.level() === 1;
+        let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { if (!place(id, x, -26)) o['no_' + id] = false; x += 9; }
         const w0 = S().inv.wood; day(); o.lumber = S().inv.wood === w0 + 10;
         o.marketNeedsPeople = S().pop < 12 ? !G.craftId('market') : true;
         day(); day(); o.pop12 = S().pop >= 12;
-        G.goTo(24, 8); o.town = G.craftId('market') && G.level() === 2;
-        x = -36; for (const id of ['townhouse', 'townhouse', 'townhouse', 'bakery']) { G.goTo(x, -14); if (!G.craftId(id)) o['no_' + id] = false; x += 10; }
+        o.town = place('market', 24, 8) && G.level() === 2;
+        x = -36; for (const id of ['townhouse', 'townhouse', 'townhouse', 'bakery']) { if (!place(id, x, -14)) o['no_' + id] = false; x += 10; }
         for (let i = 0; i < 6; i++) day(); o.pop30 = S().pop >= 30;
-        G.goTo(26, -26); o.city = G.craftId('townhall') && G.level() === 3;
-        G.goTo(-26, -34); o.tower = G.craftId('tower');
+        o.city = place('townhall', 26, -26) && G.level() === 3;
+        o.tower = place('tower', -26, -40);
         o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).built.some(b => b.k === 'townhall');
         o.playing = G.playing && !document.getElementById('endScreen');
         // the island keeps growing up to 100000000000000000000000 m; nature appears around you wherever you walk
@@ -641,6 +643,54 @@ def test_stranded_cave_and_jobs(page, lang):
         o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).jobs.woodworks === G.S.jobs.woodworks;
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], str(r)
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_stranded_job_board(page, lang):
+    """Gestrandet: the job board has exactly 100,000,000 real job places (100 real professions x 500 towns x 40 streets
+    x 50 house numbers, all words unique);
+    a job house holds 3 of them, settlers take their places and they deliver every morning; browse with the board."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const G = window.__gs, o = {}, S = () => G.S;
+        const day = () => { S().time = (Math.floor(S().time / G.DAY_LEN) + 1) * G.DAY_LEN + 1; G.newDay(); };
+        o.count = G.JOB_N === 100000000;
+        o.words = Object.values(G.JW).every(w => [['prof', 100], ['stem', 25], ['suf', 20], ['street', 40]].every(([k, n]) =>
+            w[k].length === n && new Set(w[k]).size === n));
+        o.real = G.jobInfoN(1).job === (document.documentElement.lang.startsWith('en') ? 'Baker' : 'Bäcker');
+        o.unique = (() => { const m = new Map(); for (let i = 0; i < 20000; i++) { const n = 1 + Math.floor(Math.random() * 1e8),
+            k = G.jobInfoN(n).name; if (m.has(k) && m.get(k) !== n) return false; m.set(k, n); } return true; })();
+        o.first = G.jobInfoN(1).name !== G.jobInfoN(2).name && G.jobInfoN(100000000).name !== G.jobInfoN(99999999).name;
+        o.ok = Array.from({length: 3000}, () => G.jobInfoN(1 + Math.floor(Math.random() * 1e8)))
+            .every(J => !/undefined/.test(J.name) && J.emo && J.res && J.p >= 1 && J.p <= 5);
+        Object.assign(S().inv, {wood: 500, stone: 500, leaf: 200, rope: 100});
+        o.needsHouse = !G.openBoardJob(5);
+        G.goTo(0, 30); G.craftId('hut'); G.goTo(12, 30); G.craftId('hut'); G.goTo(-12, 30); o.house = G.craftId('jobhouse');
+        o.open = G.openBoardJob(12345678); o.noTwice = !G.openBoardJob(12345678);
+        G.openBoardJob(1); G.openBoardJob(99); o.full = !G.openBoardJob(7);
+        day(); o.workers = S().extra[0].w === 2;
+        const X = G.jobInfoN(12345678), before = S().inv[X.res]; day();
+        o.delivers = S().inv[X.res] - before >= 2 * X.p;
+        o.close = G.setExtra(2, 0) && S().extra.length === 2;
+        o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).extra.length === 2;
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    pg.wait_for_timeout(900)
+    pg.keyboard.press('j')
+    assert '100' in pg.locator('#boardTitle').inner_text()
+    pg.fill('#jobNum', '4242')
+    pg.locator('#jobNum').dispatch_event('change')
+    assert pg.evaluate('window.__gs.S.board') == 4242
+    pg.locator('.board button[data-b="1"]').click()
+    assert pg.evaluate('window.__gs.S.board') == 4243
+    job = pg.evaluate('window.__gs.jobInfoN(4243)')
+    card = pg.locator('#jobCard').inner_text()
+    assert job['job'] in card and job['where'] in card
+    pg.locator('#jobOpen').click()
+    assert pg.evaluate('window.__gs.S.extra.some(x => x.n === 4243)')
     assert not page.errors, page.errors
 
 
