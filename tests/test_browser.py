@@ -622,15 +622,15 @@ def test_squishy_pick_and_squish(page, lang):
 
 
 def test_squishy_dice_makes_a_new_saved_squishy(page):
-    """Squishy-Spaß: the dice makes a surprise squishy; its number is saved so it comes back after a reload."""
+    """Squishy-Spaß: the dice makes a surprise squishy; its number is saved so it comes back after a reload (no name label is shown)."""
     page.set_storage(age=30)
     pg = page.goto('games/squishy/de/index.html', 1200)
     pg.click('.sq.dice')
     pg.wait_for_timeout(300)
     saved = pg.evaluate("JSON.parse(localStorage.getItem('squishy-v1'))")
     assert saved['pick'] == 'random' and saved['seed'] > 0
-    assert ('#' + str(saved['seed'])) in pg.inner_text('#sqName')
+    assert pg.evaluate("document.getElementById('stage').dataset.seed") == str(saved['seed'])
     pg.reload()
     pg.wait_for_timeout(1200)
-    assert ('#' + str(saved['seed'])) in pg.inner_text('#sqName')
+    assert pg.evaluate("document.getElementById('stage').dataset.seed") == str(saved['seed'])
     assert not page.errors, page.errors

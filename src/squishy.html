@@ -26,12 +26,11 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
 .sq span { font-size: max(20px, 2.9cqw); line-height: 1; }
 .sq.dice { background: linear-gradient(#fff6c2, #ffd166); }
 #types { flex-wrap: wrap; justify-content: center; }
-#sqName { position: absolute; top: 1.4cqw; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.8); color: #8a2f6a; border-radius: 1.8cqw; padding: 0.7cqw 2cqw; font-size: max(14px, 2.3cqw); white-space: nowrap; }
 .sq.on { border-color: #ff4d9d; background: #fff; }
 .col { flex: none; width: max(26px, 3.6cqw); height: max(26px, 3.6cqw); border-radius: 50%; border: 0.3cqw solid #fff; cursor: pointer; box-shadow: 0 0.2cqw 0.6cqw rgba(0, 0, 0, 0.2); }
 .col.on { outline: 0.35cqw solid #ff4d9d; outline-offset: 0.2cqw; }
 .col.orig { background: conic-gradient(#ff6b8b, #ffd166, #6bdb6b, #4dabff, #c56cf0, #ff6b8b); }
-@container (max-width: 700px) { #types { flex-wrap: nowrap; justify-content: flex-start; } #hint { top: 12cqw; } #sqName { top: auto; bottom: 30cqw; } }
+@container (max-width: 700px) { #types { flex-wrap: nowrap; justify-content: flex-start; } #hint { top: 12cqw; } }
 </style>
 
 <div class="app">
@@ -42,7 +41,6 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
   <div id="stage">
     <div class="hud">
       <div id="count"><span data-t="squished">Gequetscht:</span> <b id="cnt">0</b></div>
-      <div id="sqName"></div>
       <div id="hint" data-t="hint">Drück auf das Squishy!</div>
     </div>
     <div class="picker">
@@ -401,7 +399,6 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     horn.visible = id === 'unicorn'; stem.visible = id === 'peach' || id === 'avocado';
     hornIdx = nearestVertex(V(0, 0.9, 0.42).normalize()); stemIdx = nearestVertex(V(0, 1, 0));
     cur = id; squeeze = 0; wobble = 0.12;
-    $('sqName').textContent = (def ? def.emoji + ' ' + t('names')[id] : '🎲 ' + t('surprise') + ' #' + seed);
   }
 
   // ---------- squishing ----------
@@ -567,7 +564,7 @@ h1 small { display: block; font-size: 14px; color: #f2d9ec; text-shadow: none; m
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     update(dt);
     renderer.render(scene, camera);
-    stage.dataset.count = total; stage.dataset.pick = pick; stage.dataset.pressed = presses.size;
+    stage.dataset.count = total; stage.dataset.pick = pick; stage.dataset.seed = seed; stage.dataset.pressed = presses.size;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
