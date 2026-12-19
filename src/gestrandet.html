@@ -163,7 +163,7 @@ const TXT={
     c_castle:'Schloss',cd_castle:'Das Schloss für die Königin oder den König der Insel – dich!',
     night:'Die Sonne geht unter – es wird kalt!',morning:'Guten Morgen! Tag {d}',cold:'Dir ist kalt! Geh ans Feuer.',hungry:'Du hast Hunger!',thirsty:'Du hast Durst!',
     faint:'Du bist ohnmächtig geworden … und wachst wieder auf. Die Hälfte deiner Sachen ist weg.',slept:'Du hast gut geschlafen.',
-    grew:'🏝️ Die Insel ist über Nacht gewachsen! Jetzt {m} m groß.',settlers:'🚣 {n} neue Bewohner sind angekommen!',settler1:'🚣 Ein neuer Bewohner ist angekommen!',noBeds:'Baue Häuser – dann kommen neue Bewohner!',
+    grew:'🏝️ Die Insel ist über Nacht gewachsen! Jetzt {m} groß.',settlers:'🚣 {n} neue Bewohner sind angekommen!',settler1:'🚣 Ein neuer Bewohner ist angekommen!',noBeds:'Baue Häuser – dann kommen neue Bewohner!',
     brought:'Deine Bewohner bringen: {list}',
     levelUp1:'🎉 Dein Lager ist jetzt ein Dorf!',levelUp2:'🎉 Dein Dorf ist jetzt eine Kleinstadt!',levelUp3:'🎉 Deine Kleinstadt ist jetzt eine Stadt!',
     resetDone:'Neue Insel!',tip1:'Sammle Äste (E) und trink an der Quelle!',tip2:'Mit C baust du ein Lagerfeuer – bevor es Nacht wird!',tip3:'Bau eine Hütte – dann kommen andere Gestrandete zu dir!'
@@ -201,7 +201,7 @@ const TXT={
     c_castle:'Castle',cd_castle:'The castle for the queen or king of the island – you!',
     night:'The sun is setting – it is getting cold!',morning:'Good morning! Day {d}',cold:'You are cold! Go to the fire.',hungry:'You are hungry!',thirsty:'You are thirsty!',
     faint:'You fainted … and wake up again. Half of your things are gone.',slept:'You slept well.',
-    grew:'🏝️ The island grew overnight! Now it is {m} m big.',settlers:'🚣 {n} new people have arrived!',settler1:'🚣 A new person has arrived!',noBeds:'Build houses – then new people will come!',
+    grew:'🏝️ The island grew overnight! Now it is {m} big.',settlers:'🚣 {n} new people have arrived!',settler1:'🚣 A new person has arrived!',noBeds:'Build houses – then new people will come!',
     brought:'Your people bring: {list}',
     levelUp1:'🎉 Your camp is now a village!',levelUp2:'🎉 Your village is now a town!',levelUp3:'🎉 Your town is now a city!',
     resetDone:'New island!',tip1:'Collect sticks (E) and drink at the spring!',tip2:'Press C to build a campfire – before night comes!',tip3:'Build a hut – then other castaways will come to you!'
@@ -243,7 +243,7 @@ const RECIPES=[
 const BLD={};RECIPES.forEach(r=>{if(!r.give&&!r.tool)BLD[r.id]=r;});
 const RES=['wood','stone','leaf','rope','berry','coco','fish','cooked','bread'];
 const DAY_LEN=150;  // Sekunden für einen ganzen Tag
-const SIZE0=55,GROW=3,SIZE_MAX=160; // Inselgröße am Anfang, Wachstum pro Tag, ganz groß
+const SIZE0=55,GROW=3,SIZE_MAX=5e22; // Inselgröße (Halbmesser) am Anfang, Wachstum pro Tag, ganz groß: 100000000000000000000000 m
 
 /* ---------- Spielstand ---------- */
 const KEY='gestrandet-v1';
@@ -290,43 +290,70 @@ let world=new THREE.Group();scene.add(world);
 const sea=new THREE.Mesh(new THREE.CircleGeometry(700,64),new THREE.MeshLambertMaterial({color:'#1aa3b8'}));sea.rotation.x=-Math.PI/2;sea.position.y=-0.15;scene.add(sea);
 let things=[];   // alles, womit man etwas machen kann
 let ground=[];   // Sand, Gras, flaches Wasser – wird beim Wachsen neu gemacht
-function ringShape(off){const sh=new THREE.Shape();for(let i=0;i<=128;i++){const a=i/128*Math.PI*2,r=islandR(a)+off;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);}return sh;}
+function ringShape(off){const sh=new THREE.Shape(),N=Math.min(2048,Math.max(128,Math.round(S.size/3)));for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=islandR(a)+off;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?sh.lineTo(x,y):sh.moveTo(x,y);}return sh;}
 function buildGround(){
   ground.forEach(m=>{scene.remove(m);m.geometry.dispose();});ground=[];
   const flat=(geo,mat,y)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m);ground.push(m);};
+  if(S.size>20000){ // riesig: der Strand ist so weit weg, dass man ihn nie sieht – die Wiese wandert einfach mit dir mit
+    flat(new THREE.CircleGeometry(400,48),M('#7fc24a'),0.02);ground[0].userData.follow=true;return;}
   const sh=ringShape(6);sh.holes.push(new THREE.Path(ringShape(-2).getPoints().reverse()));
   flat(new THREE.ShapeGeometry(sh,2),new THREE.MeshLambertMaterial({color:'#5fd8d0',transparent:true,opacity:0.6}),-0.1);
   flat(new THREE.ShapeGeometry(ringShape(0),2),M('#f4e2b4'),0);
   flat(new THREE.ShapeGeometry(ringShape(-7),2),M('#7fc24a'),0.02);
 }
-// Natur: Ring 0 ist die Insel am Anfang, jeder Tag Wachstum bringt einen neuen Ring mit neuen Bäumen
+// Natur: Die Anfangsinsel hat feste Plätze. Alles Land, das dazuwächst, ist in 10-m-Felder eingeteilt – jedes Feld
+// würfelt (immer gleich) aus, was darauf wächst. Weil die Insel riesig werden kann, gibt es nur, was in deiner Nähe ist.
 const NAT={palm:[0.78,0.95],tree:[0.15,0.72],bush:[0.15,0.8],stone:[0.1,0.92],wood:[0.1,0.92]};
-function natureRing(j,prev){
-  const r=rng(S.seed+j*7919),out=[],s0=j?SIZE0+GROW*(j-1):0,s1=SIZE0+GROW*j;
-  const counts=j?{palm:4,tree:6,bush:3,stone:6,wood:7}:{palm:18,tree:26,bush:14,stone:22,wood:26};
+const CELL=10,NEAR=95;
+const natR=k=>k==='tree'?1.8:1.4;
+let nat0=null,nat0Seed=null;
+function natureStart(){
+  if(nat0&&nat0Seed===S.seed)return nat0;
+  const r=rng(S.seed),out=[],counts={palm:18,tree:26,bush:14,stone:22,wood:26};
   for(const k in counts)for(let i=0;i<counts[k];i++){
-    for(let tries=0;tries<40;tries++){const a=r()*Math.PI*2;let s;
-      if(j)s=s0+r()*(s1-s0);else{const q=NAT[k];s=SIZE0*(q[0]+r()*(q[1]-q[0]));}
-      const d=s*shapeF(a)-(j?1.5:0),x=Math.cos(a)*d,z=Math.sin(a)*d;
+    for(let tries=0;tries<40;tries++){const a=r()*Math.PI*2,q=NAT[k],d=SIZE0*(q[0]+r()*(q[1]-q[0]))*shapeF(a),x=Math.cos(a)*d,z=Math.sin(a)*d;
       if(Math.hypot(x-SPRING.x,z-SPRING.z)<4||Math.hypot(x-MOUNT.x,z-MOUNT.z)<MOUNT.r+1.5)continue;
-      if(out.some(o=>Math.hypot(o.x-x,o.z-z)<2.2)||prev.some(o=>Math.hypot(o.x-x,o.z-z)<2.2))continue;
-      out.push({k,id:k+'_'+j+'_'+i,x,z,r:k==='tree'?1.8:1.4});break;}
+      if(out.some(o=>Math.hypot(o.x-x,o.z-z)<2.2))continue;
+      out.push({k,id:k+'_0_'+i,x,z,r:natR(k)});break;}
+  }
+  nat0Seed=S.seed;return nat0=out;
+}
+function natureCells(px,pz){
+  const out=[];
+  for(let cx=Math.floor((px-NEAR)/CELL);cx<=Math.floor((px+NEAR)/CELL);cx++)for(let cz=Math.floor((pz-NEAR)/CELL);cz<=Math.floor((pz+NEAR)/CELL);cz++){
+    if(Math.hypot((cx+0.5)*CELL,(cz+0.5)*CELL)<SIZE0*0.85-CELL)continue; // liegt ganz in der Anfangsinsel
+    const r=rng((Math.imul(cx,73856093)^Math.imul(cz,19349663)^Math.imul(S.seed|0,83492791))>>>0);
+    if(r()>0.55)continue;
+    const x=(cx+0.15+r()*0.7)*CELL,z=(cz+0.15+r()*0.7)*CELL,d=Math.hypot(x,z),a=Math.atan2(z,x);
+    if(d/shapeF(a)<=SIZE0)continue;           // gehört zur Anfangsinsel
+    const edge=islandR(a);if(d>edge-1.5)continue; // noch Meer
+    const q=r(),k=edge-d<9?(q<0.6?'palm':q<0.8?'wood':'stone'):(q<0.35?'tree':q<0.5?'bush':q<0.75?'stone':'wood');
+    out.push({k,id:k+'_c'+cx+'_'+cz,x,z,r:natR(k)});
   }
   return out;
 }
 const fires=[],lamps=[];
+let natGroup=null,natCenter={x:1e9,z:1e9};
+function refreshNature(){
+  natCenter={x:player.x,z:player.z};
+  const want=new Map();
+  for(const o of natureStart().concat(natureCells(player.x,player.z))){
+    if(Math.abs(o.x-player.x)>NEAR+10||Math.abs(o.z-player.z)>NEAR+10)continue;
+    const tk=S.taken[o.id];if(tk!==undefined&&(o.k!=='tree'||S.day-tk<3))continue; // Äste/Steine kommen am nächsten Morgen wieder, Bäume nach 3 Tagen
+    if(S.built.some(b=>Math.hypot(b.x-o.x,b.z-o.z)<BLD[b.k].r+o.r*0.6))continue;   // nicht unter Häusern
+    want.set(o.id,o);}
+  // was schon da ist, bleibt (abgepflückte Büsche bleiben abgepflückt)
+  things=things.filter(o=>{if(!o.id)return true;if(want.has(o.id)){want.delete(o.id);return true;}natGroup.remove(o.mesh);return false;});
+  for(const o of want.values()){const n=Object.assign({},o);n.mesh=thingMesh(n);things.push(n);}
+}
 function buildIsland(){
   scene.remove(world);world=new THREE.Group();scene.add(world);things=[];fires.length=0;lamps.length=0;
+  natGroup=new THREE.Group();world.add(natGroup);
   buildGround();
   world.add(part(G.cone,'#8a8f80',9,8,9,MOUNT.x,3.6,MOUNT.z),part(G.cone,'#9aa08e',5,6,5,-9,2.8,0));
   world.add(part(G.cyl,'#4fb3ff',2,0.08,2,SPRING.x,0.06,SPRING.z,false),part(G.cyl,'#9aa0a8',2.3,0.25,2.3,SPRING.x,0.02,SPRING.z));
   things.push({k:'spring',x:SPRING.x,z:SPRING.z,r:2.6});
-  const rings=Math.round((S.size-SIZE0)/GROW);let prev=[];
-  for(let j=0;j<=rings;j++){const ring=natureRing(j,prev);prev=ring;
-    for(const o of ring){
-      const tk=S.taken[o.id];if(tk!==undefined&&(o.k!=='tree'||S.day-tk<3))continue; // Äste/Steine kommen am nächsten Morgen wieder, Bäume nach 3 Tagen
-      if(S.built.some(b=>Math.hypot(b.x-o.x,b.z-o.z)<BLD[b.k].r+o.r*0.6))continue;   // nicht unter Häusern
-      o.mesh=thingMesh(o);things.push(o);}}
+  refreshNature();
   S.built.forEach(b=>addBuilt(b,true));
   for(let k=0;k<10;k++){const c=new THREE.Group();for(let i=0;i<3;i++)c.add(part(G.sph,'#ffffff',4-i,1.6,2.6,i*3,0,(i%2)*1.5,false));c.position.set(Math.cos(k)*90,30+k%3*4,Math.sin(k*1.7)*90);world.add(c);}
   syncVillagers(true);cull(true);
@@ -340,7 +367,7 @@ function thingMesh(o){
   else if(o.k==='bush'){g.add(part(G.sph,'#3f8a3a',1.1,0.8,1.1,0,0.6,0));o.berries=[];for(let k=0;k<8;k++){const b=part(G.sph,'#5a3ad8',0.12,0.12,0.12,Math.cos(k)*0.9,0.6+Math.sin(k*3)*0.3,Math.sin(k)*0.9,false);g.add(b);o.berries.push(b);}}
   else if(o.k==='stone')g.add(part(G.ico,'#9aa0a8',0.55,0.4,0.5,0,0.25,0));
   else if(o.k==='wood'){for(let k=0;k<3;k++){const s=part(G.cyl,'#8a6238',0.07,1.2,0.07,(k-1)*0.15,0.08,0);s.rotation.z=Math.PI/2;s.rotation.y=k*0.6;g.add(s);}}
-  world.add(g);return g;
+  natGroup.add(g);return g;
 }
 // kleine Bauteile für Häuser
 function windows(g,w,h,d,y0,floors,c){for(let f=0;f<floors;f++)for(const sx of [-1,1]){g.add(part(G.box,c||'#9fd6ff',w*0.18,h*0.5,0.06,sx*w*0.25,y0+f*h,d/2+0.02,false));}}
@@ -554,7 +581,7 @@ function use(){
   else if(a==='a_sleep'){sleep();}
   save();return true;
 }
-function removeThing(o){world.remove(o.mesh);things=things.filter(x=>x!==o);if(o.id)S.taken[o.id]=S.day;}
+function removeThing(o){(o.id?natGroup:world).remove(o.mesh);things=things.filter(x=>x!==o);if(o.id)S.taken[o.id]=S.day;}
 const isNight=()=>{const f=(S.time%DAY_LEN)/DAY_LEN;return f>0.72||f<0.05;};
 const toMorning=()=>{S.time=Math.ceil(S.time/DAY_LEN)*DAY_LEN+DAY_LEN*0.06;};
 function sleep(){toMorning();S.warm=100;S.food=Math.max(10,S.food-15);S.water=Math.max(10,S.water-15);toast(t('slept'),'#ffd23f');newDay();}
@@ -570,7 +597,7 @@ function newDay(){
   if(free>0){const boats=S.built.reduce((n,b)=>n+(BLD[b.k].boats||0),0),n=Math.min(free,2+level()+boats);S.pop+=n;sfx.horn();setTimeout(()=>toast(n===1?t('settler1'):t('settlers',{n}),'#4fb3ff'),1800);}
   else if(S.day>1)setTimeout(()=>toast(t('noBeds'),'#9fd6ff'),1800);
   buildIsland();
-  if(grew)setTimeout(()=>toast(t('grew',{m:Math.round(S.size*2)}),'#7fe0e8'),2700);
+  if(grew)setTimeout(()=>toast(t('grew',{m:fmtSize()}),'#7fe0e8'),2700);
   renderQuick();save();if(craftOpen)renderCraft();
 }
 function homeSpot(){let best=null,bd=1e9;for(const b of S.built)if(BLD[b.k].sleep){const d=Math.hypot(b.x-player.x,b.z-player.z);if(d<bd){bd=d;best=b;}}
@@ -631,10 +658,13 @@ function update(dt){
   warnT-=dt;if(warnT<=0){if(S.warm<25&&night){toast(t('cold'),'#9fb0ff');warnT=8;}else if(S.food<20){toast(t('hungry'),'#ff9f2e');warnT=8;}else if(S.water<20){toast(t('thirsty'),'#4fb3ff');warnT=8;}}
   if(S.food<=0||S.water<=0||S.warm<=0)faint();
   for(const o of things){if(o.regrow>0){o.regrow-=dt;if(o.regrow<=0){if(o.berries)o.berries.forEach(b=>b.visible=true);if(o.cocos)o.cocos.forEach(c=>c.visible=true);}}}
+  if(Math.hypot(player.x-natCenter.x,player.z-natCenter.z)>30)refreshNature();
   moveVillagers(dt);cull();
   for(const p of parts.slice()){p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.life<=0){world.remove(p.m);parts.splice(parts.indexOf(p),1);}}
   S.px=player.x;S.pz=player.z;saveT+=dt;if(saveT>5){saveT=0;save();}
 }
+const NF=new Intl.NumberFormat(LANG==='en'?'en-GB':'de-DE');
+const fmtSize=()=>NF.format(Math.round(S.size*2))+' m';
 const camPos=new THREE.Vector3(0,14,40),camLook=new THREE.Vector3();
 function goalText(){
   const lv=level();if(lv>=3)return t('g_done');
@@ -648,6 +678,8 @@ function render(){
   for(const f of fires){f.flame.scale.setScalar(0.85+Math.sin(time*13+f.x)*0.12);f.light.intensity=(night?2.2:0.6)*(0.9+Math.sin(time*17)*0.1);}
   for(const l of lamps)l.visible=night;
   for(const o of things){if(o.boat)o.boat.position.y=Math.sin(time*1.6+o.x)*0.08;if(o.hand)o.hand.rotation.z=-(S.time%DAY_LEN)/DAY_LEN*Math.PI*4;}
+  sea.position.x=player.x;sea.position.z=player.z;
+  for(const gm of ground)if(gm.userData.follow){gm.position.x=player.x;gm.position.z=player.z;}
   sea.material.color.setHSL(0.52,0.75,0.38+Math.sin(time*0.5)*0.02);
   const fr=(S.time%DAY_LEN)/DAY_LEN;let k;if(fr<0.05)k=fr/0.05;else if(fr<0.66)k=1;else if(fr<0.72)k=1-(fr-0.66)/0.06;else k=0;
   const sky=SKY_N.clone().lerp(SKY_D,k);if(fr>0.6&&fr<0.76)sky.lerp(SKY_E,0.4*Math.sin((fr-0.6)/0.16*Math.PI));
@@ -664,7 +696,7 @@ function render(){
   const ab=$('act'),showA=a&&!INFO.includes(a);ab.hidden=!showA;if(showA){const txt=t(a).replace(/^E: /,'');if(ab.textContent!==txt)ab.textContent=txt;}
   [['nFood',S.food],['nWater',S.water],['nWarm',S.warm]].forEach(([id,v])=>{const el=$(id);el.querySelector('b').style.width=v+'%';el.classList.toggle('low',v<20);});
   $('hLvl').textContent=t('lvl'+lv);$('hDay').textContent=t('day',{d:S.day,t:t(night?'nightT':'dayT')});const gt=goalText();if($('hGoal').textContent!==gt)$('hGoal').textContent=gt;
-  $('sDay').textContent=S.day;$('sPop').textContent=S.pop;$('sSize').textContent=Math.round(S.size*2)+' m';
+  $('sDay').textContent=S.day;$('sPop').textContent=S.pop;const fs=fmtSize();if($('sSize').textContent!==fs)$('sSize').textContent=fs;
 }
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){acc+=dt;let n=0;while(acc>=1/60&&n<6){update(1/60);acc-=1/60;n++;}if(n===6)acc=0;}render();requestAnimationFrame(loop);}
@@ -673,7 +705,7 @@ function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){a
 $('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;playing=true;last=performance.now();if(S.tips<1){S.tips=1;setTimeout(()=>toast(t('tip1'),'#9fd6ff'),700);}save();});
 buildIsland();renderQuick();resize();
 window.__gs={get S(){return S},player,get things(){return things},use,craft,craftId,eat,nearest,RECIPES,BLD,SPRING,level,newDay,faint,
-  tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
+  SIZE_MAX,fmtSize,refreshNature,tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},get villagers(){return vill.length},DAY_LEN,SIZE0,GROW};
 requestAnimationFrame(loop);
 })();
 </script>

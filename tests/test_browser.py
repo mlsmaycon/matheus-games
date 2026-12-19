@@ -560,7 +560,8 @@ def test_stranded_survive(page, lang):
 @pytest.mark.parametrize('lang', LANGS)
 def test_stranded_village_town_city(page, lang):
     """Gestrandet: huts bring settlers each morning, enough people unlock village square -> village, market -> town,
-    town hall -> city; workplaces deliver every morning; the island grows every morning; there is no rescue/end."""
+    town hall -> city; workplaces deliver every morning; the island grows every morning (up to 10^23 m, nature generated
+    around the player); there is no rescue/end."""
     page.set_storage(age=30)
     pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
     start_game(pg)
@@ -572,7 +573,7 @@ def test_stranded_village_town_city(page, lang):
         const size0 = S().size, things0 = G.things.length;
         G.goTo(0, 30); o.hut = G.craftId('hut'); G.goTo(12, 30); G.craftId('hut');
         o.plazaNeedsPeople = !G.craftId('plaza');
-        day(); o.settlers = S().pop === 3 && G.villagers === 2; o.grew = S().size === size0 + G.GROW && G.things.length > things0;
+        day(); o.settlers = S().pop === 3 && G.villagers === 2; o.grew = S().size === size0 + G.GROW;
         G.goTo(-12, 30); o.village = G.craftId('plaza') && G.level() === 1;
         let x = -36; for (const id of ['house', 'house', 'lumber', 'quarry', 'well']) { G.goTo(x, 18); if (!G.craftId(id)) o['no_' + id] = false; x += 9; }
         const w0 = S().inv.wood; day(); o.lumber = S().inv.wood === w0 + 10;
@@ -585,6 +586,10 @@ def test_stranded_village_town_city(page, lang):
         G.goTo(-26, -34); o.tower = G.craftId('tower');
         o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).built.some(b => b.k === 'townhall');
         o.playing = G.playing && !document.getElementById('endScreen');
+        // the island keeps growing up to 100000000000000000000000 m; nature appears around you wherever you walk
+        S().size = 400; day(); G.goTo(300, 0); G.refreshNature();
+        o.farNature = G.things.some(t => t.id && t.id.includes('_c') && Math.hypot(t.x - 300, t.z) < 40);
+        S().size = G.SIZE_MAX - 1; day(); o.max = S().size === 5e22 && G.fmtSize().replace(/[^0-9]/g, '') === '1' + '0'.repeat(23);
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], str(r)
     pg.reload()
