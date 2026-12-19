@@ -41,7 +41,6 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 | Futter werfen / Throw Food for Animals | [de](https://mycraftgames.com/games/futter-werfen/de/) | [en](https://mycraftgames.com/games/futter-werfen/en/) | 0 |
 | Vom Dorf zur Stadt / Village to City | [de](https://mycraftgames.com/games/dorf-zur-stadt/de/) | [en](https://mycraftgames.com/games/dorf-zur-stadt/en/) | 0 |
 | Zauberlehrling / Wizard Apprentice | [de](https://mycraftgames.com/games/zauberlehrling/de/) | [en](https://mycraftgames.com/games/zauberlehrling/en/) | 0 |
-| Zauberreich / Magic Realm | [de](https://mycraftgames.com/games/zauberreich/de/) | [en](https://mycraftgames.com/games/zauberreich/en/) | 6 |
 
 **Brainrot-Raub:** buy creatures (14 body shapes: blob, pill, box, drop, star, donut, mushroom, snowman, diamond, cat, UFO, cupcake, banana, pyramid; 28 hand-made, 1000 assembled with a fixed seed, plus 10^46 more generated on demand from a 46-digit code (older saves may still hold 16-digit codes, which keep working) – the code is hashed into name, rarity, price, colours, shape and hat, so the same code always gives the same brainrot and saves store just the code) off a conveyor belt, collect the money they earn, steal from three rival bases and defend yours with a laser shield.
 
@@ -69,7 +68,6 @@ cd dist && python3 -m http.server 8000    # play at http://localhost:8000
 
 **Zauberlehrling:** a 2D canvas magic school. Eight spells, each with a one-stroke sign (circle, roof, line up, Z, W, S, U, five-point star) recognised by a small template matcher (resample to 40 points, centre, scale by the longer side, mean point distance against both drawing directions; no rotation, so a Z is not an N). A lesson shows the sign in gold with a moving dot, you trace it three times, then use it alone on four objects (candles, cauldrons, feathers, water bowls, plants, flower pots, chests, frogs). Two exams mix the spells against a 75-second clock (1–3 stars), the playroom respawns objects. Magic points raise the rank from newcomer to archmage and change the wand's colour. Saved in `zauberlehrling-v1`.
 
-**Zauberreich:** a 3D fantasy island (three.js) that combines four ideas: a kingdom with six building plots (elf treehouse gives gold, dwarf mine crystals, fairy meadow faster mana, wizard tower +25 % spell damage, healing well regeneration, dragon stable faster dragon growth); a magic school where a potion memory game (remember the ingredient order, then pick it) teaches ice bolt, thunderbolt and healing; an enchanted forest and a castle ruin with slimes, goblins, bats and a stone troll boss, fought with auto-aimed spells (monsters burst into glitter, respawn later), and treasure chests (gold, crystals, dragon eggs; refill after 90 s); and a dragon lair where up to three eggs hatch when warmed, baby dragons follow and help fight, and crystals raise them to level 3 so you can ride and fly (F). Seven quests lead through all four parts. Being beaten wakes you up in the castle with everything kept. Saved in `zauberreich-v1`.
 
 
 ## How the site works

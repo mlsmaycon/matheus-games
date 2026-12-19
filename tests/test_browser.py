@@ -468,31 +468,6 @@ def test_village_old_save_needs_own_house(page, lang):
 
 
 @pytest.mark.parametrize('lang', LANGS)
-def test_zauberreich_all_four_parts(page, lang):
-    """Zauberreich: kingdom, magic school, adventure and dragons all work together and save."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/zauberreich/{lang}/index.html', 1200)
-    start_game(pg)
-    pg.wait_for_timeout(400)
-    r = pg.evaluate("""async () => { const Z = window.__zr, S = Z.S, P = Z.player, o = {}, w = ms => new Promise(r => setTimeout(r, ms));
-        S.g = 1000; S.c = 200;
-        o.elf = Z.buildAt('elf', 0); const g0 = S.g; Z.tick(3); o.elfGold = S.g > g0; o.noDouble = !Z.buildAt('elf', 1);
-        P.x = Z.CHESTS[1].x; P.z = Z.CHESTS[1].z + 1; Z.interact(); o.egg = S.eggs.length === 1;
-        const e = Z.enemies.find(x => x.type === 'slime'); P.x = e.x + 3; P.z = e.z; const hp = e.hp;
-        o.cast = Z.cast(); Z.tick(1); o.hit = e.hp < hp || !Z.enemies.includes(e);
-        Z.startBrew('ice'); const seq = Z.brew.seq.slice(); await w(1300 + seq.length * 600); seq.forEach(i => Z.pickIng(i));
-        o.ice = S.spells.includes('ice');
-        Z.putEgg(); S.nest[0].p = 100; Z.hatchCheck(); o.dragon = S.dragons.length === 1 && Z.dragons.length === 1;
-        for (let i = 0; i < 9; i++) Z.feedDragon(0); o.lvl3 = S.dragons[0].lvl === 3;
-        Z.closePanel(); Z.toggleRide(); o.ride = P.riding;
-        o.quests = S.quest === 5;
-        o.saved = JSON.parse(localStorage.getItem('zauberreich-v1')).dragons.length === 1;
-        return o; }""")
-    assert [k for k, v in r.items() if not v] == [], r
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
 def test_bad_cat_pick_a_cat(page, lang):
     """Böse Katze: the title screen lets you pick your cat; the choice is saved and used in the game."""
     page.set_storage(age=30)

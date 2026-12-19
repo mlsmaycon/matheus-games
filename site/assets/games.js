@@ -212,23 +212,6 @@ window.MW_GAMES = [
     }
   },
   {
-    slug: 'zauberreich',
-    fsk: 6,
-    added: '2026-12-18',
-    cover: 'games/zauberreich/cover.svg',
-    title: { de: 'Zauberreich', en: 'Magic Realm' },
-    tagline: { de: 'Drachen, Zauberschule, Abenteuer und dein eigenes Königreich!', en: 'Dragons, a magic school, adventures and your own kingdom!' },
-    desc: {
-      de: 'Ein 3D-Fantasy-Abenteuer auf einer Zauberinsel mit vier Gebieten: Im Königreich baust du Elfen-Baumhaus, Zwergenmine, Feenwiese, Magierturm, Heilbrunnen und Drachenstall. In der Zauberschule braust du Tränke und lernst Eisblitz, Donnerkeil und Heilzauber. Im Zauberwald und in der Burgruine kämpfst du mit Zaubern gegen Schleime, Kobolde, Fledermäuse und einen Steintroll und öffnest Schatztruhen. Dracheneier aus den Truhen brütest du im Drachenhort aus, ziehst die Drachen mit Kristallen groß und fliegst am Ende auf ihnen über die Insel. Sieben Aufgaben führen dich durch das Spiel.',
-      en: 'A 3D fantasy adventure on a magic island with four areas: in the kingdom you build an elf treehouse, a dwarf mine, a fairy meadow, a wizard tower, a healing well and a dragon stable. At the magic school you brew potions and learn ice bolt, thunderbolt and a healing spell. In the enchanted forest and the castle ruin you fight slimes, goblins, bats and a stone troll with spells and open treasure chests. You hatch dragon eggs from the chests at the dragon lair, raise the dragons with crystals and finally fly on them over the island. Seven quests guide you through the game.'
-    },
-    tags: { de: ['3D', 'Fantasy', 'Drachen', 'Ton an'], en: ['3D', 'Fantasy', 'Dragons', 'Sound on'] },
-    fskReason: {
-      de: 'Fantasy-Kämpfe mit Zaubern gegen Fantasiewesen. Kein Blut: Getroffene Monster zerplatzen in Glitzer, und wer besiegt wird, wacht im Schloss wieder auf.',
-      en: 'Fantasy fights with spells against fantasy creatures. No blood: monsters burst into glitter, and if you are beaten you wake up in the castle.'
-    }
-  },
-  {
     slug: 'zauberlehrling',
     fsk: 0,
     added: '2026-12-18',
