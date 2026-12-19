@@ -650,7 +650,7 @@ def test_squishy_pick_and_squish(page, lang):
     page.set_storage(age=30)
     pg = page.goto(f'games/squishy/{lang}/index.html', 1200)
     data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
-    assert pg.locator('.sq').count() == 21           # 20 squishies + the surprise dice
+    assert pg.locator('.sq').count() == 4            # 3 starter squishies + the shop button
     pg.click('.sq >> nth=2')
     pg.wait_for_timeout(300)
     assert data('pick') == 'strawberry'
@@ -667,16 +667,29 @@ def test_squishy_pick_and_squish(page, lang):
     assert not page.errors, page.errors
 
 
-def test_squishy_dice_makes_a_new_saved_squishy(page):
-    """Squishy-Spaß: the dice makes a surprise squishy; its number is saved so it comes back after a reload (no name label is shown)."""
+def test_squishy_shop_trades_stars_for_squishies(page):
+    """Squishy-Spaß: squishing gives stars; the shop trades them for squishies, which stay yours after a reload."""
     page.set_storage(age=30)
     pg = page.goto('games/squishy/de/index.html', 1200)
-    pg.click('.sq.dice')
+    data = lambda k: pg.evaluate(f"document.getElementById('stage').dataset.{k}")
+    box = pg.query_selector('#stage canvas').bounding_box()
+    pg.mouse.move(box['x'] + box['width'] * 0.5, box['y'] + box['height'] * 0.4)
+    pg.mouse.down(); pg.wait_for_timeout(300); pg.mouse.up(); pg.wait_for_timeout(200)
+    assert data('stars') == '1'
+    pg.evaluate("localStorage.setItem('squishy-v1', JSON.stringify({total: 1, stars: 50, owned: ['cat', 'panda', 'strawberry'], pick: 'cat'}))")
+    pg.reload(); pg.wait_for_timeout(1200)
+    assert pg.locator('.sq[data-id="bunny"]').count() == 0
+    pg.click('#shopBtn')
+    assert pg.is_visible('#shop')
+    assert pg.locator('#shopGrid .item').count() == 28
+    pg.click('#shopGrid .item[data-id="bunny"]')                 # 15 stars
+    pg.wait_for_timeout(300)
+    assert data('stars') == '35' and data('pick') == 'bunny' and pg.locator('.sq[data-id="bunny"]').count() == 1
+    pg.click('#shopBtn')
+    pg.click('#shopGrid .item[data-id="fox"]')                   # 20 stars
     pg.wait_for_timeout(300)
     saved = pg.evaluate("JSON.parse(localStorage.getItem('squishy-v1'))")
-    assert saved['pick'] == 'random' and saved['seed'] > 0
-    assert pg.evaluate("document.getElementById('stage').dataset.seed") == str(saved['seed'])
-    pg.reload()
-    pg.wait_for_timeout(1200)
-    assert pg.evaluate("document.getElementById('stage').dataset.seed") == str(saved['seed'])
+    assert saved['stars'] == 15 and saved['pick'] == 'fox' and 'bunny' in saved['owned'] and 'fox' in saved['owned']
+    pg.reload(); pg.wait_for_timeout(1200)
+    assert data('pick') == 'fox' and pg.locator('.sq').count() == 6      # 3 starters + bunny + fox + shop
     assert not page.errors, page.errors
