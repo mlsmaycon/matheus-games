@@ -1,0 +1,508 @@
+<title>Gestrandet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MW_LANG='de';</script>
+<style>
+[hidden]{display:none!important} /* Versteckte Bildschirme wirklich verstecken, auch ohne die Website-Styles */
+/* Layout: survival column – title strip, 3D island with need bars and day counter, crafting overlay, quick actions below. Look: turquoise sea, warm sand, campfire orange. */
+:root{
+  --sea:#1aa3b8;
+  --sea-dark:#0d6f80;
+  --sand:#f4e2b4;
+  --fire:#ff7a2a;
+  --fire-dark:#c24c10;
+  --ink:#1f2a2c;
+  --muted:#5b6b6c;
+  --display:"Arial Rounded MT Bold","SF Pro Rounded",ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+  --body:ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+html,body{background:#e4f3f1;color:var(--ink)}
+body{font-family:var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+.app{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,46px);line-height:1;margin:0;color:var(--sea-dark);text-shadow:3px 3px 0 #fff;text-wrap:balance}
+h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;color:var(--muted);text-shadow:none;margin-top:8px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#fff;border-radius:12px;padding:6px 12px;min-width:84px}
+.stat span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}
+.stat b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
+.stage{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 14px 40px #1f2a2c40;aspect-ratio:16/10;max-width:100%;background:#8fd8ff;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (max-width:640px){.stage{aspect-ratio:4/5}}
+.stage canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-family:var(--display);font-weight:800;font-size:12px;color:#fff;-webkit-text-stroke:3px #1f2a2c;paint-order:stroke fill;will-change:transform;text-align:center}
+.needs{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:5px;pointer-events:none;width:min(200px,42%)}
+.need{display:flex;align-items:center;gap:6px;background:#1f2a2cd8;border-radius:999px;padding:3px 10px 3px 6px;color:#fff;font:800 12px var(--display)}
+.need i{flex:1;height:8px;background:#ffffff30;border-radius:4px;overflow:hidden;position:relative}
+.need i b{position:absolute;inset:0 auto 0 0;border-radius:4px;transition:width .2s}
+.need.low{animation:blink .6s infinite alternate}
+@keyframes blink{to{background:#c0182ed8}}
+.top{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none;max-width:55%}
+.pill{background:#1f2a2cd8;color:#fff;border-radius:999px;padding:5px 12px;font-family:var(--display);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+#act{position:absolute;right:12px;bottom:12px;min-width:90px;height:76px;padding:0 14px;border-radius:38px;border:0;background:var(--fire);color:#fff;font-family:var(--display);font-weight:800;font-size:15px;box-shadow:0 5px 0 var(--fire-dark);cursor:pointer}
+#act:active{transform:translateY(3px);box-shadow:0 2px 0 var(--fire-dark)}
+#joy{position:absolute;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;background:#ffffff50;pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:#ffffffc0}
+#toasts{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:70%}
+.toast{background:#1f2a2cee;color:#fff;font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;border:2px solid var(--c,#ffd23f);animation:pop .25s ease-out;text-align:center}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+#night{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 55%,transparent 20%,#0a1530 75%);opacity:0}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:#eafaf6ec;text-align:center;overflow:auto}
+.screen h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,52px);margin:0;color:var(--sea-dark);text-shadow:3px 3px 0 #fff;text-wrap:balance}
+.screen p{margin:0;max-width:60ch;font-size:16px;line-height:1.5}
+.go{font-family:var(--display);font-weight:800;font-size:22px;border:0;border-radius:16px;padding:14px 30px;cursor:pointer;background:var(--fire);color:#fff;box-shadow:0 5px 0 var(--fire-dark)}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 var(--fire-dark)}
+#craft{justify-content:flex-start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;width:100%;max-width:860px}
+#craft h3{margin:6px 0 0;font-family:var(--display);color:var(--sea-dark);font-size:17px;width:100%;max-width:860px;text-align:left}
+.card{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:#fff;border:2px solid #d4ece8;border-radius:14px;padding:10px;text-align:left;min-width:0}
+.card b{font-family:var(--display);font-size:16px}
+.card span{font-size:13px;color:var(--muted);line-height:1.35}
+.card button{border:0;border-radius:10px;padding:8px 12px;font-family:var(--display);font-weight:800;font-size:14px;color:#fff;background:var(--sea-dark);cursor:pointer;margin-top:auto}
+.card button:disabled{background:#b6c6c4;cursor:default}
+.inv{display:flex;flex-wrap:wrap;gap:6px;max-width:860px;width:100%}
+.inv span{background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.qb{border:0;border-radius:14px;padding:9px 14px;font-family:var(--display);font-weight:800;font-size:15px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 0 #1f2a2c25}
+.qb:disabled{opacity:.45;cursor:default}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:var(--display);font-weight:800;font-size:16px;border:0;border-radius:14px;padding:10px 16px;cursor:pointer;color:#fff;background:var(--sea-dark);box-shadow:0 4px 0 #084a55;flex:1 1 150px}
+.btn.alt{background:#7d8a8a;box-shadow:0 4px 0 #56605f}
+.btn:active{transform:translateY(3px)}
+.btn:focus-visible,.go:focus-visible,.qb:focus-visible,.card button:focus-visible,#act:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.help{margin:0;color:var(--muted);font-size:14px;line-height:1.55;max-width:80ch}
+.help b{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.need.low{animation:none}}
+</style>
+
+<div class="app">
+  <header>
+    <h1>Gestrandet<small data-t="sub">Allein auf einer Insel – überlebe, bis du gerettet wirst!</small></h1>
+    <div class="stats">
+      <div class="stat"><span data-t="statDay">Tag</span><b id="sDay">1</b></div>
+      <div class="stat"><span data-t="statBest">Rekord</span><b id="sBest">0</b></div>
+      <div class="stat"><span data-t="statSaved">Gerettet</span><b id="sSaved">0×</b></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div id="labels"></div>
+    <div id="night"></div>
+    <div class="needs">
+      <div class="need" id="nFood"><span>🍖</span><i><b style="background:#ff9f2e"></b></i></div>
+      <div class="need" id="nWater"><span>💧</span><i><b style="background:#4fb3ff"></b></i></div>
+      <div class="need" id="nWarm"><span>🔥</span><i><b style="background:#ff5a3a"></b></i></div>
+    </div>
+    <div class="top"><span class="pill" id="hDay">…</span><span class="pill" id="hGoal">…</span></div>
+    <div id="joy" hidden><i></i></div>
+    <button id="act" type="button" hidden></button>
+    <div id="toasts" aria-live="polite"></div>
+    <div class="screen" id="craft" hidden>
+      <h2 data-t="craftTitle">Bauen und Basteln</h2>
+      <div class="inv" id="invList"></div>
+      <button class="go" id="craftClose" type="button" data-t="craftClose">Weiterspielen</button>
+      <h3 data-t="toolsTitle">Werkzeuge und Gebäude</h3>
+      <div class="grid" id="craftList"></div>
+    </div>
+    <div class="screen" id="endScreen" hidden>
+      <h2 id="endTitle"></h2>
+      <p id="endText"></p>
+      <button class="go" id="again" type="button" data-t="again">Neue Insel</button>
+    </div>
+    <div class="screen" id="startScreen">
+      <h2 data-t="title">Gestrandet</h2>
+      <p data-t="intro"></p>
+      <button class="go" id="go" type="button" data-t="go">Los geht’s</button>
+    </div>
+  </div>
+
+  <div class="quick" id="quick"></div>
+  <div class="controls">
+    <button class="btn" id="craftBtn" type="button" data-t="craftBtn">Bauen und Basteln · C</button>
+    <button class="btn" id="sound" type="button" aria-pressed="true" data-t="soundOn">Ton an · M</button>
+    <button class="btn alt" id="reset" type="button" data-t="reset">Neue Insel</button>
+  </div>
+  <p class="help" data-t="help" data-html="1"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const LANG=((window.MW_LANG||document.documentElement.lang||'de')+'').slice(0,2)==='en'?'en':'de';
+const TXT={
+  de:{
+    title:'Gestrandet',sub:'Allein auf einer Insel – überlebe, bis du gerettet wirst!',statDay:'Tag',statBest:'Rekord',statSaved:'Gerettet',
+    intro:'Nach einem Sturm wachst du am Strand einer kleinen Insel auf. Du hast nichts dabei! Sammle Äste, Steine und Palmblätter, iss Beeren und Kokosnüsse, trink aus der Quelle und mach dir ein Lagerfeuer – nachts wird es kalt. Bau eine Hütte zum Schlafen, eine Angel für Fische und am Ende ein Floß oder ein großes SOS-Feuer, damit dich ein Schiff rettet.',
+    go:'Los geht’s',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neue Insel',resetSure:'Wirklich? Nochmal klicken',craftBtn:'Bauen und Basteln · C',again:'Neue Insel',
+    help:'<b>Steuerung:</b> <b>WASD</b> / Pfeiltasten oder im Spielfeld ziehen. <b>E</b> oder <b>Leertaste</b> sammelt, trinkt, fällt Bäume oder angelt – je nachdem, wovor du stehst. <b>C</b> öffnet „Bauen und Basteln“, die Knöpfe unter dem Spielfeld essen. <b>M</b> schaltet den Ton um. Achte auf die drei Balken: 🍖 Hunger, 💧 Durst und 🔥 Wärme. Nachts wird es kalt – bleib am Feuer oder schlaf in deiner Hütte. Wenn ein Balken ganz leer ist, wirst du ohnmächtig und wachst ohne deine Sachen am Strand wieder auf.',
+    noload:'3D konnte nicht geladen werden.',
+    day:'Tag {d} · {t}',dayT:'Tag',nightT:'Nacht',goal:'Ziel: {x}',goalRaft:'Floß oder SOS-Feuer bauen',goalWait:'Das Schiff kommt am Morgen!',
+    r_wood:'Äste',r_stone:'Steine',r_leaf:'Palmblätter',r_rope:'Seil',r_berry:'Beeren',r_coco:'Kokosnüsse',r_fish:'Fische',r_cooked:'Gebratene Fische',
+    a_wood:'E: Äste sammeln',a_tree:'E: Baum fällen',a_treeNo:'Für Bäume brauchst du eine Steinaxt',a_stone:'E: Stein aufheben',a_bush:'E: Beeren pflücken',a_palm:'E: Kokosnuss holen',a_leaf:'E: Palmblatt nehmen',
+    a_drink:'E: Trinken',a_fish:'E: Angeln',a_fishNo:'Zum Angeln brauchst du eine Angel',a_fire:'E: Fisch braten',a_fireWarm:'Am Feuer ist es warm',a_hut:'E: Schlafen',a_hutDay:'Schlafen geht nur abends',a_sos:'E: SOS-Feuer anzünden',a_raft:'E: Mit dem Floß lossegeln',
+    b_wood:'Ast',b_tree:'Baum',b_stone:'Stein',b_bush:'Beeren',b_palm:'Palme',b_spring:'Quelle',b_fire:'Lagerfeuer',b_hut:'Hütte',b_sos:'SOS-Feuer',b_raft:'Floß',
+    eat_berry:'🫐 Beeren essen ({n})',eat_coco:'🥥 Kokosnuss ({n})',eat_cooked:'🐟 Gebratener Fisch ({n})',eat_fish:'🐟 Roher Fisch ({n})',
+    got:'+{n} {x}',full:'Du bist satt.',drank:'Ahh, frisches Wasser!',ate:'Lecker!',rawFish:'Roher Fisch … geht so. Brat ihn lieber am Feuer!',
+    fished:'Ein Fisch hat angebissen! 🐟',nothing:'Nichts angebissen …',cooked:'Fisch gebraten! 🔥',noFish:'Du hast keinen Fisch.',
+    craftTitle:'Bauen und Basteln',craftClose:'Weiterspielen',toolsTitle:'Werkzeuge und Gebäude',make:'Bauen',made:'{x} gebaut!',have:'Hast du schon',
+    c_rope:'Seil',cd_rope:'Aus Palmblättern gedreht – für Angel und Floß.',c_axe:'Steinaxt',cd_axe:'Damit fällst du Bäume: viel mehr Holz.',c_rod:'Angel',cd_rod:'Am Wasser angeln: Fische!',
+    c_fire:'Lagerfeuer',cd_fire:'Wärmt dich in der Nacht und brät Fische. Wird neben dich gebaut.',c_hut:'Hütte',cd_hut:'Darin schläfst du warm durch die Nacht.',
+    c_sos:'SOS-Feuer',cd_sos:'Riesiges Feuer am Strand. Anzünden, dann rettet dich am Morgen ein Schiff.',c_raft:'Floß',cd_raft:'Damit segelst du selbst nach Hause!',
+    needs:'braucht {list}',notHere:'Hier ist kein Platz.',
+    night:'Die Sonne geht unter – es wird kalt!',morning:'Guten Morgen! Tag {d}',cold:'Dir ist kalt! Geh ans Feuer.',hungry:'Du hast Hunger!',thirsty:'Du hast Durst!',
+    faint:'Du bist ohnmächtig geworden … und wachst am Strand auf. Deine Sachen sind weg.',slept:'Du hast gut geschlafen. Guten Morgen!',
+    sosLit:'Das SOS-Feuer brennt! Ein Schiff hat dich gesehen – es kommt morgen früh.',
+    winRaftT:'Du hast es geschafft! ⛵',winRaft:'Mit deinem Floß bist du nach {d} Tagen nach Hause gesegelt.',winShipT:'Gerettet! 🚢',winShip:'Nach {d} Tagen hat dich ein Schiff abgeholt.',
+    resetDone:'Neue Insel!',tip1:'Sammle Äste (E) und trink an der Quelle!',tip2:'Mit C baust du ein Lagerfeuer – bevor es Nacht wird!'
+  },
+  en:{
+    title:'Stranded',sub:'Alone on an island – survive until you are rescued!',statDay:'Day',statBest:'Record',statSaved:'Rescued',
+    intro:'After a storm you wake up on the beach of a small island. You have nothing with you! Collect sticks, stones and palm leaves, eat berries and coconuts, drink from the spring and make a campfire – the nights get cold. Build a hut to sleep in, a fishing rod for fish and finally a raft or a big SOS fire so a ship rescues you.',
+    go:'Let’s go',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'New island',resetSure:'Really? Click again',craftBtn:'Build and craft · C',again:'New island',
+    help:'<b>Controls:</b> <b>WASD</b> / arrow keys or drag on the playfield. <b>E</b> or <b>Space</b> collects, drinks, chops trees or fishes – depending on what you are standing at. <b>C</b> opens “Build and craft”, the buttons under the playfield eat. <b>M</b> toggles sound. Watch the three bars: 🍖 hunger, 💧 thirst and 🔥 warmth. At night it gets cold – stay by the fire or sleep in your hut. If a bar runs empty, you faint and wake up on the beach without your things.',
+    noload:'3D could not be loaded.',
+    day:'Day {d} · {t}',dayT:'Day',nightT:'Night',goal:'Goal: {x}',goalRaft:'build a raft or an SOS fire',goalWait:'The ship comes in the morning!',
+    r_wood:'Sticks',r_stone:'Stones',r_leaf:'Palm leaves',r_rope:'Rope',r_berry:'Berries',r_coco:'Coconuts',r_fish:'Fish',r_cooked:'Grilled fish',
+    a_wood:'E: Pick up sticks',a_tree:'E: Chop tree',a_treeNo:'You need a stone axe for trees',a_stone:'E: Pick up stone',a_bush:'E: Pick berries',a_palm:'E: Get a coconut',a_leaf:'E: Take a palm leaf',
+    a_drink:'E: Drink',a_fish:'E: Fish',a_fishNo:'You need a fishing rod to fish',a_fire:'E: Grill fish',a_fireWarm:'It is warm by the fire',a_hut:'E: Sleep',a_hutDay:'You can only sleep in the evening',a_sos:'E: Light the SOS fire',a_raft:'E: Sail away on the raft',
+    b_wood:'Stick',b_tree:'Tree',b_stone:'Stone',b_bush:'Berries',b_palm:'Palm',b_spring:'Spring',b_fire:'Campfire',b_hut:'Hut',b_sos:'SOS fire',b_raft:'Raft',
+    eat_berry:'🫐 Eat berries ({n})',eat_coco:'🥥 Coconut ({n})',eat_cooked:'🐟 Grilled fish ({n})',eat_fish:'🐟 Raw fish ({n})',
+    got:'+{n} {x}',full:'You are full.',drank:'Ahh, fresh water!',ate:'Yummy!',rawFish:'Raw fish … not great. Better grill it on the fire!',
+    fished:'A fish took the bait! 🐟',nothing:'Nothing bit …',cooked:'Fish grilled! 🔥',noFish:'You have no fish.',
+    craftTitle:'Build and craft',craftClose:'Keep playing',toolsTitle:'Tools and buildings',make:'Build',made:'{x} built!',have:'Already have it',
+    c_rope:'Rope',cd_rope:'Twisted from palm leaves – for the rod and the raft.',c_axe:'Stone axe',cd_axe:'Chop down trees: lots more wood.',c_rod:'Fishing rod',cd_rod:'Fish at the water: fish!',
+    c_fire:'Campfire',cd_fire:'Keeps you warm at night and grills fish. Built next to you.',c_hut:'Hut',cd_hut:'Sleep in it warmly through the night.',
+    c_sos:'SOS fire',cd_sos:'Huge fire on the beach. Light it and a ship rescues you in the morning.',c_raft:'Raft',cd_raft:'Sail home all by yourself!',
+    needs:'needs {list}',notHere:'There is no room here.',
+    night:'The sun is setting – it is getting cold!',morning:'Good morning! Day {d}',cold:'You are cold! Go to the fire.',hungry:'You are hungry!',thirsty:'You are thirsty!',
+    faint:'You fainted … and wake up on the beach. Your things are gone.',slept:'You slept well. Good morning!',
+    sosLit:'The SOS fire is burning! A ship has seen you – it comes tomorrow morning.',
+    winRaftT:'You made it! ⛵',winRaft:'You sailed home on your raft after {d} days.',winShipT:'Rescued! 🚢',winShip:'After {d} days a ship picked you up.',
+    resetDone:'New island!',tip1:'Collect sticks (E) and drink at the spring!',tip2:'Press C to build a campfire – before night comes!'
+  }
+};
+const t=(k,v)=>{let s=(TXT[LANG][k]??TXT.de[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
+document.querySelector('h1').firstChild.textContent=t('title');
+document.querySelectorAll('[data-t]').forEach(el=>{const k=el.getAttribute('data-t');if(el.dataset.html)el.innerHTML=t(k);else el.textContent=t(k);});
+if(!window.THREE){$('hDay').textContent=t('noload');return;}
+
+/* ---------- Rezepte ---------- */
+const RECIPES=[
+  {id:'rope',need:{leaf:3},give:'rope',n:1},
+  {id:'axe',need:{wood:3,stone:2,rope:1},tool:1},
+  {id:'rod',need:{wood:2,rope:2},tool:1},
+  {id:'fire',need:{wood:5,stone:4},place:'fire'},
+  {id:'hut',need:{wood:14,leaf:10,rope:2},place:'hut'},
+  {id:'sos',need:{wood:20,stone:8,leaf:6},place:'sos'},
+  {id:'raft',need:{wood:30,rope:8,leaf:6},place:'raft'}
+];
+const RES=['wood','stone','leaf','rope','berry','coco','fish','cooked'];
+const DAY_LEN=150; // Sekunden für einen ganzen Tag
+
+/* ---------- Spielstand ---------- */
+const KEY='gestrandet-v1';
+let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
+function freshRun(){const inv={};RES.forEach(r=>inv[r]=0);return {seed:(Math.random()*1e9)|0,inv,axe:false,rod:false,food:80,water:80,warm:100,time:DAY_LEN*0.25,day:1,built:[],taken:{},sos:false,tips:0,px:0,pz:0};}
+let S=Object.assign(freshRun(),{best:0,saved:0});
+try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&s.inv&&typeof s.day==='number'){S=Object.assign(S,s);RES.forEach(r=>{if(typeof S.inv[r]!=='number')S.inv[r]=0;});}}catch(e){}
+function save(){try{store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- Three.js ---------- */
+const stage=$('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const SKY_D=new THREE.Color('#8fd8ff'),SKY_N=new THREE.Color('#0d1838'),SKY_E=new THREE.Color('#ff9a6a');
+scene.background=SKY_D.clone();scene.fog=new THREE.Fog(scene.background,60,140);
+const camera=new THREE.PerspectiveCamera(50,1.6,0.1,300);
+const hemi=new THREE.HemisphereLight(0xf2f8ff,0x8a7a4a,0.75);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff2d6,0.85);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:120});sun.shadow.bias=-0.0006;scene.add(sun);scene.add(sun.target);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+const G={sph:new THREE.SphereGeometry(1,16,12),cyl:new THREE.CylinderGeometry(1,1,1,14),cone:new THREE.ConeGeometry(1,1,14),box:new THREE.BoxGeometry(1,1,1),ico:new THREE.IcosahedronGeometry(1,0),roof:new THREE.ConeGeometry(1,1,4)};
+const mats={};function M(c){if(!mats[c])mats[c]=new THREE.MeshLambertMaterial({color:c});return mats[c];}
+function part(geo,mat,sx,sy,sz,x,y,z,shadow){const m=new THREE.Mesh(geo,typeof mat==='string'?M(mat):mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(shadow!==false){m.castShadow=true;m.receiveShadow=true;}return m;}
+
+/* ---------- Insel ---------- */
+const R_ISLE=34,BEACH=27;
+function rng(seed){let s=seed>>>0;return ()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296;};}
+const islandR=a=>R_ISLE+Math.sin(a*3+1)*3+Math.sin(a*5+2)*2; // ausgefranster Rand
+const onLand=(x,z)=>Math.hypot(x,z)<islandR(Math.atan2(z,x))-0.6;
+const nearWater=(x,z)=>{const d=Math.hypot(x,z),r=islandR(Math.atan2(z,x));return d>r-3.2&&d<r+1;};
+let world=new THREE.Group();scene.add(world);
+const sea=new THREE.Mesh(new THREE.CircleGeometry(220,48),new THREE.MeshLambertMaterial({color:'#1aa3b8'}));sea.rotation.x=-Math.PI/2;sea.position.y=-0.15;scene.add(sea);
+let things=[]; // Bäume, Steine usw. – alles, womit man etwas machen kann
+const SPRING={x:4,z:-6};
+function buildIsland(){
+  scene.remove(world);world=new THREE.Group();scene.add(world);things=[];
+  const shape=new THREE.Shape();for(let i=0;i<=64;i++){const a=i/64*Math.PI*2,r=islandR(a);const x=Math.cos(a)*r,y=Math.sin(a)*r;i?shape.lineTo(x,y):shape.moveTo(x,y);}
+  const sand=new THREE.Mesh(new THREE.ShapeGeometry(shape,4),M('#f4e2b4'));sand.rotation.x=-Math.PI/2;sand.receiveShadow=true;world.add(sand);
+  const shape2=new THREE.Shape();for(let i=0;i<=64;i++){const a=i/64*Math.PI*2,r=islandR(a)-7;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?shape2.lineTo(x,y):shape2.moveTo(x,y);}
+  const grass=new THREE.Mesh(new THREE.ShapeGeometry(shape2,4),M('#7fc24a'));grass.rotation.x=-Math.PI/2;grass.position.y=0.02;grass.receiveShadow=true;world.add(grass);
+  // flaches Wasser am Strand
+  const shallow=new THREE.Mesh(new THREE.RingGeometry(R_ISLE-4,R_ISLE+6,64),new THREE.MeshLambertMaterial({color:'#5fd8d0',transparent:true,opacity:0.6}));shallow.rotation.x=-Math.PI/2;shallow.position.y=-0.1;world.add(shallow);
+  // Berg in der Mitte und Quelle
+  world.add(part(G.cone,'#8a8f80',9,8,9,-6,3.6,4),part(G.cone,'#9aa08e',5,6,5,-9,2.8,0));
+  world.add(part(G.cyl,'#4fb3ff',2,0.08,2,SPRING.x,0.06,SPRING.z,false),part(G.cyl,'#9aa0a8',2.3,0.25,2.3,SPRING.x,0.02,SPRING.z));
+  things.push({k:'spring',x:SPRING.x,z:SPRING.z,r:2.6});
+  const r=rng(S.seed);
+  const spot=(min,max)=>{for(let k=0;k<50;k++){const a=r()*Math.PI*2,d=min+r()*(max-min);const x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.hypot(x-SPRING.x,z-SPRING.z)<4||Math.hypot(x+7,z-3)<8)continue;if(things.some(o=>Math.hypot(o.x-x,o.z-z)<2.2))continue;return {x,z};}return null;};
+  const add=(k,min,max,n)=>{for(let i=0;i<n;i++){const p=spot(min,max);if(!p)continue;const id=k+i;if(S.taken[id]==='gone')continue;things.push({k,id,x:p.x,z:p.z,r:k==='tree'?1.8:1.4});}};
+  add('palm',22,30,12);add('tree',6,21,14);add('bush',6,24,9);add('stone',4,30,14);add('wood',4,28,16);
+  things.forEach(o=>{if(o.k!=='spring')o.mesh=thingMesh(o);});
+  S.built.forEach(b=>addBuilt(b,true));
+  // Wolken
+  for(let k=0;k<8;k++){const c=new THREE.Group();for(let i=0;i<3;i++)c.add(part(G.sph,'#ffffff',4-i,1.6,2.6,i*3,0,(i%2)*1.5,false));c.position.set(Math.cos(k)*70,30+k%3*4,Math.sin(k*1.7)*70);world.add(c);}
+}
+function thingMesh(o){
+  const g=new THREE.Group();g.position.set(o.x,0,o.z);
+  if(o.k==='palm'){const lean=0.25;for(let i=0;i<6;i++)g.add(part(G.cyl,'#a8743a',0.22-i*0.015,1,0.22-i*0.015,i*lean*0.5,0.5+i,0));
+    for(let k=0;k<6;k++){const l=part(G.box,'#3faa4a',3,0.1,0.7,1.5+Math.cos(k)*1.4+lean*2.5,6+Math.sin(k*2)*0.2,Math.sin(k)*1.4);l.rotation.y=-k;l.rotation.z=-0.35;g.add(l);}
+    o.cocos=[];for(let k=0;k<3;k++){const c=part(G.sph,'#7a5230',0.28,0.3,0.28,lean*2.5+Math.cos(k*2.1)*0.35,5.6,Math.sin(k*2.1)*0.35);g.add(c);o.cocos.push(c);}}
+  else if(o.k==='tree'){g.add(part(G.cyl,'#7a5230',0.35,3,0.35,0,1.5,0),part(G.sph,'#2f8a3a',1.8,1.6,1.8,0,4,0),part(G.sph,'#3f9a4a',1.2,1.1,1.2,0.8,4.8,0.3));}
+  else if(o.k==='bush'){g.add(part(G.sph,'#3f8a3a',1.1,0.8,1.1,0,0.6,0));o.berries=[];for(let k=0;k<8;k++){const b=part(G.sph,'#5a3ad8',0.12,0.12,0.12,Math.cos(k)*0.9,0.6+Math.sin(k*3)*0.3,Math.sin(k)*0.9,false);g.add(b);o.berries.push(b);}}
+  else if(o.k==='stone')g.add(part(G.ico,'#9aa0a8',0.55,0.4,0.5,0,0.25,0));
+  else if(o.k==='wood'){for(let k=0;k<3;k++){const s=part(G.cyl,'#8a6238',0.07,1.2,0.07,(k-1)*0.15,0.08,0);s.rotation.z=Math.PI/2;s.rotation.y=k*0.6;g.add(s);}}
+  world.add(g);return g;
+}
+// Gebautes: Feuer, Hütte, SOS-Feuer, Floß
+const fires=[];
+function addBuilt(b,silent){
+  const g=new THREE.Group();g.position.set(b.x,0,b.z);let o={k:b.k,x:b.x,z:b.z,r:b.k==='hut'?2.6:b.k==='raft'?2.8:1.8,b};
+  if(b.k==='fire'||b.k==='sos'){const big=b.k==='sos'?2.4:1;
+    for(let k=0;k<7;k++){const a=k/7*Math.PI*2;g.add(part(G.ico,'#8a8f99',0.25*big,0.2*big,0.25*big,Math.cos(a)*0.7*big,0.12,Math.sin(a)*0.7*big));}
+    for(let k=0;k<4;k++){const s=part(G.cyl,'#7a5230',0.08*big,1.1*big,0.08*big,0,0.35*big,0);s.rotation.z=0.9;s.rotation.y=k*Math.PI/2;g.add(s);}
+    const fl=new THREE.Group();fl.add(part(G.cone,new THREE.MeshBasicMaterial({color:'#ff7a2a'}),0.45*big,1.1*big,0.45*big,0,0.7*big,0,false),part(G.cone,new THREE.MeshBasicMaterial({color:'#ffd23f'}),0.25*big,0.7*big,0.25*big,0,0.55*big,0,false));
+    g.add(fl);const L=new THREE.PointLight(0xff9a4a,0,b.k==='sos'?26:14,2);L.position.y=1.2;g.add(L);o.flame=fl;o.light=L;fl.visible=b.k==='fire'||S.sos;fires.push(o);}
+  else if(b.k==='hut'){g.add(part(G.box,'#a8743a',2.6,1.6,2.2,0,0.8,0),part(G.box,'#3a2a1a',0.8,1.1,0.05,0,0.55,1.11,false));const r=part(G.roof,'#d8c060',2.4,1.6,2.0,0,2.4,0);r.rotation.y=Math.PI/4;g.add(r);}
+  else if(b.k==='raft'){for(let k=0;k<6;k++){const l=part(G.cyl,'#a8743a',0.22,3.4,0.22,-1.1+k*0.44,0.2,0);l.rotation.x=Math.PI/2;g.add(l);}
+    g.add(part(G.cyl,'#7a5230',0.08,3,0.08,0,1.6,0),part(G.box,'#fffaf0',1.6,1.8,0.05,0.8,2,0,false));g.rotation.y=Math.atan2(b.x,b.z);}
+  world.add(g);o.mesh=g;things.push(o);if(!silent){puff(b.x,b.z);}return o;
+}
+
+/* ---------- Spieler ---------- */
+const player={x:2,z:BEACH-2,face:Math.PI,moving:0,mesh:null};
+(()=>{const outer=new THREE.Group(),g=new THREE.Group();outer.add(g);
+  const lg=[-0.15,0.15].map(x=>{const l=part(G.box,'#3a5aa8',0.2,0.6,0.22,x,0.3,0);g.add(l);return l;});
+  g.add(part(G.box,'#f2f2f2',0.62,0.62,0.36,0,0.92,0),part(G.box,'#e8324a',0.64,0.12,0.38,0,1.0,0,false),part(G.sph,'#f2c9a0',0.3,0.32,0.3,0,1.48,0),part(G.sph,'#6a4a2a',0.32,0.2,0.32,0,1.62,-0.04));
+  const ar=[-0.4,0.4].map(x=>{const a=part(G.box,'#f2c9a0',0.16,0.55,0.18,x,0.95,0);g.add(a);return a;});
+  g.add(part(G.sph,'#111111',0.04,0.05,0.03,-0.1,1.5,0.28,false),part(G.sph,'#111111',0.04,0.05,0.03,0.1,1.5,0.28,false));
+  const rod=new THREE.Group();rod.add(part(G.cyl,'#7a5230',0.03,1.8,0.03,0,0.9,0));rod.position.set(0.45,0.9,0.2);rod.rotation.x=0.9;rod.visible=false;g.add(rod);
+  outer.userData={inner:g,legs:lg,arms:ar,rod};scene.add(outer);player.mesh=outer;})();
+if(S.px||S.pz){player.x=S.px;player.z=S.pz;}
+
+/* ---------- Ton ---------- */
+let actx=null,soundOn=true,noiseBuf=null;
+function audioInit(){try{if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(C){actx=new C();noiseBuf=actx.createBuffer(1,actx.sampleRate*0.5,actx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}}if(actx&&actx.state==='suspended')actx.resume();}catch(e){actx=null;}}
+function tone(type,f1,f2,start,dur,vol){if(!actx||!soundOn)return;const t0=actx.currentTime+start,o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f1,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+dur+0.05);}
+function noise(dur,vol,freq){if(!actx||!soundOn||!noiseBuf)return;const t0=actx.currentTime,s=actx.createBufferSource(),f=actx.createBiquadFilter(),g=actx.createGain();s.buffer=noiseBuf;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);s.connect(f);f.connect(g);g.connect(actx.destination);s.start(t0);s.stop(t0+dur+0.05);}
+const sfx={pick(){tone('triangle',700,1000,0,0.08,0.07);},chop(){[0,0.15].forEach(d=>tone('square',220,120,d,0.08,0.06));},drink(){[0,0.12,0.24].forEach(d=>tone('sine',500+d*800,300,d,0.1,0.06));},
+  eat(){[0,0.1,0.2].forEach(d=>tone('square',200+Math.random()*80,140,d,0.06,0.04));},craft(){[523,659,784].forEach((f,i)=>tone('triangle',f,null,i*0.07,0.12,0.08));},
+  fire(){noise(0.6,0.25,1200);},splash(){noise(0.4,0.2,2000);},no(){tone('square',200,140,0,0.15,0.05);},horn(){tone('sawtooth',160,150,0,1.2,0.08);tone('sawtooth',200,190,0,1.2,0.05);},
+  win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone('triangle',f,null,i*0.13,0.2,0.1));},faint(){tone('sine',500,120,0,1,0.08);}};
+
+/* ---------- UI ---------- */
+const toastBox=$('toasts');
+function toast(msg,c){const d=document.createElement('div');d.className='toast';d.style.setProperty('--c',c||'#ffd23f');d.textContent=msg;toastBox.appendChild(d);while(toastBox.children.length>3)toastBox.firstChild.remove();setTimeout(()=>d.remove(),3400);}
+const labelsEl=$('labels'),pool=[];let used=0;
+function lab(html,x,y,z,color){const v=new THREE.Vector3(x,y,z).project(camera);if(v.z>1||v.x<-1.1||v.x>1.1||v.y<-1.1||v.y>1.1)return;
+  let el=pool[used];if(!el){el=document.createElement('div');el.className='lb';labelsEl.appendChild(el);pool.push(el);}used++;
+  if(el._h!==html){el.innerHTML=html;el._h=html;}el.style.color=color||'#fff';el.style.display='block';const w=stage.clientWidth,h=stage.clientHeight;
+  el.style.transform=`translate(-50%,-100%) translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px)`;}
+let parts=[];
+function puff(x,z){for(let i=0;i<10;i++){const m=part(G.sph,'#f2ead6',0.18,0.18,0.18,x,0.5,z,false);world.add(m);parts.push({m,vx:(Math.random()-0.5)*3,vy:1+Math.random()*2,vz:(Math.random()-0.5)*3,life:0.7});}}
+function give(r,n){S.inv[r]=(S.inv[r]||0)+n;toast(t('got',{n,x:t('r_'+r)}),'#9be36a');sfx.pick();renderQuick();}
+function has(need){return Object.keys(need).every(k=>(S.inv[k]||0)>=need[k]);}
+function renderQuick(){
+  const q=[['berry','eat_berry'],['coco','eat_coco'],['cooked','eat_cooked'],['fish','eat_fish']].filter(([r])=>S.inv[r]>0);
+  $('quick').innerHTML=q.map(([r,k])=>`<button type="button" class="qb" data-eat="${r}">${t(k,{n:S.inv[r]})}</button>`).join('');
+}
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)eat(b.dataset.eat);});
+function eat(r){
+  if(!(S.inv[r]>0))return false;audioInit();
+  const val={berry:[12,4],coco:[18,22],cooked:[40,0],fish:[14,0]}[r];if(!val)return false;
+  if(S.food>=99&&val[1]===0){toast(t('full'));return false;}
+  S.inv[r]--;S.food=Math.min(100,S.food+val[0]);S.water=Math.min(100,S.water+val[1]);sfx.eat();toast(t(r==='fish'?'rawFish':'ate'),'#ffd23f');renderQuick();save();return true;
+}
+let craftOpen=false;
+function renderCraft(){
+  $('invList').innerHTML=RES.filter(r=>S.inv[r]>0).map(r=>`<span>${t('r_'+r)}: ${S.inv[r]}</span>`).join('')||'<span>–</span>';
+  $('craftList').innerHTML=RECIPES.map((r,i)=>{const owned=r.tool&&S[r.id],ok=has(r.need)&&!owned;const list=Object.keys(r.need).map(k=>r.need[k]+' '+t('r_'+k)).join(', ');
+    return `<div class="card"><b>${t('c_'+r.id)}</b><span>${t('cd_'+r.id)}</span><span>${t('needs',{list})}</span><button type="button" data-i="${i}" ${ok?'':'disabled'}>${owned?t('have'):t('make')}</button></div>`;}).join('');
+}
+function openCraft(){craftOpen=true;renderCraft();$('craft').hidden=false;$('craftClose').focus();}
+function closeCraft(){craftOpen=false;$('craft').hidden=true;}
+function craft(i){
+  const r=RECIPES[i];if(!r||!has(r.need)||(r.tool&&S[r.id]))return false;
+  let spot=null;
+  if(r.place){spot=placeSpot(r.place);if(!spot){toast(t('notHere'),'#ff8f80');sfx.no();return false;}}
+  for(const k in r.need)S.inv[k]-=r.need[k];
+  if(r.give)S.inv[r.give]+=r.n;else if(r.tool)S[r.id]=true;else{const b={k:r.place,x:spot.x,z:spot.z};S.built.push(b);addBuilt(b);}
+  sfx.craft();toast(t('made',{x:t('c_'+r.id)}),'#9be36a');renderQuick();save();if(craftOpen)renderCraft();return true;
+}
+function placeSpot(k){
+  if(k==='raft'||k==='sos'){ // an den Strand, Richtung Meer – notfalls ein Stück daneben
+    const base=Math.atan2(player.z,player.x);
+    for(let i=0;i<13;i++){const a=base+(i%2?1:-1)*Math.ceil(i/2)*0.18,r=islandR(a)-(k==='raft'?0.5:4),x=Math.cos(a)*r,z=Math.sin(a)*r;
+      if(things.some(o=>o.k!=='wood'&&o.r&&Math.hypot(o.x-x,o.z-z)<o.r+1.6))continue;return {x,z};}
+    return null;}
+  // erst vor dir, dann rundherum
+  for(const d of [2.2,3,4])for(let i=0;i<8;i++){const a=player.face+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/4,x=player.x+Math.sin(a)*d,z=player.z+Math.cos(a)*d;
+    if(!onLand(x,z)||Math.hypot(x+6,z-4)<9.5)continue;if(things.some(o=>o.r&&Math.hypot(o.x-x,o.z-z)<o.r+0.9))continue;return {x,z};}
+  return null;
+}
+$('craftList').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){audioInit();craft(+b.dataset.i);}});
+$('craftClose').addEventListener('click',closeCraft);$('craftBtn').addEventListener('click',()=>{if(!playing)return;craftOpen?closeCraft():openCraft();});
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=t(soundOn?'soundOn':'soundOff');$('sound').setAttribute('aria-pressed',soundOn?'true':'false');});
+let resetArm=0;
+function newIsland(){const keep={best:S.best,saved:S.saved};S=Object.assign(freshRun(),keep);fires.length=0;buildIsland();player.x=2;player.z=BEACH-2;$('endScreen').hidden=true;playing=true;renderQuick();save();}
+$('reset').addEventListener('click',()=>{if(resetArm<=0){resetArm=3;$('reset').textContent=t('resetSure');return;}newIsland();toast(t('resetDone'));resetArm=0;$('reset').textContent=t('reset');});
+$('again').addEventListener('click',()=>{audioInit();newIsland();});
+
+/* ---------- Tun, wovor man steht ---------- */
+function nearest(){let best=null,bd=99;for(const o of things){const d=Math.hypot(o.x-player.x,o.z-player.z)-o.r;if(d<1.2&&d<bd){bd=d;best=o;}}
+  if(!best&&nearWater(player.x,player.z))return {k:'sea'};return best;}
+function actionOf(o){
+  if(!o)return null;
+  switch(o.k){
+    case 'wood':return 'a_wood';case 'stone':return 'a_stone';case 'spring':return 'a_drink';
+    case 'tree':return S.axe?'a_tree':'a_treeNo';
+    case 'bush':return o.berries&&o.berries.some(b=>b.visible)?'a_bush':null;
+    case 'palm':return o.cocos&&o.cocos.some(c=>c.visible)?'a_palm':'a_leaf';
+    case 'sea':return S.rod?'a_fish':'a_fishNo';
+    case 'fire':return S.inv.fish>0?'a_fire':'a_fireWarm';
+    case 'hut':return isNight()?'a_hut':'a_hutDay';
+    case 'sos':return S.sos?null:'a_sos';
+    case 'raft':return 'a_raft';
+  }return null;
+}
+let busy=0;
+function use(){
+  if(!playing||craftOpen||busy>0)return false;audioInit();
+  const o=nearest(),a=actionOf(o);if(!a)return false;
+  if(a==='a_treeNo'||a==='a_fishNo'||a==='a_hutDay'||a==='a_fireWarm'){toast(t(a),'#9fd6ff');return false;}
+  if(o.k==='wood'||o.k==='stone'){give(o.k,o.k==='wood'?2:1);removeThing(o);}
+  else if(o.k==='spring'){S.water=100;sfx.drink();toast(t('drank'),'#4fb3ff');}
+  else if(o.k==='tree'){busy=0.6;sfx.chop();setTimeout(()=>{give('wood',5);if(Math.random()<0.5)give('leaf',1);removeThing(o);},500);}
+  else if(o.k==='bush'){const b=o.berries.filter(x=>x.visible);for(let i=0;i<4&&i<b.length;i++)b[i].visible=false;give('berry',Math.min(4,b.length));o.regrow=60;}
+  else if(o.k==='palm'){if(a==='a_palm'){const c=o.cocos.find(x=>x.visible);c.visible=false;give('coco',1);o.regrow=80;}else{give('leaf',2);busy=0.4;}}
+  else if(o.k==='sea'){busy=1.4;player.mesh.userData.rod.visible=true;sfx.splash();setTimeout(()=>{player.mesh.userData.rod.visible=false;if(Math.random()<0.65){S.inv.fish++;toast(t('fished'),'#4fb3ff');sfx.pick();renderQuick();}else toast(t('nothing'),'#9fd6ff');save();},1300);}
+  else if(o.k==='fire'){S.inv.fish--;S.inv.cooked++;sfx.fire();toast(t('cooked'),'#ff7a2a');renderQuick();}
+  else if(o.k==='hut'){sleep();}
+  else if(o.k==='sos'){S.sos=true;o.flame.visible=true;sfx.fire();sfx.horn();toast(t('sosLit'),'#ff7a2a');}
+  else if(o.k==='raft'){win('raft');}
+  save();return true;
+}
+function removeThing(o){world.remove(o.mesh);things=things.filter(x=>x!==o);if(o.id)S.taken[o.id]=o.k==='tree'?'gone':(S.time|0);}
+const isNight=()=>{const f=(S.time%DAY_LEN)/DAY_LEN;return f>0.72||f<0.05;};
+function sleep(){S.time=Math.ceil(S.time/DAY_LEN)*DAY_LEN+DAY_LEN*0.06;S.day=Math.floor(S.time/DAY_LEN)+1;S.warm=100;S.food=Math.max(10,S.food-15);S.water=Math.max(10,S.water-15);
+  toast(t('slept'),'#ffd23f');morning();}
+function morning(){if(S.sos&&!ending){win('ship');}}
+let ending=false;
+function win(kind){
+  if(ending)return;ending=true;playing=false;S.saved++;if(S.day>S.best)S.best=S.day;sfx.win();
+  if(kind==='ship')sfx.horn();
+  $('endTitle').textContent=t(kind==='raft'?'winRaftT':'winShipT');$('endText').textContent=t(kind==='raft'?'winRaft':'winShip',{d:S.day});
+  setTimeout(()=>{$('endScreen').hidden=false;$('again').focus();ending=false;},900);
+  const keep={best:S.best,saved:S.saved};S=Object.assign(freshRun(),keep);save();
+}
+function faint(){
+  sfx.faint();toast(t('faint'),'#ff8f80');RES.forEach(r=>S.inv[r]=0);S.food=Math.max(S.food,50);S.water=Math.max(S.water,50);S.warm=Math.max(S.warm,60);
+  player.x=2;player.z=BEACH-2;S.time=Math.ceil(S.time/DAY_LEN)*DAY_LEN+DAY_LEN*0.06;S.day=Math.floor(S.time/DAY_LEN)+1;renderQuick();save();
+}
+
+/* ---------- Eingabe ---------- */
+const keys={};let playing=false;
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!playing)return;
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)&&!craftOpen)e.preventDefault();
+  keys[k]=true;
+  if(k==='escape'&&craftOpen)closeCraft();
+  if(k==='c')craftOpen?closeCraft():openCraft();
+  if(k==='m')$('sound').click();
+  if((k==='e'||k===' ')&&!craftOpen)use();});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+let joy=null;const joyEl=$('joy'),cv=renderer.domElement;cv.style.touchAction='none';
+cv.addEventListener('pointerdown',e=>{if(!playing)return;audioInit();const r=stage.getBoundingClientRect();joy={id:e.pointerId,ox:e.clientX-r.left,oy:e.clientY-r.top,x:e.clientX-r.left,y:e.clientY-r.top};
+  joyEl.style.left=joy.ox+'px';joyEl.style.top=joy.oy+'px';joyEl.hidden=false;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!joy||joy.id!==e.pointerId)return;const r=stage.getBoundingClientRect();joy.x=e.clientX-r.left;joy.y=e.clientY-r.top;
+  const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),m=Math.min(d,40);joyEl.firstChild.style.transform=d?`translate(${dx/d*m}px,${dy/d*m}px)`:'';});
+const endJoy=e=>{if(joy&&joy.id===e.pointerId){joy=null;joyEl.hidden=true;joyEl.firstChild.style.transform='';}};
+cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
+$('act').addEventListener('click',use);
+
+/* ---------- Schleife ---------- */
+let time=0,saveT=0,wasNight=false,warnT=0;
+function update(dt){
+  time+=dt;resetArm=Math.max(0,resetArm-dt);if(resetArm<=0&&$('reset').textContent!==t('reset'))$('reset').textContent=t('reset');
+  busy=Math.max(0,busy-dt);
+  if(craftOpen)return;
+  // Zeit
+  const prevDay=Math.floor(S.time/DAY_LEN);S.time+=dt;const nd=Math.floor(S.time/DAY_LEN);
+  if(nd>prevDay){S.day=nd+1;if(S.day>S.best)S.best=S.day;toast(t('morning',{d:S.day}),'#ffd23f');morning();save();}
+  const night=isNight();if(night&&!wasNight){toast(t('night'),'#9fb0ff');if(S.tips<2&&!S.built.some(b=>b.k==='fire')){S.tips=2;setTimeout(()=>toast(t('tip2'),'#ff7a2a'),1500);}}wasNight=night;
+  // Bewegung
+  let ix=0,iz=0;
+  if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;
+  if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>8){ix=dx/Math.max(d,46);iz=dy/Math.max(d,46);}}
+  const il=Math.hypot(ix,iz);player.moving=0;
+  if(il>0.05&&busy<=0){const n=Math.min(1,il);ix/=il;iz/=il;const sp=5.2*n;let nx=player.x+ix*sp*dt,nz=player.z+iz*sp*dt;
+    if(Math.hypot(nx,nz)>islandR(Math.atan2(nz,nx))+1.5){nx=player.x;nz=player.z;} // nicht ins tiefe Meer
+    for(const o of things){if(o.k==='wood'||o.k==='stone'||o.k==='spring')continue;const r=o.k==='tree'||o.k==='palm'?0.7:o.k==='hut'?1.6:o.k==='raft'?0:0.9;const d=Math.hypot(nx-o.x,nz-o.z);if(r&&d<r+0.35){nx=o.x+(nx-o.x)/d*(r+0.35);nz=o.z+(nz-o.z)/d*(r+0.35);}}
+    if(Math.hypot(nx+6,nz-4)<8.5){const a=Math.atan2(nz-4,nx+6);nx=-6+Math.cos(a)*8.5;nz=4+Math.sin(a)*8.5;} // Berg
+    player.x=nx;player.z=nz;player.face=Math.atan2(ix,iz);player.moving=1;}
+  // Bedürfnisse
+  const nearFire=fires.some(f=>(f.b.k==='fire'||S.sos)&&Math.hypot(f.x-player.x,f.z-player.z)<5),inHut=S.built.some(b=>b.k==='hut'&&Math.hypot(b.x-player.x,b.z-player.z)<2.6);
+  S.food=Math.max(0,S.food-dt*0.42);S.water=Math.max(0,S.water-dt*0.6);
+  if(nearFire||inHut)S.warm=Math.min(100,S.warm+dt*12);else if(night)S.warm=Math.max(0,S.warm-dt*1.3);else S.warm=Math.min(100,S.warm+dt*2);
+  warnT-=dt;if(warnT<=0){if(S.warm<25&&night){toast(t('cold'),'#9fb0ff');warnT=8;}else if(S.food<20){toast(t('hungry'),'#ff9f2e');warnT=8;}else if(S.water<20){toast(t('thirsty'),'#4fb3ff');warnT=8;}}
+  if(S.food<=0||S.water<=0||S.warm<=0)faint();
+  // Nachwachsen
+  for(const o of things){if(o.regrow>0){o.regrow-=dt;if(o.regrow<=0){if(o.berries)o.berries.forEach(b=>b.visible=true);if(o.cocos)o.cocos.forEach(c=>c.visible=true);}}}
+  // Äste und Steine kommen langsam wieder
+  if(Math.random()<dt*0.05){const free=Object.keys(S.taken).filter(id=>S.taken[id]!=='gone'&&S.time-S.taken[id]>90);if(free.length){delete S.taken[free[0]];/* beim nächsten Laden wieder da */}}
+  for(const p of parts.slice()){p.life-=dt;p.vy-=4*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.life<=0){world.remove(p.m);parts.splice(parts.indexOf(p),1);}}
+  S.px=player.x;S.pz=player.z;saveT+=dt;if(saveT>5){saveT=0;save();}
+}
+const camPos=new THREE.Vector3(0,14,40),camLook=new THREE.Vector3();
+function render(){
+  const m=player.mesh,u=m.userData;m.position.set(player.x,0,player.z);let d=player.face-m.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));m.rotation.y+=d*0.25;
+  const sw=player.moving?Math.sin(time*14)*0.6:0;u.legs[0].rotation.x=sw;u.legs[1].rotation.x=-sw;u.arms[0].rotation.x=-sw;u.arms[1].rotation.x=busy>0?-1.4+Math.sin(time*20)*0.6:sw;
+  // Feuer flackern
+  for(const f of fires){const on=f.b.k==='fire'||S.sos;f.flame.visible=on;f.flame.scale.setScalar(0.85+Math.sin(time*13+f.x)*0.12);f.light.intensity=on?(isNight()?2.2:0.6)*(0.9+Math.sin(time*17)*0.1):0;}
+  sea.material.color.setHSL(0.52,0.75,0.38+Math.sin(time*0.5)*0.02);
+  // Tag und Nacht
+  const fr=(S.time%DAY_LEN)/DAY_LEN;let k;if(fr<0.05)k=fr/0.05;else if(fr<0.66)k=1;else if(fr<0.72)k=1-(fr-0.66)/0.06;else k=0;
+  const sky=SKY_N.clone().lerp(SKY_D,k);if(fr>0.6&&fr<0.76)sky.lerp(SKY_E,0.4*Math.sin((fr-0.6)/0.16*Math.PI));
+  scene.background.copy(sky);scene.fog.color.copy(sky);hemi.intensity=0.22+0.55*k;sun.intensity=0.08+0.8*k;$('night').style.opacity=(1-k)*0.55;
+  camPos.lerp(new THREE.Vector3(player.x*0.9,13,player.z+13),0.08);camera.position.copy(camPos);camLook.lerp(new THREE.Vector3(player.x,0.5,player.z-1),0.12);camera.lookAt(camLook);
+  sun.position.set(player.x-20,40,player.z+15);sun.target.position.set(player.x,0,player.z);
+  renderer.render(scene,camera);
+  // Beschriftung: was man tun kann
+  used=0;const o=playing&&!craftOpen?nearest():null,a=actionOf(o);
+  if(a){const y=o.k==='tree'?5.6:o.k==='palm'?7:o.k==='hut'?3.8:o.k==='sea'?2.4:2;lab(t(a),o.x??player.x,y,o.z??player.z,a.endsWith('No')||a==='a_hutDay'||a==='a_fireWarm'?'#9fd6ff':'#ffd23f');}
+  for(const b of S.built){if(Math.hypot(b.x-player.x,b.z-player.z)<12)lab(t('b_'+b.k),b.x,b.k==='hut'?3.4:b.k==='sos'?3.2:1.8,b.z,'#ffffff');}
+  if(Math.hypot(SPRING.x-player.x,SPRING.z-player.z)<12)lab(t('b_spring'),SPRING.x,1.6,SPRING.z,'#9fd6ff');
+  for(let i=used;i<pool.length;i++)pool[i].style.display='none';
+  const ab=$('act'),showA=a&&!a.endsWith('No')&&a!=='a_hutDay'&&a!=='a_fireWarm';ab.hidden=!showA;if(showA){const txt=t(a).replace(/^E: /,'');if(ab.textContent!==txt)ab.textContent=txt;}
+  // Anzeigen
+  [['nFood',S.food],['nWater',S.water],['nWarm',S.warm]].forEach(([id,v])=>{const el=$(id);el.querySelector('b').style.width=v+'%';el.classList.toggle('low',v<20);});
+  $('hDay').textContent=t('day',{d:S.day,t:t(isNight()?'nightT':'dayT')});$('hGoal').textContent=S.sos?t('goalWait'):t('goal',{x:t('goalRaft')});
+  $('sDay').textContent=S.day;$('sBest').textContent=S.best;$('sSaved').textContent=S.saved+'×';
+}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){acc+=dt;let n=0;while(acc>=1/60&&n<6){update(1/60);acc-=1/60;n++;}if(n===6)acc=0;}render();requestAnimationFrame(loop);}
+
+/* ---------- Start ---------- */
+$('go').addEventListener('click',()=>{audioInit();$('startScreen').hidden=true;playing=true;last=performance.now();if(S.tips<1){S.tips=1;setTimeout(()=>toast(t('tip1'),'#9fd6ff'),700);}save();});
+buildIsland();renderQuick();resize();
+window.__gs={get S(){return S},player,get things(){return things},use,craft,eat,nearest,RECIPES,SPRING,
+  tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},goTo:(x,z)=>{player.x=x;player.z=z;},get playing(){return playing},DAY_LEN};
+requestAnimationFrame(loop);
+})();
+</script>

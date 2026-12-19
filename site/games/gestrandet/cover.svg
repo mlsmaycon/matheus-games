@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a6a"/><stop offset=".5" stop-color="#ffc89a"/><stop offset="1" stop-color="#8fd8ff"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".7"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#sky)"/>
+  <circle cx="500" cy="150" r="46" fill="#fff0a0"/>
+  <rect y="190" width="640" height="210" fill="#1aa3b8"/>
+  <g stroke="#7fe0e8" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M40 220h50"/><path d="M420 240h70"/><path d="M560 210h40"/><path d="M150 380h60"/></g>
+  <!-- ship far away -->
+  <g transform="translate(560 180)"><path d="M-30 0 h60 l-8 12 h-44 Z" fill="#3a3f4a"/><rect x="-12" y="-14" width="24" height="14" fill="#f4f4f4"/><rect x="4" y="-24" width="6" height="10" fill="#e8324a"/></g>
+  <!-- island -->
+  <ellipse cx="290" cy="300" rx="260" ry="70" fill="#f4e2b4"/>
+  <ellipse cx="300" cy="290" rx="170" ry="42" fill="#7fc24a"/>
+  <path d="M200 280 L250 200 L300 280 Z" fill="#8a8f80"/>
+  <!-- palm -->
+  <path d="M430 300 C 440 250, 448 210, 470 170" fill="none" stroke="#a8743a" stroke-width="12" stroke-linecap="round"/>
+  <g fill="#3faa4a"><path d="M470 170 q-50 -20 -80 10 q40 -6 80 -10Z"/><path d="M470 170 q50 -25 80 5 q-40 -8 -80 -5Z"/><path d="M470 170 q-20 -45 10 -70 q-2 40 -10 70Z"/><path d="M470 170 q30 30 20 70 q-12 -36 -20 -70Z"/></g>
+  <g fill="#7a5230"><circle cx="464" cy="178" r="8"/><circle cx="478" cy="180" r="8"/></g>
+  <!-- hut -->
+  <rect x="120" y="262" width="62" height="40" fill="#a8743a"/><polygon points="110,266 151,226 192,266" fill="#d8c060"/><rect x="144" y="278" width="14" height="24" fill="#3a2a1a"/>
+  <!-- campfire with glow -->
+  <circle cx="330" cy="300" r="70" fill="url(#glow)"/>
+  <g fill="#7a5230"><rect x="310" y="304" width="40" height="7" transform="rotate(-20 330 307)"/><rect x="310" y="304" width="40" height="7" transform="rotate(20 330 307)"/></g>
+  <path d="M330 262 C 344 282, 346 296, 330 304 C 314 296, 316 282, 330 262Z" fill="#ff7a2a"/>
+  <path d="M330 278 C 337 288, 338 296, 330 302 C 322 296, 323 288, 330 278Z" fill="#ffd23f"/>
+  <!-- castaway -->
+  <g transform="translate(372 262)"><rect x="2" y="22" width="9" height="26" fill="#3a5aa8"/><rect x="13" y="22" width="9" height="26" fill="#3a5aa8"/><rect x="0" y="-4" width="24" height="28" fill="#f2f2f2"/><rect x="0" y="6" width="24" height="5" fill="#e8324a"/><circle cx="12" cy="-14" r="11" fill="#f2c9a0"/><path d="M1 -18 a11 11 0 0 1 22 0Z" fill="#6a4a2a"/></g>
+  <!-- raft half built -->
+  <g transform="translate(520 300) rotate(-8)"><rect x="0" y="0" width="70" height="10" rx="4" fill="#a8743a"/><rect x="0" y="12" width="70" height="10" rx="4" fill="#a8743a"/><rect x="34" y="-50" width="4" height="52" fill="#7a5230"/><path d="M38 -48 L70 -10 L38 -10Z" fill="#fffaf0"/></g>
+  <!-- SOS written in sand -->
+  <text x="210" y="345" font-family="Arial Rounded MT Bold,Trebuchet MS,sans-serif" font-size="34" font-weight="800" fill="#c8a860">SOS</text>
+</svg>

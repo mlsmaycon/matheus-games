@@ -522,3 +522,51 @@ def test_wizard_apprentice_draw_runes(page, lang):
         o.xp = Z.S.xp > 0; return o; }""")
     assert [k for k, v in r.items() if not v] == [], r
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_stranded_survive_and_escape(page, lang):
+    """Gestrandet: gather sticks, drink at the spring, eat, craft rope/axe/campfire; the fire keeps you warm at night,
+    away from it you get cold; an empty bar makes you faint (inventory lost, next morning); a raft rescues you and
+    an SOS fire brings a ship the next morning; progress is saved."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/gestrandet/{lang}/index.html', 1200)
+    start_game(pg)
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const G = window.__gs, o = {}; let S = G.S;
+        const reach = (pick, d) => { for (const t of G.things.filter(pick)) for (let a = 0; a < 6.3; a += 0.8) {
+            G.goTo(t.x + Math.cos(a) * d, t.z + Math.sin(a) * d); if (G.nearest() === t) return true; } return false; };
+        o.wood = reach(x => x.k === 'wood', 1.2) && G.use() && S.inv.wood === 2;
+        S.water = 20; o.drink = reach(x => x.k === 'spring', 2.5) && G.use() && S.water === 100;
+        o.coco = reach(x => x.k === 'palm', 1.6) && G.use() && S.inv.coco === 1;
+        S.food = 40; o.eat = G.eat('coco') && S.food > 40 && S.inv.coco === 0;
+        o.noRope = !G.craft(0);
+        S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40;
+        o.rope = G.craft(0) && S.inv.rope === 1 && S.inv.leaf === 37;
+        G.craft(0); o.axe = G.craft(1) && S.axe;
+        G.goTo(0, 14); o.fire = G.craft(3) && S.built.some(b => b.k === 'fire');
+        const f = S.built.find(b => b.k === 'fire');
+        S.time = G.DAY_LEN * 0.8; S.food = S.water = 100;
+        G.goTo(f.x + 1.5, f.z); S.warm = 50; G.tick(2); o.warmFire = S.warm > 60;
+        G.goTo(f.x + 12, f.z); S.warm = 50; G.tick(2); o.coldAway = S.warm < 50;
+        S.inv.wood = 9; S.water = 0.01; const day = S.day; G.tick(0.1);
+        o.faint = S.inv.wood === 0 && S.day === day + 1 && S.water > 45;
+        o.saved = JSON.parse(localStorage.getItem('gestrandet-v1')).day === S.day;
+        S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40; S.inv.rope = 10;
+        o.raft = G.craft(6) && S.built.some(b => b.k === 'raft');
+        reach(x => x.k === 'raft', 1.5); G.use();
+        o.rescued = G.S.saved === 1;
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], r
+    pg.wait_for_timeout(1100)
+    assert pg.locator('#endScreen').is_visible()
+    pg.click('#again')
+    r = pg.evaluate("""() => { const G = window.__gs, S = G.S, o = {};
+        S.inv.wood = 60; S.inv.stone = 20; S.inv.leaf = 40;
+        o.sos = G.craft(5);
+        for (const t of G.things.filter(x => x.k === 'sos')) for (let a = 0; a < 6.3; a += 0.8) {
+            G.goTo(t.x + Math.cos(a) * 2, t.z + Math.sin(a) * 2); if (G.nearest() === t) break; }
+        o.lit = G.use() && S.sos; S.time = G.DAY_LEN * 0.9; S.food = S.water = S.warm = 100;
+        G.tick(G.DAY_LEN * 0.2); o.ship = G.S.saved === 2; return o; }""")
+    assert [k for k, v in r.items() if not v] == [], r
+    assert not page.errors, page.errors

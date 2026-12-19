@@ -227,5 +227,22 @@ window.MW_GAMES = [
       de: 'Friedliches Zauberspiel ohne Kämpfe: Du zündest Kerzen an, lässt Blumen wachsen und verwandelst Frösche in Schmetterlinge.',
       en: 'Peaceful magic game without fighting: you light candles, grow flowers and turn frogs into butterflies.'
     }
+  },
+  {
+    slug: 'gestrandet',
+    fsk: 0,
+    added: '2026-12-19',
+    cover: 'games/gestrandet/cover.svg',
+    title: { de: 'Gestrandet', en: 'Stranded' },
+    tagline: { de: 'Allein auf einer Insel – überlebe, bis du gerettet wirst!', en: 'Alone on an island – survive until you are rescued!' },
+    desc: {
+      de: 'Ein 3D-Überlebensspiel: Nach einem Sturm wachst du allein am Strand einer Insel auf. Achte auf Hunger, Durst und Wärme. Sammle Äste, Steine und Palmblätter, pflück Beeren, hol Kokosnüsse und trink an der Quelle. Dreh Seile, bau eine Steinaxt und eine Angel, mach ein Lagerfeuer gegen die kalten Nächte und brat dir Fische. Mit einer Hütte schläfst du sicher durch die Nacht. Am Ende baust du ein Floß und segelst nach Hause – oder du zündest ein riesiges SOS-Feuer an, und am Morgen holt dich ein Schiff ab.',
+      en: 'A 3D survival game: after a storm you wake up alone on the beach of an island. Keep an eye on hunger, thirst and warmth. Collect sticks, stones and palm leaves, pick berries, get coconuts and drink at the spring. Twist ropes, make a stone axe and a fishing rod, build a campfire against the cold nights and grill fish. With a hut you sleep safely through the night. In the end you build a raft and sail home – or you light a huge SOS fire and a ship picks you up in the morning.'
+    },
+    tags: { de: ['3D', 'Überleben', 'Insel', 'Ton an'], en: ['3D', 'Survival', 'Island', 'Sound on'] },
+    fskReason: {
+      de: 'Friedliches Überlebensspiel ohne Monster und ohne Kämpfe. Wer Hunger, Durst oder Kälte nicht beachtet, wird nur ohnmächtig und wacht am Strand wieder auf.',
+      en: 'Peaceful survival game with no monsters and no fighting. Ignoring hunger, thirst or cold only makes you faint and wake up on the beach again.'
+    }
   }
 ];
