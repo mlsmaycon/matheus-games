@@ -839,11 +839,12 @@ def test_blockland_houses(page, lang):
         K.setBlock(Math.floor(P.x) - 1, Math.floor(P.y), K.ID.table);
         o.kits = K.craftOut('kit_hut') && K.craftOut('kit_house') && K.craftOut('kit_castle') && S().inv.planks < 300;
         o.door = K.craftOut('door') && K.craftOut('bed') && K.craftOut('ladder') && S().inv.ladder === 3;
-        const hx = Math.floor(P.x) + 9; o.hut = K.placeHouse('kit_hut', hx, K.surfaceY(hx)) && !S().inv.kit_hut;
+        let hx = Math.floor(P.x) + 9; while (K.isVillage(Math.floor((hx - 5) / 32)) || K.isVillage(Math.floor((hx + 5) / 32))) hx += 32; // not inside a village
+        o.hut = K.placeHouse('kit_hut', hx, K.surfaceY(hx)) && !S().inv.kit_hut;
         const find = (id, x0, x1) => { for (let x = x0; x <= x1; x++) for (let y = 1; y < 95; y++) if (K.getBlock(x, y) === id) return [x, y]; return null; };
         const d = find(K.ID.door, hx - 4, hx + 4); o.doorOpen = !!d && K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door_open;
         o.doorShut = K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door;
-        o.innerWall = K.getBg(hx, find(K.ID.bed, hx - 4, hx + 4)[1] + 1) === K.ID.planks;
+        o.innerWall = (() => { const b = find(K.ID.bed, hx - 4, hx + 4), cx = Math.floor(b[0] / 32), i = (b[1] + 1) * 32 + (b[0] - cx * 32); return K.S.bg[cx][i] === K.ID.planks; })(); // the hut's own inner wall
         const b = find(K.ID.bed, hx - 4, hx + 4); S().time = K.DAY_LEN * 0.7; const day = S().day;
         o.sleep = K.useBed(...b) && S().day === day + 1 && !K.isNight() && S().spawn[0] === b[0] + 0.5;
         const sx = hx + 16; o.house = K.placeHouse('kit_house', sx, K.surfaceY(sx));
@@ -914,8 +915,8 @@ def test_blockland_village(page, lang):
 
 @pytest.mark.parametrize('lang', LANGS)
 def test_blockland_doors_open_by_walking_and_tapping(page, lang):
-    """Klotzland: walking into a closed door opens it and it shuts again behind you; a short click on a door
-    opens/shuts it too (works on phones, where there is no right click)."""
+    """Klotzland: walking into a closed door opens it and it stays open (Matheus did not like doors shutting by
+    themselves); a short click on a door opens/shuts it (works on phones, where there is no right click)."""
     page.set_storage(age=30)
     pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
     start_game(pg)
@@ -934,10 +935,12 @@ def test_blockland_doors_open_by_walking_and_tapping(page, lang):
     pg.wait_for_timeout(700)
     pg.keyboard.up('d')
     pg.wait_for_timeout(200)
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door', [d['x'], d['y']]), 'shut behind you'
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door_open', [d['x'], d['y']]), 'stays open'
     pg.evaluate('([x, y]) => { const K = window.__kl; K.mobs.length = 0; K.player.x = x + 3.5; K.player.y = y; K.player.vx = 0; }', [d['x'], d['y']])  # stand near the door, no animal in the way
     pg.wait_for_timeout(600)
     s = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [d['x'], d['y']])
+    pg.mouse.click(s['x'], s['y'])
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door', [d['x'], d['y']]), 'short click shuts'
     pg.mouse.click(s['x'], s['y'])
     assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door_open', [d['x'], d['y']]), 'short click opens'
     assert not page.errors, page.errors
