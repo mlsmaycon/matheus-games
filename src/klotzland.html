@@ -58,6 +58,7 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
 .screen h2{font-family:var(--display);font-size:clamp(28px,5vw,42px);margin:0;color:#9be36a;text-shadow:3px 3px 0 #000}
 .screen p{max-width:640px;margin:0;line-height:1.45;font-weight:600}
 .go{border:0;border-radius:10px;padding:12px 26px;font:800 20px var(--display);color:#fff;background:var(--grass);box-shadow:0 5px 0 var(--grass-dark);cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
 .go.alt{background:#4f8ad8;box-shadow:0 5px 0 #2a5a9a}.go.red{background:#c8503a;box-shadow:0 5px 0 #8a2a1a}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #inv,#craft{justify-content:flex-start}
@@ -114,6 +115,11 @@ h1 small{display:block;font-family:var(--body);font-weight:800;font-size:13px;co
       <div id="craftList" style="display:contents"></div>
       <button class="go" type="button" id="craftClose" data-t="close">Weiterspielen</button>
     </div>
+    <div class="screen" id="trade" hidden>
+      <h2 id="tradeWho"></h2>
+      <p id="tradeText"></p>
+      <div class="row"><button class="go" type="button" id="tradeBtn"></button><button class="go alt" type="button" id="tradeClose"></button></div>
+    </div>
     <div class="screen" id="dead" hidden>
       <h2 data-t="deadTitle">Umgefallen!</h2>
       <p data-t="deadText">Keine Sorge – du behältst alle deine Sachen.</p>
@@ -151,7 +157,7 @@ const TXT={
     goSurvival:'⛏️ Überleben',goCreative:'✨ Kreativ',goContinue:'▶ Weiterspielen',newSurvival:'⛏️ Neue Welt: Überleben',newCreative:'✨ Neue Welt: Kreativ',loading:'Die Welt wird gebaut …',
     invBtn:'Inventar · E',craftBtn:'Basteln · C',flyBtn:'Fliegen · F',soundOn:'Ton an · M',soundOff:'Ton aus · M',reset:'Neue Welt',resetSure:'Wirklich? Nochmal klicken',
     modeMine:'⛏️ Abbauen · Q',modeBuild:'🧱 Bauen · Q',
-    help:'<b>Steuerung am Computer:</b> <b>A/D</b> oder Pfeiltasten laufen, <b>Leertaste</b> oder <b>W</b> springen, <b>Shift</b> rennen. Zeig mit der Maus auf einen Block: <b>linke Maustaste</b> gedrückt halten baut ab (und haut Schleime), <b>rechte Maustaste</b> baut. <b>1–9</b> oder Mausrad wählt den Block, <b>E</b> Inventar, <b>C</b> Basteln. <b>Am Handy:</b> ◀ ▶ laufen, ⤒ springen, auf einen Block tippen und festhalten baut ab, mit ⛏️/🧱 wechselst du zum Bauen. Für Werkzeuge brauchst du eine Werkbank in der Nähe. <b>Häuser:</b> An der Werkbank bastelst du Bausätze (Holzhütte, Steinhaus, Burg) – mit Rechtsklick auf den Boden steht das ganze Haus da. Türen gehen mit Rechtsklick auf und zu, an Leitern kletterst du mit springen/runter, im Bett schläfst du nachts. Schafe geben Wolle, wenn du sie antippst. Im Kreativ-Modus: zweimal springen oder <b>F</b> zum Fliegen, <b>S</b>/<b>Shift</b> fliegt runter.',
+    help:'<b>Steuerung am Computer:</b> <b>A/D</b> oder Pfeiltasten laufen, <b>Leertaste</b> oder <b>W</b> springen, <b>Shift</b> rennen. Zeig mit der Maus auf einen Block: <b>linke Maustaste</b> gedrückt halten baut ab (und haut Schleime). <b>Bauen:</b> Block unten in der Leiste wählen und auf einen leeren Platz klicken (oder rechte Maustaste). <b>1–9</b> oder Mausrad wählt den Block, <b>E</b> Inventar, <b>C</b> Basteln. <b>Am Handy:</b> ◀ ▶ laufen, ⤒ springen, auf einen Block tippen und festhalten baut ab, auf einen leeren Platz tippen baut den Block aus deiner Hand hin. Für Werkzeuge brauchst du eine Werkbank in der Nähe. <b>Häuser:</b> An der Werkbank bastelst du Bausätze (Holzhütte, Steinhaus, Burg) – mit Rechtsklick auf den Boden steht das ganze Haus da. Türen gehen mit Rechtsklick auf und zu, an Leitern kletterst du mit springen/runter, im Bett schläfst du nachts. Schafe geben Wolle, wenn du sie antippst. In der Welt gibt es <b>Dörfer</b> mit Häusern, Brunnen und Marktständen – klick einen Dorfbewohner an, dann kannst du mit ihm tauschen. Im Kreativ-Modus: zweimal springen oder <b>F</b> zum Fliegen, <b>S</b>/<b>Shift</b> fliegt runter.',
     invTitle:'Inventar',invHelp:'Klick auf eine Sache – sie kommt in das gewählte Feld unten.',close:'Weiterspielen',craftTitle:'Basteln',
     tableNear:'🪚 Eine Werkbank ist in der Nähe – du kannst alles basteln.',tableFar:'Ohne Werkbank kannst du nur einfache Sachen basteln. Stell eine Werkbank auf und stell dich davor!',
     needTable:'braucht Werkbank',make:'Basteln',made:'{x} gebastelt!',needs:'{list}',
@@ -171,13 +177,17 @@ const TXT={
     i_door:'Tür',i_door_open:'Tür',i_bed:'Bett',i_ladder:'Leiter',i_kit_hut:'Bausatz Holzhütte',i_kit_house:'Bausatz Steinhaus',i_kit_castle:'Bausatz Burg',
     cd_door:'Klick drauf: auf und zu.',cd_bed:'Nachts drauf klicken: schlafen bis morgen. Hier wachst du auf.',cd_ladder:'Daran kletterst du hoch und runter.',
     cd_kit_hut:'Rechtsklick auf den Boden – schon steht die ganze Hütte da, mit Tür, Bett und Fackel!',cd_kit_house:'Zwei Stockwerke mit Leiter, Fenstern, Bett und Ziegeldach.',cd_kit_castle:'Drei Stockwerke, Leiter und Zinnen ganz oben!',
-    houseBuilt:'🏠 {x} steht!',h_kit_hut:'Die Holzhütte',h_kit_house:'Das Steinhaus',h_kit_castle:'Die Burg',houseMove:'Geh ein Stück zur Seite – das Haus braucht Platz.',slept:'😴 Gute Nacht … Guten Morgen! Tag {d}',bedSet:'🛏️ Bett gemerkt – hier wachst du auf. Schlafen geht nur nachts.',doorRoom:'Eine Tür braucht 2 freie Felder übereinander.'},
+    houseBuilt:'🏠 {x} steht!',h_kit_hut:'Die Holzhütte',h_kit_house:'Das Steinhaus',h_kit_castle:'Die Burg',houseMove:'Geh ein Stück zur Seite – das Haus braucht Platz.',slept:'😴 Gute Nacht … Guten Morgen! Tag {d}',bedSet:'🛏️ Bett gemerkt – hier wachst du auf. Schlafen geht nur nachts.',doorRoom:'Eine Tür braucht 2 freie Felder übereinander.',
+    villageHi:'🏘️ Willkommen in {x}!',villageTip:'🏘️ Lauf nach rechts – da liegt ein Dorf!',tradeOffer:'„Hallo! Ich gebe dir {get} für {give}.“',tradeDo:'Tauschen',tradeBye:'Tschüss!',tradeDone:'Getauscht! +{n} {x}',tradeMissing:'Dafür brauchst du: {give}',
+    p_farmer:'Bauer',p_smith:'Schmied',p_librarian:'Bibliothekar',p_baker:'Bäcker',p_tailor:'Schneider',p_miner:'Bergmann',
+    pf_farmer:'Bäuerin',pf_smith:'Schmiedin',pf_librarian:'Bibliothekarin',pf_baker:'Bäckerin',pf_tailor:'Schneiderin',pf_miner:'Bergarbeiterin',
+    noBlock:'Nimm erst einen Block in die Hand – unten in der Leiste antippen oder 1–9.',needNeighbour:'Ein Block braucht einen Nachbarn – bau ihn neben einen anderen Block.',tooFar:'Das ist zu weit weg – geh näher hin.'},
   en:{title:'Blockland',sub:'A world made of blocks: mine, build, craft – and watch out at night!',statDay:'Day',statMined:'Mined',statPlaced:'Built',
     intro:'A 2D world of blocks that never ends to the left and right: meadows, forests, deserts, snowy mountains, caves and lakes. Chop wood, craft a crafting table and tools, dig for coal, iron, gold and diamonds and build yourself a house. At night cheeky slimes hop around – with torches and a sword you are safe. In creative mode you have every block and can fly!',
     goSurvival:'⛏️ Survival',goCreative:'✨ Creative',goContinue:'▶ Keep playing',newSurvival:'⛏️ New world: Survival',newCreative:'✨ New world: Creative',loading:'Building the world …',
     invBtn:'Inventory · E',craftBtn:'Craft · C',flyBtn:'Fly · F',soundOn:'Sound on · M',soundOff:'Sound off · M',reset:'New world',resetSure:'Really? Click again',
     modeMine:'⛏️ Mine · Q',modeBuild:'🧱 Build · Q',
-    help:'<b>Computer controls:</b> <b>A/D</b> or arrow keys walk, <b>Space</b> or <b>W</b> jump, <b>Shift</b> run. Point at a block with the mouse: hold the <b>left mouse button</b> to mine (and hit slimes), the <b>right mouse button</b> builds. <b>1–9</b> or the mouse wheel picks the block, <b>E</b> inventory, <b>C</b> craft. <b>On a phone:</b> ◀ ▶ walk, ⤒ jump, tap and hold a block to mine, ⛏️/🧱 switches to building. For tools you need a crafting table nearby. <b>Houses:</b> at the crafting table you craft kits (wooden hut, stone house, castle) – right click on the ground and the whole house stands there. Doors open and shut with a right click, climb ladders with jump/down, and sleep in a bed at night. Sheep give wool when you tap them. In creative mode: jump twice or press <b>F</b> to fly, <b>S</b>/<b>Shift</b> flies down.',
+    help:'<b>Computer controls:</b> <b>A/D</b> or arrow keys walk, <b>Space</b> or <b>W</b> jump, <b>Shift</b> run. Point at a block with the mouse: hold the <b>left mouse button</b> to mine (and hit slimes). <b>Building:</b> pick a block in the bar below and click an empty spot (or use the right mouse button). <b>1–9</b> or the mouse wheel picks the block, <b>E</b> inventory, <b>C</b> craft. <b>On a phone:</b> ◀ ▶ walk, ⤒ jump, tap and hold a block to mine, tap an empty spot to build the block in your hand. For tools you need a crafting table nearby. <b>Houses:</b> at the crafting table you craft kits (wooden hut, stone house, castle) – right click on the ground and the whole house stands there. Doors open and shut with a right click, climb ladders with jump/down, and sleep in a bed at night. Sheep give wool when you tap them. The world has <b>villages</b> with houses, wells and market stalls – click a villager to trade with them. In creative mode: jump twice or press <b>F</b> to fly, <b>S</b>/<b>Shift</b> flies down.',
     invTitle:'Inventory',invHelp:'Click a thing – it goes into the selected slot below.',close:'Keep playing',craftTitle:'Craft',
     tableNear:'🪚 A crafting table is nearby – you can craft everything.',tableFar:'Without a crafting table you can only craft simple things. Place a crafting table and stand in front of it!',
     needTable:'needs crafting table',make:'Craft',made:'{x} crafted!',needs:'{list}',
@@ -197,7 +207,10 @@ const TXT={
     i_door:'Door',i_door_open:'Door',i_bed:'Bed',i_ladder:'Ladder',i_kit_hut:'Wooden hut kit',i_kit_house:'Stone house kit',i_kit_castle:'Castle kit',
     cd_door:'Click it: open and shut.',cd_bed:'Click it at night: sleep until morning. You wake up here.',cd_ladder:'Climb up and down on it.',
     cd_kit_hut:'Right click on the ground – the whole hut is there at once, with door, bed and torch!',cd_kit_house:'Two floors with ladder, windows, bed and a brick roof.',cd_kit_castle:'Three floors, a ladder and battlements on top!',
-    houseBuilt:'🏠 {x} is ready!',h_kit_hut:'The wooden hut',h_kit_house:'The stone house',h_kit_castle:'The castle',houseMove:'Step aside a bit – the house needs room.',slept:'😴 Good night … Good morning! Day {d}',bedSet:'🛏️ Bed remembered – you wake up here. You can only sleep at night.',doorRoom:'A door needs 2 free spaces on top of each other.'}
+    houseBuilt:'🏠 {x} is ready!',h_kit_hut:'The wooden hut',h_kit_house:'The stone house',h_kit_castle:'The castle',houseMove:'Step aside a bit – the house needs room.',slept:'😴 Good night … Good morning! Day {d}',bedSet:'🛏️ Bed remembered – you wake up here. You can only sleep at night.',doorRoom:'A door needs 2 free spaces on top of each other.',
+    villageHi:'🏘️ Welcome to {x}!',villageTip:'🏘️ Walk to the right – there is a village!',tradeOffer:'“Hello! I give you {get} for {give}.”',tradeDo:'Trade',tradeBye:'Bye!',tradeDone:'Traded! +{n} {x}',tradeMissing:'For that you need: {give}',
+    p_farmer:'Farmer',p_smith:'Smith',p_librarian:'Librarian',p_baker:'Baker',p_tailor:'Tailor',p_miner:'Miner',
+    noBlock:'Take a block in your hand first – tap it in the bar below or press 1–9.',needNeighbour:'A block needs a neighbour – build it next to another block.',tooFar:'That is too far away – walk closer.'}
 };
 const t=(k,v)=>{let s=(TXT[LANG][k]??TXT.de[k]??k);if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s;};
 document.querySelector('h1').firstChild.textContent=t('title');
@@ -376,8 +389,41 @@ function genChunk(cx){
     for(let y=top-2;y<=top+2;y++){const rad=y>=top+1?1:2;for(let dx=-rad;dx<=rad;dx++){if(rad===2&&Math.abs(dx)===2&&(y===top+0||y===top-2)&&hash3(wx+dx,y,1,s)<0.5)continue;set(x+dx,y,ID.leaves);}}
     for(let y=1;y<=th;y++)set(x,h+y,ID.log,true);
   }
+  const village=isVillage(cx)?buildVillage(cx,d):null;
   const E=S.edits[cx];if(E)for(const i in E)d[+i]=E[i];
-  return {cx,d,hs};
+  return {cx,d,hs,village,vbg:village&&village.vbg};
+}
+/* ---------- Dörfer ----------
+   Ein Dorf füllt einen ganzen Abschnitt (32 Spalten): der Boden wird glatt gemacht, dann stehen Häuser, Brunnen, Laternen und Marktstände da.
+   sink = wie viele Reihen unten im Boden stecken */
+const VPLANS={
+  hut:{rows:HOUSES.kit_hut.rows,wall:'planks',roof:'planks',sink:1},
+  house:{rows:HOUSES.kit_house.rows,wall:'cobble',roof:'brick',sink:1},
+  well:{rows:[' PPP ',' L L ',' L L ','CwwwC','CwwwC'],sink:2},
+  stall:{rows:['RRRRR','L___L','LPPPL'],roof:'wool_red',sink:0},
+  stall2:{rows:['RRRRR','L___L','LPPPL'],roof:'wool_blue',sink:0},
+  lamp:{rows:['T','L','L'],sink:0}
+};
+const isVillage=cx=>cx===2||(Math.abs(cx)>=4&&hash3(cx,0,0,S.seed+77)<0.16);
+function villageGround(cx){const h=column(cx*CW+16).h;return Math.max(SEA+2,Math.min(h,H-24));}
+function villageName(cx){const st=LANG==='en'?['Pebble','Linden','Birch','Sun','Mill','Meadow','Oak','Rose','Apple','Honey']:['Kiesel','Linden','Birken','Sonnen','Mühlen','Wiesen','Eichen','Rosen','Apfel','Honig'],
+  su=LANG==='en'?['brook','ton','ham','field','ville','by']:['bach','dorf','hausen','feld','heim','au'];const h=Math.floor(hash3(cx,5,5,S.seed)*60);return st[h%10]+su[Math.floor(h/10)];}
+function buildVillage(cx,d){
+  const G=villageGround(cx),vbg=new Map(),s=S.seed;
+  for(let x=1;x<CW-1;x++)for(let y=1;y<H;y++){const i=y*CW+x;
+    if(y>G)d[i]=AIR;else if(y===G)d[i]=ID.grass;else if(y>=G-3)d[i]=ID.dirt;else if(d[i]===AIR||d[i]===WATER)d[i]=ID.stone;}
+  const stamp=(pl,x0)=>{const hh=pl.rows.length,yb=G-(pl.sink-1);
+    pl.rows.forEach((row,r)=>{const y=yb+(hh-1-r);[...row].forEach((c,i)=>{const x=x0+i;if(c===' '||x<1||x>=CW-1)return;
+      const map={W:pl.wall,F:pl.wall,R:pl.roof,L:'log',G:'glass',T:'torch',D:'door',b:'bed',H:'ladder',P:'planks',C:'cobble',w:'water'};
+      const k=c==='_'?null:map[c];d[y*CW+x]=k?ID[k]:AIR;
+      if(pl.wall&&r>0&&!'WFRLG'.includes(c))vbg.set(y*CW+x,ID[pl.wall]);});});};
+  // immer: zwei Häuser, zwei Laternen, ein Brunnen in der Mitte – dazu ein Marktstand, wenn noch Platz ist
+  const h1=hash3(cx,3,3,s),A=h1<0.5?'house':'hut',Bk=A==='house'?'hut':(hash3(cx,4,4,s)<0.5?'house':'hut');
+  let order=[A,'lamp','well','lamp',Bk];
+  if(order.reduce((n,k)=>n+VPLANS[k].rows[0].length+1,0)+6<=CW-3)order.push(hash3(cx,6,6,s)<0.5?'stall':'stall2');
+  if(hash3(cx,7,7,s)<0.5)order.reverse();
+  let x=2;for(const k of order){const pl=VPLANS[k],w=pl.rows[0].length;if(x+w>CW-2)break;stamp(pl,x);x+=w+1;}
+  return {G,vbg,name:villageName(cx)};
 }
 const getChunk=cx=>chunks.get(cx);
 function getBlock(x,y){
@@ -392,7 +438,7 @@ function setBlock(x,y,id){
   const i=y*CW+(x-cx*CW);c.d[i]=id;(S.edits[cx]||(S.edits[cx]={}))[i]=id;return true;
 }
 function setBg(x,y,id){const cx=Math.floor(x/CW),i=y*CW+(x-cx*CW);(S.bg||(S.bg={}))[cx]=S.bg[cx]||{};S.bg[cx][i]=id;}
-function getBg(x,y){const cx=Math.floor(x/CW),m=S.bg&&S.bg[cx];return m?m[y*CW+(x-cx*CW)]:undefined;}
+function getBg(x,y){const cx=Math.floor(x/CW),i=y*CW+(x-cx*CW),m=S.bg&&S.bg[cx];if(m&&m[i]!==undefined)return m[i];const c=getChunk(cx);return c&&c.vbg?c.vbg.get(i):undefined;}
 function surfaceY(x){for(let y=H-1;y>0;y--){const b=getBlock(x,y);if(solid(b)||b===WATER)return y;}return 0;}
 function streamChunks(){const pc=Math.floor(player.x/CW);for(let c=pc-3;c<=pc+3;c++)if(!getChunk(c))chunks.set(c,genChunk(c));for(const k of chunks.keys())if(Math.abs(k-pc)>6)chunks.delete(k);}
 function findSpawnPoint(){for(let r=0;r<400;r++)for(const x of [r,-r]){const {h,biome}=column(x);if(h>SEA+1&&biome!=='desert')return [x+0.5,h+1.01];}return [0.5,70];}
@@ -454,7 +500,7 @@ const held=()=>S.hot[S.sel];
 
 /* ---------- Inventar und Basteln ---------- */
 let invOpen=false,craftOpen=false;
-const menuOpen=()=>invOpen||craftOpen||!$('dead').hidden;
+const menuOpen=()=>invOpen||craftOpen||!$('dead').hidden||!$('trade').hidden;
 function renderInv(){
   const keys=creative()?BUILD_ORDER.concat(['apple',...Object.keys(HOUSES)]):Object.keys(S.inv).sort();
   $('invGrid').innerHTML=keys.map(k=>`<button type="button" class="slot" data-k="${k}" title="${itemName(k)}">${iconHTML(k)}${!creative()?`<small>${S.inv[k]}</small>`:''}</button>`).join('')||'<p>–</p>';
@@ -534,14 +580,16 @@ function placeHouse(k,ax,ay){
     const bk=c==='_'?'air':cellBlock(h,c);setBlock(x,y,bk==='air'?AIR:ID[bk]);});});
   S.placed+=w*hh;sfx.craft();burst(ax+0.5,yb+hh/2,'#f4e2b4');toast(t('houseBuilt',{x:t('h_'+k)}),'#ffd23f');save();return true;
 }
+let hintT=0;
+function hint(k){const now=performance.now();if(now-hintT<1500)return;hintT=now;toast(t(k),'#ffb070');}
 function place(x,y){
   const k=held();
   if(k&&HOUSES[k]&&count(k)>=1){if(Math.hypot(x+0.5-player.x,y+0.5-(player.y+1.2))>REACH()+3)return false;return placeHouse(k,x,y);}
-  if(!k||ID[k]===undefined||(ID[k]===WATER&&!creative())||count(k)<1)return false;
+  if(!k||ID[k]===undefined||(ID[k]===WATER&&!creative())||count(k)<1){hint('noBlock');return false;}
   const id=ID[k],cur=getBlock(x,y);if(cur!==AIR&&cur!==WATER){return false;}
-  if(Math.hypot(x+0.5-player.x,y+0.5-(player.y+1.2))>REACH())return false;
+  if(Math.hypot(x+0.5-player.x,y+0.5-(player.y+1.2))>REACH()){hint('tooFar');return false;}
   // man braucht einen Nachbarn (oder Höhlenwand dahinter), außer im Kreativ-Modus
-  if(!creative()&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const n=getBlock(x+dx,y+dy);return n!==AIR&&n!==WATER;})&&!(y<natH(x)))return false;
+  if(!creative()&&![[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const n=getBlock(x+dx,y+dy);return n!==AIR&&n!==WATER;})&&!(y<natH(x))&&!getBg(x,y)){hint('needNeighbour');return false;}
   if(solid(id)){const p=player;if(x+1>p.x-p.w&&x<p.x+p.w&&y+1>p.y&&y<p.y+p.h)return false;
     for(const m of mobs)if(x+1>m.x-m.w&&x<m.x+m.w&&y+1>m.y&&y<m.y+m.h)return false;}
   if(id===ID.door){if(getBlock(x,y+1)!==AIR){toast(t('doorRoom'));return false;}if(!setBlock(x,y,id))return false;setBlock(x,y+1,id);take(k,1);S.placed++;sfx.place();return true;}
@@ -576,7 +624,7 @@ let attackCd=0;
 let mobs=[];
 const ANIMALS=['pig','cow','sheep','chicken'];
 function spawnMob(kind,x,y){
-  const m={kind,x,y,vx:0,vy:0,w:kind==='chicken'?0.3:kind==='slime'?0.45:0.55,h:kind==='chicken'?0.8:kind==='slime'?0.9:kind==='cow'?1.3:1.1,
+  const m={kind,x,y,vx:0,vy:0,w:kind==='chicken'?0.3:kind==='slime'?0.45:kind==='villager'?0.3:0.55,h:kind==='chicken'?0.8:kind==='slime'?0.9:kind==='cow'?1.3:kind==='villager'?1.8:1.1,
     hp:kind==='slime'?4:5,dir:Math.random()<0.5?-1:1,walkT:0,jumpT:1,hurt:0,woolT:0,moving:false,onGround:false,autoStep:kind!=='slime'};
   mobs.push(m);return m;
 }
@@ -591,8 +639,13 @@ let spawnT=2;
 function updateMobs(dt){
   spawnT-=dt;
   if(spawnT<=0){spawnT=3;
-    const animals=mobs.filter(m=>m.kind!=='slime').length,slimes=mobs.filter(m=>m.kind==='slime').length;
-    if(animals<6){const p=findSpawn(14,30,true);if(p)spawnMob(ANIMALS[(Math.random()*4)|0],p.x,p.y);}
+    const animals=mobs.filter(m=>ANIMALS.includes(m.kind)).length,slimes=mobs.filter(m=>m.kind==='slime').length;
+    if(animals<6&&mobs.filter(m=>ANIMALS.includes(m.kind)).length<6){const p=findSpawn(14,30,true);if(p)spawnMob(ANIMALS[(Math.random()*4)|0],p.x,p.y);}
+    const pc=Math.floor(player.x/CW);
+    for(let c=pc-2;c<=pc+2;c++){const ch=getChunk(c);if(!ch||!ch.village)continue;
+      const have=mobs.filter(m=>m.home===c).length;
+      if(have<3){for(let tries=0;tries<6;tries++){const x=c*CW+3+Math.floor(Math.random()*(CW-6)),y=ch.village.G+1;
+        if(getBlock(x,y)===AIR&&getBlock(x,y+1)===AIR){const v=spawnMob('villager',x+0.5,y);v.home=c;v.seed=Math.floor(Math.random()*1e6);break;}}}}
     if(isNight()&&!creative()&&slimes<5){const p=findSpawn(12,26,false);if(p&&!torchNear(p.x,p.y,7))spawnMob('slime',p.x,p.y);}
   }
   for(const m of mobs.slice()){
@@ -609,6 +662,7 @@ function updateMobs(dt){
     }else{
       m.walkT-=dt;if(m.walkT<=0){m.walkT=2+Math.random()*4;m.moving=Math.random()<0.6;if(Math.random()<0.5)m.dir*=-1;}
       if(m.hurt<=0)m.vx=m.moving?m.dir*1.2:0;
+      if(m.home!==undefined){const L=m.home*CW+2,Rt=(m.home+1)*CW-2;if((m.x<L&&m.dir<0)||(m.x>Rt&&m.dir>0)){m.dir*=-1;m.vx=m.dir*1.2;}}
     }
     m.vy-=(inW?8:32)*dt;if(inW){m.vy+=16*dt;if(m.vy<-2)m.vy=-2;}
     const r=moveBox(m,dt);m.onGround=r.ground;
@@ -627,8 +681,27 @@ function interactMob(m){
   if(m.kind==='sheep'){if(m.woolT>0){toast(t('sheared'));return;}m.woolT=120;sfx.baa();if(!creative())give('wool',1,true);toast(t('baa'),'#ffffff');}
   else if(m.kind==='cow'){sfx.moo();toast(t('moo'));}else if(m.kind==='pig'){sfx.oink();toast(t('oink'));}else if(m.kind==='chicken'){sfx.pick();toast(t('cluck'));}
   else if(m.kind==='slime'){hurtMob(m);return;}
+  else if(m.kind==='villager'){openTrade(m);return;}
   m.hurt=Math.max(m.hurt,0.3);
 }
+/* ---------- Tauschen mit Dorfbewohnern ---------- */
+const PROFS=[['farmer','🧑‍🌾','#8a6a3a'],['smith','⚒️','#3a3a3a'],['librarian','📚','#f0f0f0'],['baker','🥖','#e8c890'],['tailor','🧵','#a06aff'],['miner','⛏️','#6a6a6a']];
+const VNAMES=['Hans','Greta','Mia','Ole','Lina','Karl','Emma','Paul','Frida','Jonas','Ida','Theo'],VFEM=new Set(['Greta','Mia','Lina','Emma','Frida','Ida']);
+const OFFERS=[{give:{coal:4},get:['iron',1]},{give:{planks:10},get:['apple',3]},{give:{log:6},get:['glass',6]},{give:{iron:3},get:['diamond',1]},{give:{cobble:20},get:['kit_hut',1]},
+  {give:{wool:3},get:['bed',1]},{give:{dirt:20},get:['gold',1]},{give:{sand:10},get:['torch',8]},{give:{gold:2},get:['pick_iron',1]},{give:{apple:2},get:['wool',2]},{give:{stone:1,cobble:8},get:['stonebrick',10]},{give:{slimeball:2},get:['diamond',1]}];
+const vProf=m=>PROFS[m.seed%PROFS.length],vName=m=>VNAMES[Math.floor(m.seed/7)%VNAMES.length],vOffer=m=>OFFERS[Math.floor(m.seed/97)%OFFERS.length];
+let tradeWith=null;
+const listOf=need=>Object.keys(need).map(k=>need[k]+'× '+itemName(k)).join(', ');
+function renderTrade(){const m=tradeWith,o=vOffer(m),pr=vProf(m),ok=Object.keys(o.give).every(k=>count(k)>=o.give[k]);
+  $('tradeWho').textContent=pr[1]+' '+vName(m)+' · '+t((VFEM.has(vName(m))&&LANG==='de'?'pf_':'p_')+pr[0]);
+  $('tradeText').textContent=t('tradeOffer',{get:o.get[1]+'× '+itemName(o.get[0]),give:listOf(o.give)})+(ok?'':' — '+t('tradeMissing',{give:listOf(o.give)}));
+  $('tradeBtn').textContent=t('tradeDo');$('tradeBtn').disabled=!ok;$('tradeClose').textContent=t('tradeBye');}
+function openTrade(m){tradeWith=m;m.vx=0;m.moving=false;m.walkT=4;m.dir=Math.sign(player.x-m.x)||1;sfx.pick();renderTrade();$('trade').hidden=false;}
+function doTrade(){const m=tradeWith;if(!m)return false;const o=vOffer(m);if(!Object.keys(o.give).every(k=>count(k)>=o.give[k]))return false;
+  for(const k in o.give)take(k,o.give[k]);give(o.get[0],o.get[1],true);sfx.craft();toast(t('tradeDone',{n:o.get[1],x:itemName(o.get[0])}),'#9be36a');renderTrade();save();return true;}
+$('tradeBtn').addEventListener('click',()=>{audioInit();doTrade();});
+$('tradeClose').addEventListener('click',()=>{$('trade').hidden=true;tradeWith=null;});
+
 function damage(n,fx){
   if(creative()||S.health<=0)return;
   S.health=Math.max(0,S.health-n);player.hurtT=0.8;player.regenT=6;sfx.hurt();$('hurt').style.opacity=0.45;setTimeout(()=>$('hurt').style.opacity=0,180);
@@ -682,9 +755,13 @@ cv.addEventListener('pointerdown',e=>{
   if(!playing||menuOpen())return;audioInit();e.preventDefault();
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
   mouse=ptPos(e);
-  const build=e.button===2||(!mineMode&&e.pointerType!=='mouse');
+  const a=aimTile();let k=held(),blockInHand=k&&(ID[k]!==undefined||HOUSES[k]);
+  if(!blockInHand&&e.button===0&&a&&(a.id===AIR||a.id===WATER)&&!mobAt(mouse.x,mouse.y)){ // leere Hand auf leerem Platz: Block aus der Leiste nehmen
+    const j=S.hot.findIndex(h=>h&&((ID[h]!==undefined&&ID[h]!==WATER&&count(h)>0)||HOUSES[h]));
+    if(j>=0){S.sel=j;renderHotbar();k=held();blockInHand=true;}else hint('noBlock');}
+  const build=e.button===2||(!mineMode&&e.pointerType!=='mouse')||(blockInHand&&a&&(a.id===AIR||a.id===WATER||(HOUSES[k]&&!mobAt(mouse.x,mouse.y))));
   ptrs.set(e.pointerId,{build,t:performance.now()});
-  if(build){use();return;}
+  if(build){if(!use()&&e.button!==2&&a&&a.id!==AIR&&a.id!==WATER&&!HOUSES[k])ptrs.get(e.pointerId).build=false;return;}
   const m=mobAt(mouse.x,mouse.y);if(m&&attackCd<=0){attackCd=0.35;hurtMob(m);}
 });
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||ptrs.has(e.pointerId))mouse=ptPos(e);});
@@ -708,6 +785,7 @@ $('reset').addEventListener('click',()=>{if(resetArm<=0){resetArm=3;$('reset').t
 const onLadder=()=>{const p=player,x=Math.floor(p.x);return getBlock(x,Math.floor(p.y+0.1))===ID.ladder||getBlock(x,Math.floor(p.y+1))===ID.ladder;};
 
 /* ---------- Spiel-Schritt ---------- */
+let lastVillage=null;
 let time=0,saveT=0,wasNight=false,last=performance.now(),acc=0;
 function update(dt){
   time+=dt;resetArm=Math.max(0,resetArm-dt);if(resetArm<=0&&$('reset').textContent!==t('reset'))$('reset').textContent=t('reset');
@@ -718,6 +796,7 @@ function update(dt){
   if(Math.floor(S.time/DAY_LEN)>prevDay){S.day++;toast(t('morning',{d:S.day}),'#ffd23f');}
   const night=isNight();if(night&&!wasNight&&!creative())toast(t('nightCome'),'#9fb0ff');wasNight=night;
   // laufen und springen
+  {const c=getChunk(Math.floor(player.x/CW)),v=c&&c.village?c.cx:null;if(v!==null&&v!==lastVillage&&Math.abs(player.x-(v*CW+16))<13)toast(t('villageHi',{x:c.village.name}),'#ffd23f');if(v!==null&&Math.abs(player.x-(v*CW+16))<13)lastVillage=v;else if(v===null)lastVillage=null;}
   const p=player;let ix=0;
   if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;
   const up=keys.space||keys.w||keys.arrowup,down=keys.shift||keys.s||keys.arrowdown;
@@ -770,6 +849,9 @@ function drawSprite(m){
   const R=(c,a,b,w,h)=>{ctx.fillStyle=hurt?'#ff7070':c;ctx.fillRect(a*s,-b*s-h*s,w*s,h*s);};
   const leg=Math.sin(m.walk||0)*0.08;
   if(m.kind==='slime'){const sq=m.onGround?0.9:1.12,w=0.9/sq;ctx.globalAlpha=0.85;R('#6fe06f',-w/2,0,w,0.9*sq);ctx.globalAlpha=1;R('#3fa83f',-w/4,0.15,w/2,0.45*sq);R('#1a3a1a',0.08,0.55*sq,0.1,0.14);R('#1a3a1a',0.26,0.55*sq,0.1,0.14);}
+  else if(m.kind==='villager'){const pr=vProf(m),skin='#c8946a';
+    R('#4a3a2a',-0.14+leg,0,0.12,0.15);R('#4a3a2a',0.02-leg,0,0.12,0.15);R(pr[2],-0.24,0.1,0.48,1.15);R(pr[2]==='#f0f0f0'?'#d8d8d8':'#00000030',-0.24,0.7,0.48,0.08);
+    R('#7a5632',-0.26,0.78,0.6,0.18);R(skin,-0.22,1.25,0.44,0.5);R('#3a2a1a',-0.22,1.66,0.44,0.09);R('#2a1a10',0,1.56,0.2,0.05);R('#111',0.1,1.48,0.06,0.07);R('#b8805a',0.2,1.28,0.12,0.24);}
   else if(m.kind==='chicken'){R('#ffb020',-0.1+leg,0,0.06,0.3);R('#ffb020',0.05-leg,0,0.06,0.3);R('#ffffff',-0.3,0.3,0.5,0.35);R('#ffffff',0.05,0.5,0.28,0.32);R('#ffb020',0.33,0.62,0.12,0.08);R('#e8324a',0.28,0.5,0.06,0.1);R('#111',0.22,0.7,0.05,0.05);}
   else{
     const C={pig:['#f4a6b0','#f4a6b0','#e88a98'],cow:['#5a3a22','#5a3a22','#2a1a10'],sheep:[m.woolT>0?'#e8d8c8':'#f8f8f8','#e8d8c8','#6a5a4a']}[m.kind];
@@ -881,6 +963,7 @@ function begin(mode,fresh){
   $('modeKey').textContent=t(mineMode?'modeMine':'modeBuild');
   renderHotbar();renderHearts();
   if(!S.tips){S.tips=1;setTimeout(()=>toast(t(touchUI?'tip1Touch':'tip1'),'#ffd23f'),900);}
+  if(!S.vtip){S.vtip=1;setTimeout(()=>toast(t('villageTip'),'#ffd23f'),4500);}
   save();
 }
 resize();
@@ -899,7 +982,7 @@ if(hasSave){
 }
 window.__kl={get S(){return S},player,getBlock,setBlock,ID,B,RECIPES,give,take,craftOut,finishBreak,breakTime,place,use,
   get mobs(){return mobs},spawnMob,hurtMob,interactMob,damage,isNight,DAY_LEN,surfaceY,natH,tableNear,
-  get playing(){return playing},tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},chunks,openCraft,openInv,toggleFly,save,held,HOUSES,placeHouse,toggleDoor,useBed,getBg,onLadder,
+  get playing(){return playing},tick:sec=>{for(let i=0;i<sec*60;i++)update(1/60);},chunks,openCraft,openInv,toggleFly,save,held,HOUSES,isVillage,openTrade,doTrade,vOffer,OFFERS,placeHouse,toggleDoor,useBed,getBg,onLadder,
   setMouseTile:(x,y)=>{mouse={x:sx(x+0.5),y:sy(y+0.5)};},screenOf:(x,y)=>{const r=cv.getBoundingClientRect();return {x:r.left+sx(x+0.5),y:r.top+sy(y+0.5)};},clearMouse:()=>{mouse=null;},get torchList(){return torchList}};
 requestAnimationFrame(loop);
 })();

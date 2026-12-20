@@ -857,3 +857,56 @@ def test_blockland_houses(page, lang):
     pg.keyboard.up('w')
     assert pg.evaluate('window.__kl.player.y') > y0 + 1
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_click_empty_spot_builds(page, lang):
+    """Klotzland: a normal (left) click on an empty spot builds the block in your hand; with nothing in your hand a
+    hint explains what to do; clicking a block still mines it."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    start_game(pg)
+    pg.wait_for_timeout(800)
+    pt = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.mobs.length = 0;
+        for (const dx of [2, -2, 3, -3, 1, -1]) for (let dy = 3; dy >= -2; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
+            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) return {x, y, s: K.screenOf(x, y)}; }
+        return null; }""")
+    pg.mouse.click(pt['s']['x'], pt['s']['y'])
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [pt['x'], pt['y']]) == 0
+    assert pg.locator('#toasts').inner_text().strip() != ''
+    pg.evaluate("window.__kl.give('dirt', 3, true); window.__kl.S.sel = window.__kl.S.hot.indexOf('dirt')")
+    pt['s'] = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [pt['x'], pt['y']])
+    pg.mouse.click(pt['s']['x'], pt['s']['y'])
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.dirt', [pt['x'], pt['y']])
+    assert pg.evaluate('window.__kl.S.inv.dirt') == 2
+    pg.mouse.move(pt['s']['x'], pt['s']['y'])
+    pg.mouse.down()
+    pg.wait_for_timeout(1500)
+    pg.mouse.up()
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [pt['x'], pt['y']]) == 0
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_village(page, lang):
+    """Klotzland: a village always stands a little to the right of the start (and more further away): flat ground,
+    houses with doors and beds, a well with water; villagers walk there and trade one thing for another."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    start_game(pg)
+    pg.wait_for_timeout(500)
+    pg.evaluate("""() => { const K = window.__kl, x = 2 * 32 + 16; K.player.x = x + 0.5; K.player.y = K.surfaceY(x) + 1; K.player.vy = 0; }""")
+    pg.wait_for_timeout(7000)
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, cnt = id => { let n = 0; for (let x = 64; x < 96; x++) for (let y = 1; y < 95; y++) if (K.getBlock(x, y) === id) n++; return n; };
+        o.village = K.isVillage(2) && cnt(K.ID.door) >= 2 && cnt(K.ID.bed) >= 2 && cnt(K.ID.water) >= 3 && cnt(K.ID.torch) >= 2;
+        o.more = Array.from({length: 200}, (_, i) => i + 4).some(c => K.isVillage(c));
+        const v = K.mobs.find(m => m.kind === 'villager'); o.villager = !!v;
+        if (v) { K.openTrade(v); const off = K.vOffer(v); for (const k in off.give) K.give(k, off.give[k], true);
+            const before = K.S.inv[off.get[0]] || 0; o.trade = K.doTrade() && (K.S.inv[off.get[0]] || 0) === before + off.get[1];
+            o.paid = Object.keys(off.give).every(k => !K.S.inv[k]); o.noSecond = !K.doTrade(); }
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    assert pg.locator('#trade').is_visible() and pg.locator('#tradeBtn').is_disabled()
+    pg.click('#tradeClose')
+    assert not pg.locator('#trade').is_visible()
+    assert not page.errors, page.errors
