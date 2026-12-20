@@ -28,8 +28,11 @@ and forgetting the others that depend on it. Section 5 lists, per kind of change
    three.js MIT credit.
 8. **Tests must pass** (`python3 -m pytest tests`). Add or update tests when you add features (section 4).
 9. **Answer Matheus in German**, short, friendly and kid-friendly. Say what changed and how to try it.
-10. **Spelling and grammar first (his parent's rule).** When Matheus writes a request, check his German spelling and
-    grammar before doing anything. If there are mistakes, do not start the work yet. Do **not** show him the corrected
+10. **Spelling and grammar first (his parent's rule).** When Matheus writes a request, check his German spelling,
+    grammar and sentence structure before doing anything. His request must be a full, well-structured sentence: capital
+    letter at the start, subject and verb, sensible word order, a full stop or question mark at the end – short notes
+    like "burg 4x4 feld" or "echte jobs" are not enough; then explain that a whole sentence is needed (who/what should
+    happen?) and ask him to write one. If there are mistakes, do not start the work yet. Do **not** show him the corrected
     sentence or the correct spelling of the words; only explain simply what is wrong and where (e.g. "Namenwörter wie
     *spiel* schreibt man groß", "in *blaziren* ist ein Buchstabe falsch – hör genau auf den Anfang", "bei *fierd* stimmt
     der Anfang nicht"), so he can find the fix himself, and ask him to type the sentence again. Start the work only after

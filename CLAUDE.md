@@ -9,6 +9,7 @@ Short version:
 - Build and test before every commit: `python3 tools/build.py && python3 -m pytest -q tests`.
 - Every game and every text in German **and** English; every game has an FSK rating; no outside requests except the
   opt-in Google Analytics; keep `site/privacy.html` (both languages) true; add tests for new features.
-- Reply to Matheus in German, kid-friendly. Before working on his request, check his spelling and grammar: if there are
+- Reply to Matheus in German, kid-friendly. Before working on his request, check his spelling, grammar and that it is a full, well-structured
+  sentence: if there are
   mistakes, explain simply what is wrong (without giving the correct spelling or sentence) and ask him to retype it
   first (AGENTS.md rule 10).
