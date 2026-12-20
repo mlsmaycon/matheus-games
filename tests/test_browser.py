@@ -822,3 +822,38 @@ def test_blockland_creative_flies(page, lang):
     pg.keyboard.up('w')
     assert pg.evaluate('window.__kl.player.y') > r['y'] + 3
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_houses(page, lang):
+    """Klotzland: at a crafting table you craft house kits (hut, stone house, castle) whose cost is counted from the
+    plan; a right click on the ground puts the whole house there; doors open and shut, a bed lets you sleep through the
+    night and becomes the spawn point, ladders climb."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    start_game(pg)
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player; K.mobs.length = 0;
+        for (const [k, n] of [['planks', 300], ['log', 20], ['glass', 20], ['torch', 10], ['wool', 10], ['stick', 60], ['stonebrick', 300], ['brick', 60]]) K.give(k, n, true);
+        o.noKitWithoutTable = !K.craftOut('kit_hut');
+        K.setBlock(Math.floor(P.x) - 1, Math.floor(P.y), K.ID.table);
+        o.kits = K.craftOut('kit_hut') && K.craftOut('kit_house') && K.craftOut('kit_castle') && S().inv.planks < 300;
+        o.door = K.craftOut('door') && K.craftOut('bed') && K.craftOut('ladder') && S().inv.ladder === 3;
+        const hx = Math.floor(P.x) + 9; o.hut = K.placeHouse('kit_hut', hx, K.surfaceY(hx)) && !S().inv.kit_hut;
+        const find = (id, x0, x1) => { for (let x = x0; x <= x1; x++) for (let y = 1; y < 95; y++) if (K.getBlock(x, y) === id) return [x, y]; return null; };
+        const d = find(K.ID.door, hx - 4, hx + 4); o.doorOpen = !!d && K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door_open;
+        o.doorShut = K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door;
+        o.innerWall = K.getBg(hx, find(K.ID.bed, hx - 4, hx + 4)[1] + 1) === K.ID.planks;
+        const b = find(K.ID.bed, hx - 4, hx + 4); S().time = K.DAY_LEN * 0.7; const day = S().day;
+        o.sleep = K.useBed(...b) && S().day === day + 1 && !K.isNight() && S().spawn[0] === b[0] + 0.5;
+        const sx = hx + 16; o.house = K.placeHouse('kit_house', sx, K.surfaceY(sx));
+        const l = find(K.ID.ladder, sx - 5, sx + 5); o.ladder = !!l; P.x = l[0] + 0.5; P.y = l[1]; P.vy = 0; P.vx = 0;
+        o.noRoomOnPlayer = !K.placeHouse('kit_castle', Math.floor(P.x), Math.floor(P.y) - 1);
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    y0 = pg.evaluate('window.__kl.player.y')
+    pg.keyboard.down('w')
+    pg.wait_for_timeout(500)
+    pg.keyboard.up('w')
+    assert pg.evaluate('window.__kl.player.y') > y0 + 1
+    assert not page.errors, page.errors
