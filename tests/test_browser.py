@@ -910,3 +910,34 @@ def test_blockland_village(page, lang):
     pg.click('#tradeClose')
     assert not pg.locator('#trade').is_visible()
     assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_doors_open_by_walking_and_tapping(page, lang):
+    """Klotzland: walking into a closed door opens it and it shuts again behind you; a short click on a door
+    opens/shuts it too (works on phones, where there is no right click)."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    start_game(pg)
+    pg.wait_for_timeout(500)
+    d = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.mobs.length = 0;
+        const x = Math.floor(P.x), g = K.surfaceY(x); P.y = g + 1; P.x = x + 0.5; P.vx = 0; P.vy = 0;
+        for (let dx = -6; dx <= 8; dx++) { K.setBlock(x + dx, g, K.ID.stone); for (let y = g + 1; y < g + 5; y++) K.setBlock(x + dx, y, 0); }
+        K.setBlock(x + 3, g + 1, K.ID.door); K.setBlock(x + 3, g + 2, K.ID.door); K.setBlock(x + 3, g + 3, K.ID.stone);
+        return {x: x + 3, y: g + 1, s: K.screenOf(x + 3, g + 1)}; }""")
+    pg.wait_for_timeout(300)
+    pg.keyboard.down('d')
+    pg.wait_for_timeout(1500)
+    pg.keyboard.up('d')
+    assert pg.evaluate('window.__kl.player.x') > d['x'] + 1, 'walked through the door'
+    pg.keyboard.down('d')
+    pg.wait_for_timeout(700)
+    pg.keyboard.up('d')
+    pg.wait_for_timeout(200)
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door', [d['x'], d['y']]), 'shut behind you'
+    pg.evaluate('([x, y]) => { const K = window.__kl; K.mobs.length = 0; K.player.x = x + 3.5; K.player.y = y; K.player.vx = 0; }', [d['x'], d['y']])  # stand near the door, no animal in the way
+    pg.wait_for_timeout(600)
+    s = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [d['x'], d['y']])
+    pg.mouse.click(s['x'], s['y'])
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door_open', [d['x'], d['y']]), 'short click opens'
+    assert not page.errors, page.errors
