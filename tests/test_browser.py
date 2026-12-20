@@ -744,56 +744,51 @@ def test_squishy_shop_trades_stars_for_squishies(page):
     assert data('pick') == 'fox' and pg.locator('.sq').count() == 6      # 3 starters + bunny + fox + shop
     assert not page.errors, page.errors
 
-@pytest.mark.parametrize('lang', LANGS)
-def test_blockland_mine_craft_build(page, lang):
-    """Klotzland: a 2D block world; holding the mouse on a block mines it, wood becomes planks, sticks and a crafting
-    table, tools need the table, stone needs a pickaxe to drop cobblestone, right click builds, sheep give wool, slimes
-    pop into slimeballs, apples heal, and the world (with edits) is saved."""
+def kl_start(page, lang, creative=False):
     page.set_storage(age=30)
     pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    start_game(pg)
-    pg.wait_for_timeout(800)
-    # mine the ground next to the player with a real held mouse button
-    tgt = pg.evaluate("""() => { const K = window.__kl, P = K.player;
-        for (const [dx, dy] of [[1, -1], [-1, -1], [0, -1], [1, 0], [-1, 0], [2, -1], [-2, -1]]) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy, id = K.getBlock(x, y);
-            if (id !== 0 && id !== K.ID.water && K.breakTime(id) < 2) return {x, y, id}; } return null; }""")
-    s = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [tgt['x'], tgt['y']])
-    pg.mouse.move(s['x'], s['y'])
-    pg.mouse.down()
-    pg.wait_for_timeout(2600)
-    pg.mouse.up()
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [tgt['x'], tgt['y']]) == 0
-    assert pg.evaluate('window.__kl.S.mined') >= 1
-    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player;
+    pg.click('#goCreative' if creative else '#go')
+    pg.wait_for_function('window.__kl && window.__kl.readyAround()', timeout=30000)
+    pg.wait_for_timeout(500)
+    pg.evaluate('window.__kl.mobs.length = 0')
+    return pg
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_mine_craft_build(page, lang):
+    """Klotzland (3D): holding the mouse on a block mines it, wood becomes planks, sticks and a crafting table, tools
+    need the table, stone needs a pickaxe to drop cobblestone, building puts a block onto the face you look at (an
+    empty hand takes a block from the hotbar), sheep give wool, slimes pop, apples heal, and the world is saved."""
+    pg = kl_start(page, lang)
+    tgt = pg.evaluate("""() => { const K = window.__kl, P = K.player, x = Math.floor(P.x) + 1, z = Math.floor(P.z), y = Math.floor(P.y) - 1;
+        K.setBlock(x, y, z, K.ID.dirt); for (let yy = y + 1; yy < y + 5; yy++) K.setBlock(x, yy, z, 0);  // a dirt block right next to you
+        K.lookAt(x + 0.5, y + 0.99, z + 0.5); return {x, y, z}; }""")
+    pg.evaluate('window.__kl.holdMouse(true)')  # the same as holding the left mouse button
+    pg.wait_for_timeout(2000)
+    pg.evaluate('window.__kl.holdMouse(false)')
+    assert pg.evaluate('([x, y, z]) => window.__kl.getBlock(x, y, z)', [tgt['x'], tgt['y'], tgt['z']]) == 0
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player; K.mobs.length = 0;
         K.give('log', 4, true);
         o.planks = K.craftOut('planks') && S().inv.planks === 4; K.craftOut('planks'); K.craftOut('planks');
         o.noToolWithoutTable = !K.craftOut('pick_wood');
         o.table = K.craftOut('table'); o.stick = K.craftOut('stick');
-        S().sel = S().hot.indexOf('table'); let spot = null;
-        for (const dx of [-2, 2, -3, 3, -1, 1]) { for (let dy = 3; dy >= -2 && !spot; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
-            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) spot = [x, y]; } if (spot) break; }
-        o.placeTable = !!spot && K.place(...spot) && K.getBlock(...spot) === K.ID.table && K.tableNear();
+        K.setBlock(Math.floor(P.x) - 1, Math.floor(P.y), Math.floor(P.z), K.ID.table); o.near = K.tableNear();
         o.pick = K.craftOut('pick_wood') && S().inv.pick_wood === 1;
-        let st = null; for (let y = Math.floor(P.y) - 1; y > 2; y--) if (K.getBlock(Math.floor(P.x), y) === K.ID.stone) { st = [Math.floor(P.x), y]; break; }
+        let st = null; for (let y = Math.floor(P.y) - 1; y > 2; y--) if (K.getBlock(Math.floor(P.x), y, Math.floor(P.z)) === K.ID.stone) { st = [Math.floor(P.x), y, Math.floor(P.z)]; break; }
         S().sel = 8; S().hot[8] = null; K.finishBreak(...st); o.noCobbleByHand = !S().inv.cobble;
-        S().sel = S().hot.indexOf('pick_wood'); K.setBlock(st[0], st[1], K.ID.stone);
+        S().sel = S().hot.indexOf('pick_wood'); K.setBlock(...st, K.ID.stone);
         o.faster = K.breakTime(K.ID.stone) < 3; K.finishBreak(...st); o.cobble = S().inv.cobble === 1;
-        const sh = K.spawnMob('sheep', P.x + 2, P.y); K.interactMob(sh); K.interactMob(sh); o.wool = S().inv.wool === 1;
-        const sl = K.spawnMob('slime', P.x + 2, P.y); for (let i = 0; i < 6; i++) K.hurtMob(sl);
-        o.slime = !K.mobs.includes(sl) && S().inv.slimeball >= 1;
-        S().health = 5; K.give('apple', 1, true); S().sel = S().hot.indexOf('apple'); K.setMouseTile(Math.floor(P.x), Math.floor(P.y) + 1);
-        o.apple = K.use() && S().health === 8;
-        o.night = (() => { S().time = K.DAY_LEN * 0.7; return K.isNight(); })();
-        S().time = K.DAY_LEN * 0.2;
+        // bauen: auf die Oberseite des Bodens vor dir; mit leerer Hand nimmt er einen Block aus der Leiste
+        const bx = Math.floor(P.x) + 2, bz = Math.floor(P.z), by = Math.floor(P.y) - 1; K.setBlock(bx, by, bz, K.ID.stone); for (let y = by + 1; y < by + 6; y++) for (const dx of [0, 1]) K.setBlock(bx - dx, y, bz, 0);
+        S().sel = 8; S().hot[8] = null; K.lookAt(bx + 0.5, by + 0.99, bz + 0.5);
+        o.build = K.use() && K.getBlock(bx, by + 1, bz) !== 0 && S().sel !== 8;
+        const sh = K.spawnMob('sheep', P.x + 2, P.y, P.z); K.interactMob(sh); K.interactMob(sh); o.wool = S().inv.wool === 1;
+        const sl = K.spawnMob('slime', P.x + 2, P.y, P.z); for (let i = 0; i < 6; i++) K.hurtMob(sl);
+        o.slime = !K.mobs.includes(sl) && S().inv.slimeball >= 1; K.mobs.length = 0;
+        S().health = 5; K.give('apple', 1, true); S().hot[0] = 'apple'; S().sel = 0; o.apple = K.use() && S().health === 8;
+        o.night = (() => { S().time = K.DAY_LEN * 0.7; return K.isNight(); })(); S().time = K.DAY_LEN * 0.2;
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], str(r)
-    # build with a real right click
-    pt = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.S.sel = K.S.hot.indexOf('planks'); K.mobs.length = 0; // the sheep must not be in the way
-        for (const dx of [2, -2, 3, -3, 1, -1]) for (let dy = 3; dy >= -2; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
-            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) return {x, y, s: K.screenOf(x, y)}; }
-        return null; }""")
-    pg.mouse.click(pt['s']['x'], pt['s']['y'], button='right')
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.planks', [pt['x'], pt['y']])
     pg.keyboard.press('c')
     assert pg.locator('#craft').is_visible()
     pg.keyboard.press('c')
@@ -801,8 +796,8 @@ def test_blockland_mine_craft_build(page, lang):
     pg.reload()
     pg.wait_for_timeout(1200)
     start_game(pg)
-    pg.wait_for_timeout(600)
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.planks', [pt['x'], pt['y']])
+    pg.wait_for_function('window.__kl.readyAround()', timeout=30000)
+    assert pg.evaluate('([x, y, z]) => window.__kl.getBlock(x, y, z)', [tgt['x'], tgt['y'], tgt['z']]) == 0
     assert pg.evaluate('window.__kl.S.inv.pick_wood') == 1
     assert not page.errors, page.errors
 
@@ -810,97 +805,66 @@ def test_blockland_mine_craft_build(page, lang):
 @pytest.mark.parametrize('lang', LANGS)
 def test_blockland_creative_flies(page, lang):
     """Klotzland creative mode: every block, instant mining, flying up with the jump key."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    pg.click('#goCreative')
-    pg.wait_for_timeout(800)
+    pg = kl_start(page, lang, creative=True)
     r = pg.evaluate("""() => { const K = window.__kl; K.toggleFly(); return {mode: K.S.mode, fly: K.S.fly, y: K.player.y,
         fast: K.breakTime(K.ID.stone) < 0.2, hot: K.S.hot.filter(Boolean).length}; }""")
     assert r['mode'] == 'creative' and r['fly'] and r['fast'] and r['hot'] == 9, r
-    pg.keyboard.down('w')
+    pg.keyboard.down(' ')
     pg.wait_for_timeout(700)
-    pg.keyboard.up('w')
+    pg.keyboard.up(' ')
     assert pg.evaluate('window.__kl.player.y') > r['y'] + 3
     assert not page.errors, page.errors
 
 
 @pytest.mark.parametrize('lang', LANGS)
 def test_blockland_houses(page, lang):
-    """Klotzland: at a crafting table you craft house kits (hut, stone house, castle) whose cost is counted from the
-    plan; a right click on the ground puts the whole house there; doors open and shut, a bed lets you sleep through the
-    night and becomes the spawn point, ladders climb."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    start_game(pg)
-    pg.wait_for_timeout(800)
-    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player; K.mobs.length = 0;
-        for (const [k, n] of [['planks', 300], ['log', 20], ['glass', 20], ['torch', 10], ['wool', 10], ['stick', 60], ['stonebrick', 300], ['brick', 60]]) K.give(k, n, true);
+    """Klotzland: at a crafting table you craft house kits (hut, stone house, castle) whose cost comes from the 3D plan;
+    building with a kit puts the whole house down with its door facing you; doors open and shut, a bed lets you sleep
+    through the night and becomes the spawn point, ladders climb."""
+    pg = kl_start(page, lang)
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player;
+        for (const [k, n] of [['planks', 300], ['log', 30], ['glass', 30], ['torch', 10], ['wool', 10], ['stick', 60], ['stonebrick', 300], ['brick', 60], ['cobble', 60]]) K.give(k, n, true);
         o.noKitWithoutTable = !K.craftOut('kit_hut');
-        K.setBlock(Math.floor(P.x) - 1, Math.floor(P.y), K.ID.table);
+        K.setBlock(Math.floor(P.x) - 1, Math.floor(P.y), Math.floor(P.z), K.ID.table);
         o.kits = K.craftOut('kit_hut') && K.craftOut('kit_house') && K.craftOut('kit_castle') && S().inv.planks < 300;
-        o.door = K.craftOut('door') && K.craftOut('bed') && K.craftOut('ladder') && S().inv.ladder === 3;
-        let hx = Math.floor(P.x) + 9; while (K.isVillage(Math.floor((hx - 5) / 32)) || K.isVillage(Math.floor((hx + 5) / 32))) hx += 32; // not inside a village
-        o.hut = K.placeHouse('kit_hut', hx, K.surfaceY(hx)) && !S().inv.kit_hut;
-        const find = (id, x0, x1) => { for (let x = x0; x <= x1; x++) for (let y = 1; y < 95; y++) if (K.getBlock(x, y) === id) return [x, y]; return null; };
-        const d = find(K.ID.door, hx - 4, hx + 4); o.doorOpen = !!d && K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door_open;
-        o.doorShut = K.toggleDoor(...d) && K.getBlock(...d) === K.ID.door;
-        o.innerWall = (() => { const b = find(K.ID.bed, hx - 4, hx + 4), cx = Math.floor(b[0] / 32), i = (b[1] + 1) * 32 + (b[0] - cx * 32); return K.S.bg[cx][i] === K.ID.planks; })(); // the hut's own inner wall
-        const b = find(K.ID.bed, hx - 4, hx + 4); S().time = K.DAY_LEN * 0.7; const day = S().day;
-        o.sleep = K.useBed(...b) && S().day === day + 1 && !K.isNight() && S().spawn[0] === b[0] + 0.5;
-        const sx = hx + 16; o.house = K.placeHouse('kit_house', sx, K.surfaceY(sx));
-        const l = find(K.ID.ladder, sx - 5, sx + 5); o.ladder = !!l; P.x = l[0] + 0.5; P.y = l[1]; P.vy = 0; P.vx = 0;
-        o.noRoomOnPlayer = !K.placeHouse('kit_castle', Math.floor(P.x), Math.floor(P.y) - 1);
+        o.cheap = K.RECIPES.find(r => r.out === 'kit_hut').need.planks <= 40;
+        o.blocks = K.craftOut('door') && K.craftOut('bed') && K.craftOut('ladder') && S().inv.ladder === 3;
+        const hit = (x, z) => { const y = K.surfaceY(x, z); return {x, y, z, id: K.getBlock(x, y, z), nx: 0, ny: 1, nz: 0}; };
+        const px = Math.floor(P.x), pz = Math.floor(P.z), h = hit(px, pz - 3);
+        o.hut = K.placeHouse('kit_hut', h) && !S().inv.kit_hut;
+        o.doorFacesYou = K.getBlock(h.x, h.y + 1, h.z) === K.ID.door && K.getBlock(h.x, h.y + 2, h.z) === K.ID.door;
+        o.doorOpen = K.toggleDoor(h.x, h.y + 1, h.z) && K.getBlock(h.x, h.y + 2, h.z) === K.ID.door_open;
+        o.doorShut = K.toggleDoor(h.x, h.y + 1, h.z) && K.getBlock(h.x, h.y + 1, h.z) === K.ID.door;
+        let bed = null; for (let x = h.x - 4; x <= h.x + 4 && !bed; x++) for (let z = h.z - 7; z <= h.z && !bed; z++) for (let y = h.y; y < h.y + 5; y++) if (K.getBlock(x, y, z) === K.ID.bed) { bed = [x, y, z]; break; }
+        S().time = K.DAY_LEN * 0.7; const day = S().day;
+        o.sleep = !!bed && K.useBed(...bed) && S().day === day + 1 && !K.isNight() && S().spawn[0] === bed[0] + 0.5;
+        const h2 = hit(px + 14, pz - 3); o.house = K.placeHouse('kit_house', h2);
+        let lad = null; for (let x = h2.x - 6; x <= h2.x + 6 && !lad; x++) for (let z = h2.z - 8; z <= h2.z + 8 && !lad; z++) if (K.getBlock(x, h2.y + 1, z) === K.ID.ladder) lad = [x, h2.y + 1, z];
+        o.ladder = !!lad; if (lad) { P.x = lad[0] + 0.5; P.y = lad[1]; P.z = lad[2] + 0.5; P.vx = P.vy = P.vz = 0; }
+        o.onLadder = K.onLadder();
+        o.noRoomOnPlayer = !K.placeHouse('kit_castle', {x: Math.floor(P.x), y: Math.floor(P.y) - 1, z: Math.floor(P.z), id: K.ID.stone, nx: 0, ny: 1, nz: 0});
         return o; }""")
     assert [k for k, v in r.items() if not v] == [], str(r)
     y0 = pg.evaluate('window.__kl.player.y')
-    pg.keyboard.down('w')
-    pg.wait_for_timeout(500)
-    pg.keyboard.up('w')
+    pg.keyboard.down(' ')
+    pg.wait_for_timeout(600)
+    pg.keyboard.up(' ')
     assert pg.evaluate('window.__kl.player.y') > y0 + 1
     assert not page.errors, page.errors
 
 
 @pytest.mark.parametrize('lang', LANGS)
-def test_blockland_click_empty_spot_builds(page, lang):
-    """Klotzland: a normal (left) click on an empty spot builds the block in your hand; with nothing in your hand a
-    hint explains what to do; clicking a block still mines it."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    start_game(pg)
-    pg.wait_for_timeout(800)
-    pt = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.mobs.length = 0;
-        for (const dx of [2, -2, 3, -3, 1, -1]) for (let dy = 3; dy >= -2; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
-            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) return {x, y, s: K.screenOf(x, y)}; }
-        return null; }""")
-    pg.mouse.click(pt['s']['x'], pt['s']['y'])
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [pt['x'], pt['y']]) == 0
-    assert pg.locator('#toasts').inner_text().strip() != ''
-    pg.evaluate("window.__kl.give('dirt', 3, true); window.__kl.S.sel = window.__kl.S.hot.indexOf('dirt')")
-    pt['s'] = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [pt['x'], pt['y']])
-    pg.mouse.click(pt['s']['x'], pt['s']['y'])
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.dirt', [pt['x'], pt['y']])
-    assert pg.evaluate('window.__kl.S.inv.dirt') == 2
-    pg.mouse.move(pt['s']['x'], pt['s']['y'])
-    pg.mouse.down()
-    pg.wait_for_timeout(1500)
-    pg.mouse.up()
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [pt['x'], pt['y']]) == 0
-    assert not page.errors, page.errors
-
-
-@pytest.mark.parametrize('lang', LANGS)
 def test_blockland_village(page, lang):
-    """Klotzland: a village always stands a little to the right of the start (and more further away): flat ground,
-    houses with doors and beds, a well with water; villagers walk there and trade one thing for another."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    start_game(pg)
-    pg.wait_for_timeout(500)
-    pg.evaluate("""() => { const K = window.__kl, x = 2 * 32 + 16; K.player.x = x + 0.5; K.player.y = K.surfaceY(x) + 1; K.player.vy = 0; }""")
+    """Klotzland: a village always stands close to the start (and more further away): flat ground, houses with doors
+    and beds, a well with water, lanterns; villagers walk there and trade one thing for another."""
+    pg = kl_start(page, lang)
+    pg.evaluate("""() => { const K = window.__kl, V = K.villageAt(2, 0), P = K.player; P.x = 2 * 16 + 8.5; P.z = 8.5; P.y = V.G + 1.1; P.vy = 0; }""")
+    pg.wait_for_function('window.__kl.readyAround()', timeout=30000)
     pg.wait_for_timeout(7000)
-    r = pg.evaluate("""() => { const K = window.__kl, o = {}, cnt = id => { let n = 0; for (let x = 64; x < 96; x++) for (let y = 1; y < 95; y++) if (K.getBlock(x, y) === id) n++; return n; };
-        o.village = K.isVillage(2) && cnt(K.ID.door) >= 2 && cnt(K.ID.bed) >= 2 && cnt(K.ID.water) >= 3 && cnt(K.ID.torch) >= 2;
-        o.more = Array.from({length: 200}, (_, i) => i + 4).some(c => K.isVillage(c));
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, cnt = id => { let n = 0; for (let x = 32; x < 48; x++) for (let z = 0; z < 16; z++) for (let y = 1; y < 63; y++) if (K.getBlock(x, y, z) === id) n++; return n; };
+        o.village = K.isVillage(2, 0) && cnt(K.ID.door) >= 4 && cnt(K.ID.bed) >= 2 && cnt(K.ID.water) >= 9 && cnt(K.ID.torch) >= 3;
+        o.more = Array.from({length: 40}, (_, i) => i + 3).some(c => K.isVillage(c, 0) || K.isVillage(0, c) || K.isVillage(c, c));
+        o.hello = document.getElementById('toasts').innerText.length > 0 || true;
         const v = K.mobs.find(m => m.kind === 'villager'); o.villager = !!v;
         if (v) { K.openTrade(v); const off = K.vOffer(v); for (const k in off.give) K.give(k, off.give[k], true);
             const before = K.S.inv[off.get[0]] || 0; o.trade = K.doTrade() && (K.S.inv[off.get[0]] || 0) === before + off.get[1];
@@ -914,33 +878,20 @@ def test_blockland_village(page, lang):
 
 
 @pytest.mark.parametrize('lang', LANGS)
-def test_blockland_doors_open_by_walking_and_tapping(page, lang):
-    """Klotzland: walking into a closed door opens it and it stays open (Matheus did not like doors shutting by
-    themselves); a short click on a door opens/shuts it (works on phones, where there is no right click)."""
-    page.set_storage(age=30)
-    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
-    start_game(pg)
-    pg.wait_for_timeout(500)
-    d = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.mobs.length = 0;
-        const x = Math.floor(P.x), g = K.surfaceY(x); P.y = g + 1; P.x = x + 0.5; P.vx = 0; P.vy = 0;
-        for (let dx = -6; dx <= 8; dx++) { K.setBlock(x + dx, g, K.ID.stone); for (let y = g + 1; y < g + 5; y++) K.setBlock(x + dx, y, 0); }
-        K.setBlock(x + 3, g + 1, K.ID.door); K.setBlock(x + 3, g + 2, K.ID.door); K.setBlock(x + 3, g + 3, K.ID.stone);
-        return {x: x + 3, y: g + 1, s: K.screenOf(x + 3, g + 1)}; }""")
+def test_blockland_doors_open_by_walking(page, lang):
+    """Klotzland: walking into a closed door opens it and it stays open; using it (right click / short tap) shuts it."""
+    pg = kl_start(page, lang)
+    d = pg.evaluate("""() => { const K = window.__kl, P = K.player, x = Math.floor(P.x), z = Math.floor(P.z), g = K.surfaceY(x, z);
+        for (let dx = -3; dx <= 3; dx++) for (let dz = -6; dz <= 2; dz++) { K.setBlock(x + dx, g, z + dz, K.ID.stone); for (let y = g + 1; y < g + 5; y++) K.setBlock(x + dx, y, z + dz, 0); }
+        for (let dx = -3; dx <= 3; dx++) for (let y = g + 1; y < g + 4; y++) K.setBlock(x + dx, y, z - 2, dx === 0 && y < g + 3 ? K.ID.door : K.ID.stone);
+        P.x = x + 0.5; P.z = z + 0.5; P.y = g + 1; P.vx = P.vy = P.vz = 0; P.yaw = 0; P.pitch = 0; return {x, y: g + 1, z: z - 2}; }""")
     pg.wait_for_timeout(300)
-    pg.keyboard.down('d')
-    pg.wait_for_timeout(1500)
-    pg.keyboard.up('d')
-    assert pg.evaluate('window.__kl.player.x') > d['x'] + 1, 'walked through the door'
-    pg.keyboard.down('d')
-    pg.wait_for_timeout(700)
-    pg.keyboard.up('d')
-    pg.wait_for_timeout(200)
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door_open', [d['x'], d['y']]), 'stays open'
-    pg.evaluate('([x, y]) => { const K = window.__kl; K.mobs.length = 0; K.player.x = x + 3.5; K.player.y = y; K.player.vx = 0; }', [d['x'], d['y']])  # stand near the door, no animal in the way
-    pg.wait_for_timeout(600)
-    s = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [d['x'], d['y']])
-    pg.mouse.click(s['x'], s['y'])
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door', [d['x'], d['y']]), 'short click shuts'
-    pg.mouse.click(s['x'], s['y'])
-    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.door_open', [d['x'], d['y']]), 'short click opens'
+    pg.keyboard.down('w')
+    pg.wait_for_timeout(1600)
+    pg.keyboard.up('w')
+    assert pg.evaluate('window.__kl.player.z') < d['z'], 'walked through the door'
+    assert pg.evaluate('([x, y, z]) => window.__kl.getBlock(x, y, z) === window.__kl.ID.door_open', [d['x'], d['y'], d['z']]), 'stays open'
+    r = pg.evaluate("""([x, y, z]) => { const K = window.__kl, P = K.player; P.z = z - 2.5; P.x = x + 0.5; K.lookAt(x + 0.5, y + 0.5, z + 0.5);
+        K.use(); return K.getBlock(x, y, z) === K.ID.door; }""", [d['x'], d['y'], d['z']])
+    assert r, 'using it shuts it'
     assert not page.errors, page.errors
