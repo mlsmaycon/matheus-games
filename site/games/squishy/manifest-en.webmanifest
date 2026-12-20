@@ -1,0 +1,30 @@
+{
+  "name": "Squishy Fun",
+  "short_name": "Squishy Fun",
+  "description": "Pick a squishy and squish it!",
+  "lang": "en",
+  "start_url": "en/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffe9f3",
+  "theme_color": "#ffd6ea",
+  "icons": [
+    {
+      "src": "app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

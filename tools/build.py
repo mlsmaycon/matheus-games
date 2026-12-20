@@ -33,6 +33,22 @@ NAV_CSS = """
 
 FSK_COL = {0: '#ffffff', 6: '#ffd400', 12: '#2fb34a', 16: '#2f8fe0', 18: '#e2312c'}
 
+# games that can be put on a phone's home screen as an app (iPhone: Safari → Share → “Add to Home Screen”).
+# Needs site/games/<slug>/app-icon.png (180×180), app-icon-192.png, app-icon-512.png and manifest-<lang>.webmanifest.
+APPS = {'squishy': {'de': 'Squishy-Spaß', 'en': 'Squishy Fun', 'color': '#ffd6ea'}}
+
+
+def app_head(slug, lang):
+    app = APPS.get(slug)
+    if not app:
+        return ''
+    return (f'<link rel="manifest" href="../manifest-{lang}.webmanifest">\n'
+            f'<link rel="apple-touch-icon" href="../app-icon.png">\n'
+            f'<meta name="apple-mobile-web-app-capable" content="yes">\n'
+            f'<meta name="mobile-web-app-capable" content="yes">\n'
+            f'<meta name="apple-mobile-web-app-title" content="{app[lang]}">\n'
+            f'<meta name="apple-mobile-web-app-status-bar-style" content="default">\n')
+
 
 def page(src_path, slug, fsk, lang, title, replacements, fonts_fallback):
     s = open(src_path, encoding='utf-8').read()
@@ -70,6 +86,7 @@ def page(src_path, slug, fsk, lang, title, replacements, fonts_fallback):
            f'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
            f'<script src="{ROOT}assets/gate.js" data-fsk="{fsk}" data-game="{slug}"></script>\n'
            f'<script src="{ROOT}assets/analytics.js?v=10" defer></script>\n'
+           + app_head(slug, lang)
            + head + '</head>\n<body>\n' + nav + '<div class="app">' + body.rstrip() + f'\n<p class="mw-copy">{copy}</p>\n</body>\n</html>\n')
     return out
 

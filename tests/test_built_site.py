@@ -80,3 +80,29 @@ def test_robots_llms_404(dist):
 def test_no_sources_or_tools_in_dist(dist):
     for bad in ('src', 'tools', 'tests', 'AGENTS.md', 'README.md'):
         assert not os.path.exists(os.path.join(dist, bad)), f'{bad} must not be published'
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_squishy_can_be_added_to_home_screen_as_app(dist, lang):
+    """Squishy-Spaß is an app for the home screen (iPhone: Share → Add to Home Screen): icon, manifest, app title."""
+    import struct
+
+    def png(name):   # (width, height, colour type) from the PNG header; colour type 2 = RGB without transparency
+        with open(os.path.join(dist, 'games', 'squishy', name), 'rb') as f:
+            h = f.read(26)
+        assert h[:8] == b'\x89PNG\r\n\x1a\n', name
+        return struct.unpack('>II', h[16:24]) + (h[25],)
+    s = built(dist, 'games', 'squishy', lang, 'index.html')
+    title = {'de': 'Squishy-Spaß', 'en': 'Squishy Fun'}[lang]
+    assert f'<link rel="manifest" href="../manifest-{lang}.webmanifest">' in s
+    assert '<link rel="apple-touch-icon" href="../app-icon.png">' in s
+    assert '<meta name="apple-mobile-web-app-capable" content="yes">' in s
+    assert f'<meta name="apple-mobile-web-app-title" content="{title}">' in s
+    m = json.loads(built(dist, 'games', 'squishy', f'manifest-{lang}.webmanifest'))
+    assert m['name'] == title and m['display'] == 'standalone' and m['start_url'] == f'{lang}/index.html'
+    for icon in m['icons']:
+        assert not icon['src'].startswith('http')
+        assert png(icon['src']) == tuple(int(x) for x in icon['sizes'].split('x')) + (2,)
+    assert png('app-icon.png') == (180, 180, 2)   # iPhone icon: opaque, 180×180
+    other = built(dist, 'games', 'klotzland', lang, 'index.html')
+    assert 'apple-touch-icon' not in other   # only games listed in APPS in tools/build.py
