@@ -10,4 +10,5 @@ Short version:
 - Every game and every text in German **and** English; every game has an FSK rating; no outside requests except the
   opt-in Google Analytics; keep `site/privacy.html` (both languages) true; add tests for new features.
 - Reply to Matheus in German, kid-friendly. Before working on his request, check his spelling and grammar: if there are
-  mistakes, show the corrected sentence, explain the mistakes simply and ask him to retype it correctly first (AGENTS.md rule 10).
+  mistakes, explain simply what is wrong (without giving the correct spelling or sentence) and ask him to retype it
+  first (AGENTS.md rule 10).
