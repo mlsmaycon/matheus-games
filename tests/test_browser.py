@@ -731,7 +731,7 @@ def test_squishy_shop_trades_stars_for_squishies(page):
     assert pg.locator('.sq[data-id="bunny"]').count() == 0
     pg.click('#shopBtn')
     assert pg.is_visible('#shop')
-    assert pg.locator('#shopGrid .item').count() == 28
+    assert pg.locator('#shopGrid .item').count() == 40
     pg.click('#shopGrid .item[data-id="bunny"]')                 # 15 stars
     pg.wait_for_timeout(300)
     assert data('stars') == '35' and data('pick') == 'bunny' and pg.locator('.sq[data-id="bunny"]').count() == 1
