@@ -895,3 +895,33 @@ def test_blockland_doors_open_by_walking(page, lang):
         K.use(); return K.getBlock(x, y, z) === K.ID.door; }""", [d['x'], d['y'], d['z']])
     assert r, 'using it shuts it'
     assert not page.errors, page.errors
+
+
+def test_blockland_old_2d_save_becomes_3d_world(page):
+    """Klotzland: a save from the 2D version (2D position, edits per column chunk) must not leave the 3D view black:
+    the things are kept and a fresh 3D world starts."""
+    page.set_storage(age=30)
+    page.pg.evaluate("""localStorage.setItem('klotzland-v1', JSON.stringify({v: 1, seed: 12345, mode: 'survival', inv: {planks: 5, kit_hut: 1},
+        hot: ['planks', 'kit_hut', null, null, null, null, null, null, null], sel: 0, pos: [70.5, 45], time: 100, day: 3, health: 10,
+        edits: {'2': {'100': 1}}, bg: {'2': {}}, spawn: [0.5, 50], fly: false, mined: 40, placed: 12, tips: 2, vtip: 1}))""")
+    pg = page.goto('games/klotzland/de/index.html', 1500)
+    pg.click('#go')
+    pg.wait_for_function('window.__kl && window.__kl.readyAround()', timeout=30000)
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => { const K = window.__kl, P = K.player; return {ok: Number.isFinite(P.x + P.y + P.z), dim: K.S.dim,
+        planks: K.S.inv.planks, kit: K.S.inv.kit_hut, day: K.S.day, ground: K.getBlock(Math.floor(P.x), Math.floor(P.y - 0.5), Math.floor(P.z)) !== 0}; }""")
+    assert r == {'ok': True, 'dim': 3, 'planks': 5, 'kit': 1, 'day': 3, 'ground': True}, r
+    assert not page.errors, page.errors
+
+
+def test_blockland_3d_save_without_marker_is_kept(page):
+    """Klotzland: a save from the first 3D version (3D position, no 'dim' marker yet) keeps its world edits."""
+    page.set_storage(age=30)
+    page.pg.evaluate("""localStorage.setItem('klotzland-v1', JSON.stringify({v: 1, seed: 777, mode: 'survival', inv: {planks: 2},
+        hot: ['planks', null, null, null, null, null, null, null, null], sel: 0, pos: [0.5, 70, 0.5], yaw: 0, pitch: 0, time: 100, day: 2, health: 10,
+        edits: {'0,0': {'5000': 8}}, spawn: [0.5, 70, 0.5], fly: false, mined: 1, placed: 1, tips: 2, vtip: 1}))""")
+    pg = page.goto('games/klotzland/de/index.html', 1500)
+    pg.click('#go')
+    pg.wait_for_function('window.__kl && window.__kl.readyAround()', timeout=30000)
+    assert pg.evaluate("window.__kl.S.dim === 3 && window.__kl.S.edits['0,0'] && window.__kl.S.edits['0,0']['5000'] === 8")
+    assert not page.errors, page.errors

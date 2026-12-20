@@ -363,8 +363,12 @@ const ATLAS_URL=atlas.toDataURL();
 const KEY='klotzland-v1';
 let store=null;try{store=window.localStorage;store.getItem(KEY);}catch(e){store=null;}
 let S=null,hasSave=false;
-try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&s.seed!==undefined&&s.inv){S=s;hasSave=true;}}catch(e){}
-function freshWorld(mode){return {v:1,seed:(Math.random()*1e9)|0,mode,inv:{},hot:Array(9).fill(null),sel:0,pos:null,yaw:0,pitch:-0.2,time:120,day:1,health:10,edits:{},spawn:null,fly:false,mined:0,placed:0,tips:0};}
+try{const s=store&&JSON.parse(store.getItem(KEY)||'null');if(s&&s.seed!==undefined&&s.inv){S=s;hasSave=true;
+  // Spielstand aus der 2D-Zeit: Sachen behalten, aber die Welt passt nicht – neue 3D-Welt mit derselben Startzahl
+  const is3d=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);
+  if(S.dim!==3&&!(is3d(S.pos)&&(!S.spawn||is3d(S.spawn))&&!S.bg)){S.edits={};delete S.bg;S.pos=null;S.spawn=null;S.yaw=0;S.pitch=-0.2;S.vtip=0;}
+  S.dim=3;}}catch(e){}
+function freshWorld(mode){return {v:1,dim:3,seed:(Math.random()*1e9)|0,mode,inv:{},hot:Array(9).fill(null),sel:0,pos:null,yaw:0,pitch:-0.2,time:120,day:1,health:10,edits:{},spawn:null,fly:false,mined:0,placed:0,tips:0};}
 function save(){if(!S)return;try{S.pos=[player.x,player.y,player.z];S.yaw=player.yaw;S.pitch=player.pitch;store&&store.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- Welt ---------- */
@@ -466,7 +470,7 @@ function surfaceY(x,z){for(let y=H-1;y>0;y--){const b=getBlock(x,y,z);if(solid(b
 
 /* ---------- Three.js ---------- */
 const stage=$('stage');
-const renderer=new THREE.WebGLRenderer({antialias:false});
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:false});}catch(e){$('loadInfo').textContent=LANG==='en'?'3D does not work on this device or browser.':'3D geht auf diesem Gerät oder Browser leider nicht.';throw e;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 stage.prepend(renderer.domElement);
 const scene=new THREE.Scene();
@@ -976,7 +980,8 @@ function update(dt){
   const night=isNight();if(night&&!wasNight&&!creative())toast(t('nightCome'),'#9fb0ff');wasNight=night;
   // laufen
   {const V=villageAt(Math.floor(player.x/CS),Math.floor(player.z/CS)),k=V?V.cx+','+V.cz:null;if(k&&k!==lastVillage)toast(t('villageHi',{x:V.name}),'#ffd23f');lastVillage=k;}
-  const p=player;let ix=0,iz=0;
+  const p=player;if(!Number.isFinite(p.x+p.y+p.z)){Object.assign(p,{x:S.spawn[0],y:S.spawn[1],z:S.spawn[2],vx:0,vy:0,vz:0});} // Sicherheitsnetz
+  let ix=0,iz=0;
   if(keys.w||keys.arrowup)iz-=1;if(keys.s||keys.arrowdown)iz+=1;if(keys.a||keys.arrowleft)ix-=1;if(keys.d||keys.arrowright)ix+=1;
   if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>8){ix=dx/Math.max(d,45);iz=dy/Math.max(d,45);}}
   const il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il;}
@@ -1028,7 +1033,7 @@ function render(){
   const under=getBlock(Math.floor(p.x),Math.floor(p.y+p.eye),Math.floor(p.z))===WATER;
   if(under){scene.background.set('#1a4a8a');scene.fog.color.set('#1a4a8a');scene.fog.near=1;scene.fog.far=14;}
   else{scene.background.copy(skyc);scene.fog.color.copy(skyc);scene.fog.near=R*CS*0.55;scene.fog.far=R*CS*1.05;}
-  hemi.intensity=0.12+0.38*k;sun.intensity=0.05+0.42*k;amb.intensity=0.16+0.1*k;
+  hemi.intensity=0.22+0.28*k;sun.intensity=0.05+0.42*k;amb.intensity=0.24+0.02*k; // nachts dunkler, aber nie schwarz
   const a=f*Math.PI*2;sky.position.copy(camera.position);sunM.position.set(0,Math.cos(a-0.6)*120,-Math.sin(a-0.6)*120);sunM.lookAt(camera.position);
   moonM.position.copy(sunM.position).multiplyScalar(-1);moonM.lookAt(camera.position);
   stars.position.copy(camera.position);stars.material.opacity=1-k;stars.visible=k<0.95;
