@@ -261,5 +261,22 @@ window.MW_GAMES = [
       de: 'Ein ruhiges Spielzeug-Spiel ohne Gewalt und ohne Zeitdruck.',
       en: 'A calm toy game without violence and without time pressure.'
     }
+  },
+  {
+    slug: 'klotzland',
+    fsk: 6,
+    added: '2026-12-20',
+    cover: 'games/klotzland/cover.svg',
+    title: { de: 'Klotzland', en: 'Blockland' },
+    tagline: { de: 'Eine 2D-Welt aus Blöcken: abbauen, bauen, basteln – und nachts aufpassen!', en: 'A 2D world of blocks: mine, build, craft – and watch out at night!' },
+    desc: {
+      de: 'Ein 2D-Blockspiel wie Minecraft, von der Seite gesehen: Die Welt hört nach links und rechts nie auf, mit Wiesen, Wäldern, Wüsten, Schneebergen, Seen und Höhlen voller Kohle, Eisen, Gold und Diamanten. Zeig auf einen Block und halt die Maus gedrückt, um ihn abzubauen, mit der rechten Maustaste baust du. Aus Holz werden Bretter, Stöcke und eine Werkbank, an der Werkbank bastelst du Spitzhacken, Äxte, Schaufeln und Schwerter aus Holz, Stein, Eisen und Diamant – bessere Spitzhacken bauen härtere Erze ab. Außerdem gibt es Fackeln, Glas, Ziegel, Sandstein, Gold- und Diamantblöcke, bunte Wolle von den Schafen und Schleimblöcke, auf denen man hoch hüpft. Tag und Nacht wechseln sich ab: Nachts hüpfen Schleime herum, die man mit dem Schwert zerplatzen lässt, unter der Erde und nachts wird es dunkel, Fackeln machen hell. Im Kreativ-Modus hast du alle Blöcke und kannst fliegen. Die Welt wird gespeichert.',
+      en: 'A 2D block game like Minecraft, seen from the side: the world never ends to the left and right, with meadows, forests, deserts, snowy mountains, lakes and caves full of coal, iron, gold and diamonds. Point at a block and hold the mouse to mine it, the right mouse button builds. Wood turns into planks, sticks and a crafting table, and at the crafting table you craft pickaxes, axes, shovels and swords from wood, stone, iron and diamond – better pickaxes mine harder ores. There are also torches, glass, bricks, sandstone, gold and diamond blocks, colourful wool from the sheep and slime blocks you bounce high on. Day and night take turns: at night slimes hop around that you can pop with a sword, it gets dark underground and at night, and torches make light. In creative mode you have every block and can fly. The world is saved.'
+    },
+    tags: { de: ['2D', 'Bauen', 'Abbauen', 'Basteln', 'Ton an'], en: ['2D', 'Building', 'Mining', 'Crafting', 'Sound on'] },
+    fskReason: {
+      de: 'Nachts hüpfen Schleime herum, die dich anstupsen und die man mit dem Schwert zerplatzen lassen kann. Kein Blut, keine Tiere werden verletzt, und wer umfällt, steht mit allen Sachen wieder auf.',
+      en: 'At night slimes hop around that bump into you and that you can pop with a sword. No blood, no animals get hurt, and if you fall over you get back up with all your things.'
+    }
   }
 ];

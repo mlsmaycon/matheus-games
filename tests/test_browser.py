@@ -743,3 +743,82 @@ def test_squishy_shop_trades_stars_for_squishies(page):
     pg.reload(); pg.wait_for_timeout(1200)
     assert data('pick') == 'fox' and pg.locator('.sq').count() == 6      # 3 starters + bunny + fox + shop
     assert not page.errors, page.errors
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_mine_craft_build(page, lang):
+    """Klotzland: a 2D block world; holding the mouse on a block mines it, wood becomes planks, sticks and a crafting
+    table, tools need the table, stone needs a pickaxe to drop cobblestone, right click builds, sheep give wool, slimes
+    pop into slimeballs, apples heal, and the world (with edits) is saved."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    start_game(pg)
+    pg.wait_for_timeout(800)
+    # mine the ground next to the player with a real held mouse button
+    tgt = pg.evaluate("""() => { const K = window.__kl, P = K.player;
+        for (const [dx, dy] of [[1, -1], [-1, -1], [0, -1], [1, 0], [-1, 0], [2, -1], [-2, -1]]) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy, id = K.getBlock(x, y);
+            if (id !== 0 && id !== K.ID.water && K.breakTime(id) < 2) return {x, y, id}; } return null; }""")
+    s = pg.evaluate('([x, y]) => window.__kl.screenOf(x, y)', [tgt['x'], tgt['y']])
+    pg.mouse.move(s['x'], s['y'])
+    pg.mouse.down()
+    pg.wait_for_timeout(2600)
+    pg.mouse.up()
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y)', [tgt['x'], tgt['y']]) == 0
+    assert pg.evaluate('window.__kl.S.mined') >= 1
+    r = pg.evaluate("""() => { const K = window.__kl, o = {}, S = () => K.S, P = K.player;
+        K.give('log', 4, true);
+        o.planks = K.craftOut('planks') && S().inv.planks === 4; K.craftOut('planks'); K.craftOut('planks');
+        o.noToolWithoutTable = !K.craftOut('pick_wood');
+        o.table = K.craftOut('table'); o.stick = K.craftOut('stick');
+        S().sel = S().hot.indexOf('table'); let spot = null;
+        for (const dx of [-2, 2, -3, 3, -1, 1]) { for (let dy = 3; dy >= -2 && !spot; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
+            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) spot = [x, y]; } if (spot) break; }
+        o.placeTable = !!spot && K.place(...spot) && K.getBlock(...spot) === K.ID.table && K.tableNear();
+        o.pick = K.craftOut('pick_wood') && S().inv.pick_wood === 1;
+        let st = null; for (let y = Math.floor(P.y) - 1; y > 2; y--) if (K.getBlock(Math.floor(P.x), y) === K.ID.stone) { st = [Math.floor(P.x), y]; break; }
+        S().sel = 8; S().hot[8] = null; K.finishBreak(...st); o.noCobbleByHand = !S().inv.cobble;
+        S().sel = S().hot.indexOf('pick_wood'); K.setBlock(st[0], st[1], K.ID.stone);
+        o.faster = K.breakTime(K.ID.stone) < 3; K.finishBreak(...st); o.cobble = S().inv.cobble === 1;
+        const sh = K.spawnMob('sheep', P.x + 2, P.y); K.interactMob(sh); K.interactMob(sh); o.wool = S().inv.wool === 1;
+        const sl = K.spawnMob('slime', P.x + 2, P.y); for (let i = 0; i < 6; i++) K.hurtMob(sl);
+        o.slime = !K.mobs.includes(sl) && S().inv.slimeball >= 1;
+        S().health = 5; K.give('apple', 1, true); S().sel = S().hot.indexOf('apple'); K.setMouseTile(Math.floor(P.x), Math.floor(P.y) + 1);
+        o.apple = K.use() && S().health === 8;
+        o.night = (() => { S().time = K.DAY_LEN * 0.7; return K.isNight(); })();
+        S().time = K.DAY_LEN * 0.2;
+        return o; }""")
+    assert [k for k, v in r.items() if not v] == [], str(r)
+    # build with a real right click
+    pt = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.S.sel = K.S.hot.indexOf('planks'); K.mobs.length = 0; // the sheep must not be in the way
+        for (const dx of [2, -2, 3, -3, 1, -1]) for (let dy = 3; dy >= -2; dy--) { const x = Math.floor(P.x) + dx, y = Math.floor(P.y) + dy;
+            if (K.getBlock(x, y) === 0 && K.getBlock(x, y - 1) !== 0 && K.getBlock(x, y - 1) !== K.ID.water) return {x, y, s: K.screenOf(x, y)}; }
+        return null; }""")
+    pg.mouse.click(pt['s']['x'], pt['s']['y'], button='right')
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.planks', [pt['x'], pt['y']])
+    pg.keyboard.press('c')
+    assert pg.locator('#craft').is_visible()
+    pg.keyboard.press('c')
+    pg.evaluate('window.__kl.save()')
+    pg.reload()
+    pg.wait_for_timeout(1200)
+    start_game(pg)
+    pg.wait_for_timeout(600)
+    assert pg.evaluate('([x, y]) => window.__kl.getBlock(x, y) === window.__kl.ID.planks', [pt['x'], pt['y']])
+    assert pg.evaluate('window.__kl.S.inv.pick_wood') == 1
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_creative_flies(page, lang):
+    """Klotzland creative mode: every block, instant mining, flying up with the jump key."""
+    page.set_storage(age=30)
+    pg = page.goto(f'games/klotzland/{lang}/index.html', 1500)
+    pg.click('#goCreative')
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""() => { const K = window.__kl; K.toggleFly(); return {mode: K.S.mode, fly: K.S.fly, y: K.player.y,
+        fast: K.breakTime(K.ID.stone) < 0.2, hot: K.S.hot.filter(Boolean).length}; }""")
+    assert r['mode'] == 'creative' and r['fly'] and r['fast'] and r['hot'] == 9, r
+    pg.keyboard.down('w')
+    pg.wait_for_timeout(700)
+    pg.keyboard.up('w')
+    assert pg.evaluate('window.__kl.player.y') > r['y'] + 3
+    assert not page.errors, page.errors
