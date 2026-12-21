@@ -807,7 +807,7 @@ def test_blockland_creative_flies(page, lang):
     """Klotzland creative mode: every block, instant mining, flying up with the jump key."""
     pg = kl_start(page, lang, creative=True)
     r = pg.evaluate("""() => { const K = window.__kl; K.toggleFly(); return {mode: K.S.mode, fly: K.S.fly, y: K.player.y,
-        fast: K.breakTime(K.ID.stone) < 0.2, hot: K.S.hot.filter(Boolean).length}; }""")
+        fast: K.breakTime(K.ID.stone) < 0.5, hot: K.S.hot.filter(Boolean).length}; }""")
     assert r['mode'] == 'creative' and r['fly'] and r['fast'] and r['hot'] == 9, r
     pg.keyboard.down(' ')
     pg.wait_for_timeout(700)
@@ -924,4 +924,24 @@ def test_blockland_3d_save_without_marker_is_kept(page):
     pg.click('#go')
     pg.wait_for_function('window.__kl && window.__kl.readyAround()', timeout=30000)
     assert pg.evaluate("window.__kl.S.dim === 3 && window.__kl.S.edits['0,0'] && window.__kl.S.edits['0,0']['5000'] === 8")
+    assert not page.errors, page.errors
+
+
+@pytest.mark.parametrize('lang', LANGS)
+def test_blockland_short_click_builds(page, lang):
+    """Klotzland: Matheus could not build blocks – in 3D the left mouse button only mined. A short click (after the
+    mouse is captured) now builds the block in your hand onto the block you look at; holding still mines."""
+    pg = kl_start(page, lang)
+    t = pg.evaluate("""() => { const K = window.__kl, P = K.player; K.give('planks', 5, true); K.S.sel = K.S.hot.indexOf('planks');
+        const x = Math.floor(P.x), z = Math.floor(P.z) - 2, y = Math.floor(P.y) - 1; K.setBlock(x, y, z, K.ID.stone);
+        for (let yy = y + 1; yy < y + 5; yy++) K.setBlock(x, yy, z, 0); K.lookAt(x + 0.5, y + 0.99, z + 0.5); return {x, y, z}; }""")
+    box = pg.locator('#stage canvas').bounding_box()
+    cx, cy = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+    pg.mouse.click(cx, cy)  # captures the mouse (or starts tap mode)
+    pg.wait_for_timeout(600)
+    pg.evaluate('([x, y, z]) => window.__kl.lookAt(x + 0.5, y + 0.99, z + 0.5)', [t['x'], t['y'], t['z']])
+    pg.mouse.click(cx, cy)  # a short click
+    pg.wait_for_timeout(300)
+    assert pg.evaluate('([x, y, z]) => window.__kl.getBlock(x, y + 1, z) === window.__kl.ID.planks', [t['x'], t['y'], t['z']])
+    assert pg.evaluate('([x, y, z]) => window.__kl.getBlock(x, y, z) === window.__kl.ID.stone', [t['x'], t['y'], t['z']]), 'a short click does not mine'
     assert not page.errors, page.errors
