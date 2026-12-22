@@ -850,6 +850,16 @@ def test_blockland_houses(page, lang):
     pg.wait_for_timeout(600)
     pg.keyboard.up(' ')
     assert pg.evaluate('window.__kl.player.y') > y0 + 1
+    # let go: you slide down by yourself (phones have no Shift) and land on the floor again
+    pg.wait_for_timeout(2500)
+    assert pg.evaluate('window.__kl.player.y') < y0 + 0.3
+    assert pg.evaluate('window.__kl.player.onGround')
+    # walk sideways off the ladder (towards the middle of the house)
+    pg.evaluate("() => { const P = window.__kl.player; P.yaw = Math.atan2(1, 1); }")
+    pg.keyboard.down('w')
+    pg.wait_for_timeout(700)
+    pg.keyboard.up('w')
+    assert not pg.evaluate('window.__kl.onLadder()')
     assert not page.errors, page.errors
 
 
